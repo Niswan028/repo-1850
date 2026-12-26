@@ -1,66 +1,91 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:04.200
+00:00:01.660 --> 00:00:03.780
 Where should a village slowdown begin?
 
-00:00:04.300 --> 00:00:08.900
-When a fast rural highway meets a pedestrian crossing,
+00:00:03.820 --> 00:00:06.840
+When a fast rural highway
+meets a pedestrian crossing,
+
+00:00:06.880 --> 00:00:08.920
 a late sign forces harsh braking.
 
-00:00:09.000 --> 00:00:11.600
+00:00:08.960 --> 00:00:12.420
 This is Village Speed Lab.
 
-00:00:12.300 --> 00:00:18.800
-Three treatments share identical traffic right in your browser:
-No treatment, Late slowdown (45 m), and Early staged advisory.
+00:00:12.460 --> 00:00:17.120
+Open the live tool and three treatments
+share identical traffic right in your browser:
 
-00:00:18.900 --> 00:00:28.600
-Red flashes mark abrupt braking below −3.0 m/s² in the late zone,
-while the early advisory slows vehicles smoothly upstream.
+00:00:17.160 --> 00:00:21.480
+no treatment, a late 45-metre zone,
+and an early staged advisory.
 
-00:00:28.700 --> 00:00:37.500
-Result cards compare crossing speed,
-85th-percentile speed, and motorcycle braking.
+00:00:21.520 --> 00:00:26.040
+Red flashes in the middle lane mark abrupt braking
+below −3.0 m/s²,
 
-00:00:38.300 --> 00:00:45.800
-Move the advisory to 75 m at 100% compliance
-and click Run Simulation.
+00:00:26.080 --> 00:00:31.000
+while the bottom lane slows smoothly upstream.
 
-00:00:45.900 --> 00:00:53.600
-Required deceleration turns red, and abrupt braking spikes
-across both the road canvas and the speed curve.
+00:00:31.040 --> 00:00:38.300
+Below, cards compare crossing speed,
+p85 speed, and motorcycle braking.
 
-00:00:53.700 --> 00:01:01.500
-At 200 m, braking calms—while 50% compliance shows
-why the fast-speed tail (p85) remains elevated.
+00:00:38.340 --> 00:00:44.160
+Move the advisory to 75 metres
+at full compliance and click Run Simulation.
 
-00:01:02.300 --> 00:01:08.800
-Compare Candidates sweeps distances and feeds the decision panel.
+00:00:44.920 --> 00:00:51.060
+Required deceleration turns red, and abrupt braking
+spikes on the canvas and speed curve.
 
-00:01:08.900 --> 00:01:15.200
-The panel withholds a site recommendation until
-measured local evidence passes its checks.
+00:00:51.100 --> 00:00:55.620
+Pulling it back to 200 metres calms braking,
 
-00:01:15.300 --> 00:01:20.500
-My Site Data (shown with sample data only)
-checks baseline error against spot speeds.
+00:00:55.900 --> 00:01:02.040
+while 50% compliance shows
+why the fast-speed tail remains high.
 
-00:01:20.600 --> 00:01:24.600
-Export a printable engineer report with
-assumptions, charts, and a validation checklist.
+00:01:02.330 --> 00:01:07.690
+Compare Candidates sweeps distances
+and feeds the decision panel,
 
-00:01:25.300 --> 00:01:33.800
-Simulation benchmark: audited 10-seed Eclipse SUMO 1.29.0
-(separate from the browser exploratory model).
+00:01:07.730 --> 00:01:12.290
+which withholds a site recommendation
+until measured local data passes its checks.
 
-00:01:33.900 --> 00:01:42.500
-Untreated traffic baseline check: held-out Chennai arterial trajectories.
-p85 error: −4.6 → −0.1 km/h with speed-spread fit.
+00:01:12.330 --> 00:01:15.990
+In My Site Data — shown here
+with clearly labeled sample data —
 
-00:01:43.400 --> 00:01:49.200
+00:01:16.030 --> 00:01:19.570
+engineers import spot speeds,
+check baseline error,
+
+00:01:19.610 --> 00:01:25.243
+and export a printable report with assumptions
+and a field-validation checklist.
+
+00:01:25.283 --> 00:01:29.849
+Two separate benchmarks anchor the prototype:
+an audited 10-seed Eclipse SUMO simulation benchmark,
+
+00:01:29.889 --> 00:01:34.253
+and an untreated traffic baseline check
+on held-out Chennai arterial trajectories,
+
+00:01:34.293 --> 00:01:43.850
+where fitting speed spread reduced p85 error
+from −4.6 to −0.1 km/h.
+
+00:01:43.890 --> 00:01:45.950
 Test placement before installation.
-Measure locally. Review with an engineer.
+Measure locally.
 
-00:01:49.300 --> 00:01:54.500
-Explore Village Speed Lab live:
-niswan028.github.io/repo-1850
+00:01:45.990 --> 00:01:48.290
+Review with an engineer.
+
+00:01:48.330 --> 00:01:50.490
+Explore Village Speed Lab live
+on GitHub Pages.
