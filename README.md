@@ -4,7 +4,7 @@
 
 **Road Safety Innovation Challenge 2027 · Theme: Safer Speeds on Rural Roads and Highways**
 
-[**Open the working prototype**](https://niswan028.github.io/repo-1850/) · [**Watch the demo**](https://drive.google.com/file/d/1xacbRRtZ4_Ze35t1xSg3s2SY0x-Psl1D/view?usp=sharing) · [**View the video project**](submission/demo_video/README_VIDEO.md)
+[**Open the working prototype**](https://niswan028.github.io/repo-1850/) · [**Watch the demo**](https://drive.google.com/file/d/1xacbRRtZ4_Ze35t1xSg3s2SY0x-Psl1D/view?usp=sharing)
 
 ![Live Village Speed Lab showing road inputs, the synchronized three-treatment animation, and crossing-speed results](docs/assets/lab-overview.png)
 
@@ -17,7 +17,7 @@
 3. **Inspect [Compare Distances](https://niswan028.github.io/repo-1850/#sweep).** The candidate panel shows its screening rule and withholds a site recommendation when local evidence is missing or fails its checks.
 4. **Inspect [Real Data](https://niswan028.github.io/repo-1850/#chennai-benchmark).** This is a held-out check of the **untreated speed baseline** on Chennai trajectories, presented separately from the advisory simulation.
 
-No account, installation, or API key is needed to use the hosted app. The final subtitled video is also [checked into this repository](submission/demo_video/village_speed_lab_demo_FINAL_SUBTITLED_1080p.mp4).
+No account, installation, or API key is needed to use the hosted app.
 
 ## The decision this prototype supports
 
@@ -91,15 +91,17 @@ python -m http.server 8000 --directory docs
 Open **http://localhost:8000**. The browser model runs without Python packages. For the separate SUMO experiment and automated checks:
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python village_lab.py --seeds 10 --compliance-sweep 0.0,0.5,1.0 --sweep-seeds 5 --output docs/results.json
-python -m pytest -q tests/test_village_lab.py
+python -m pytest -v
+ruff check village_lab.py scripts/ tests/
 node tests/test_sim_engine.js
 node tests/test_site_data.js
 node tests/test_decision.js
+node tests/test_exports.js
 ```
 
-On Windows, `requirements.txt` installs Eclipse SUMO 1.29.0 along with TraCI and sumolib; on other systems, install the matching SUMO binary separately. Node.js is used for the JavaScript tests and Chennai comparison reproduction, **not** for hosting the app.
+On Windows, `requirements.txt` installs Eclipse SUMO 1.29.0 along with TraCI and sumolib; on other systems, install the matching SUMO binary separately. `requirements-dev.txt` adds `pytest`, `ruff`, and `openpyxl` for running checks and extracting the Chennai workbook. Node.js is used for the JavaScript checks and Chennai comparison reproduction, **not** for hosting the app. GitHub Actions runs Python and JavaScript checks automatically on every push and pull request to `main`.
 
 To reproduce the Indian traffic baseline, download **Part 1** of the [Chennai dataset](https://zenodo.org/records/18341896) under its **CC BY 4.0** license and run:
 
@@ -114,12 +116,13 @@ The extractor interpolates one speed per vehicle at **60 m and 155 m**, accepts 
 
 | Path | Purpose |
 | --- | --- |
-| [`docs/`](docs/) | GitHub Pages app, browser model, site-data workflow, decision gate, visualizations, and checked-in evidence snapshots. |
-| [`village_lab.py`](village_lab.py) | Reproducible Eclipse SUMO/TraCI three-treatment experiment and compliance sweep. |
-| [`scripts/`](scripts/) | Chennai trajectory extraction and held-out baseline comparison. |
-| [`tests/`](tests/) | Python and JavaScript checks for simulation, survey fitting, and decision gates. |
-| [`submission/demo_video/`](submission/demo_video/) | Final 1:55 video, clean export, voiceover, captions, source timeline, and rebuild scripts. |
-| [`submission/`](submission/) | Idea, pitch, and demo narration notes. |
+| [`docs/`](docs/) | Static GitHub Pages app (`index.html`, `styles.css`, `app.js`), modular JS engines (`sim-engine.js`, `decision.js`, `site-data.js`, `utils.js`, `charts.js`, `report-export.js`, `site-data-ui.js`, `chennai-benchmark.js`), screenshots (`docs/assets/`), template CSV, and checked-in evidence snapshots. |
+| [`village_lab.py`](village_lab.py) | Reproducible Eclipse SUMO/TraCI three-treatment experiment, parameter validation, and compliance sweep. |
+| [`scripts/`](scripts/) | Chennai trajectory extraction (`build_chennai_observed.py`) and held-out baseline comparison (`build_chennai_comparison.js`). |
+| [`tests/`](tests/) | Python and JavaScript checks for simulation invariants, parameter bounds, survey splitting, calibration, decision abstention, charts, and safe exports. |
+| [`submission/`](submission/) | Concise reviewer summaries (`IDEA.md`, `PITCH.md`). |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Automated Python, JavaScript, Chennai reproduction, and local-link verification on pushes and pull requests. |
+| [`pyproject.toml`](pyproject.toml), [`eslint.config.mjs`](eslint.config.mjs), [`.editorconfig`](.editorconfig) | Consistent Python/JS formatting and lint rules. |
 
 The live site deploys from **`main` → `/docs`** through GitHub Pages. The source and checked-in evidence snapshots are public; local survey CSVs are processed in the browser and are not uploaded by the site.
 

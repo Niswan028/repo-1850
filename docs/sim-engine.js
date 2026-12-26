@@ -9,6 +9,18 @@
  * IMPORTANT: This is a fast browser exploratory model, NOT Eclipse SUMO.
  * Verified SUMO outputs are stored separately in docs/results.json.
  * Outputs are synthetic simulation proxies, not real-world crash predictions.
+ *
+ * Units & thresholds:
+ *   - Speeds: km/h in inputs/outputs, m/s internally (km/h / 3.6).
+ *   - Distances: metres (m) upstream of crossing centre (0 m).
+ *   - Time step: DT_SEC = 0.2 s; departure window = 180 s (default).
+ *   - Abrupt braking proxy: acceleration < -3.0 m/s^2 on [0, approachLengthM - 10].
+ *   - Proximity proxies: TTC < 2.0 s (`gap / closing`) and time headway < 2.0 s (`gap / speed`).
+ *   - PRNG: Mulberry32 seeded deterministically per seed (`seed * 7919 + 104729`).
+ *   - Exported metrics per seed: upstream_speed_mean_kmh, upstream_speed_p85_kmh,
+ *     crossing_speed_mean_kmh, crossing_speed_p85_kmh, vehicles_measured,
+ *     hard_braking_vehicles, hard_braking_motorcycles, hard_braking_pct,
+ *     ttc_under_2s_vehicles, short_headway_under_2s_vehicles.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -149,23 +161,33 @@
     return Math.round(val * f) / f;
   }
 
+  function finiteOr(val, fallback) {
+    if (val === null || val === undefined || valueIsBlank(val)) return fallback;
+    const n = Number(val);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function valueIsBlank(val) {
+    return typeof val === 'string' && val.trim() === '';
+  }
+
   function normalizeParams(raw) {
     const p = Object.assign({}, DEFAULT_PARAMS, raw || {});
-    p.approachLengthM = clamp(Math.round(Number(p.approachLengthM) || DEFAULT_APPROACH_LEN_M), 260, 500);
-    p.approachSpeedKmh = clamp(Number(p.approachSpeedKmh) || 80, 40, 120);
-    p.targetSpeedKmh = clamp(Number(p.targetSpeedKmh) || 30, 15, Math.min(70, p.approachSpeedKmh - 5));
-    p.innerZoneM = clamp(Number(p.innerZoneM) || 45, 20, 120);
+    p.approachLengthM = clamp(Math.round(finiteOr(p.approachLengthM, DEFAULT_APPROACH_LEN_M)), 260, 500);
+    p.approachSpeedKmh = clamp(finiteOr(p.approachSpeedKmh, 80), 40, 120);
+    p.targetSpeedKmh = clamp(finiteOr(p.targetSpeedKmh, 30), 15, Math.min(70, p.approachSpeedKmh - 5));
+    p.innerZoneM = clamp(finiteOr(p.innerZoneM, 45), 20, 120);
     p.advisoryStartM = clamp(
-      Number(p.advisoryStartM) || 160,
+      finiteOr(p.advisoryStartM, 160),
       p.innerZoneM + 15,
       p.approachLengthM - 40
     );
-    p.trafficVolumeVph = clamp(Number(p.trafficVolumeVph) || 1000, 200, 2600);
-    p.motorcycleShare = clamp(Number(p.motorcycleShare) ?? 0.42, 0, 0.9);
-    p.speedVariationFactor = clamp(Number(p.speedVariationFactor) || 1, 0.5, 3);
-    p.complianceRate = clamp(Number(p.complianceRate) ?? 0.80, 0, 1);
-    p.seeds = clamp(Math.round(Number(p.seeds) || 10), 1, 30);
-    p.departureWindowS = clamp(Number(p.departureWindowS) || DEPARTURE_WINDOW_S, 60, 300);
+    p.trafficVolumeVph = clamp(finiteOr(p.trafficVolumeVph, 1000), 200, 2600);
+    p.motorcycleShare = clamp(finiteOr(p.motorcycleShare, 0.42), 0, 0.9);
+    p.speedVariationFactor = clamp(finiteOr(p.speedVariationFactor, 1), 0.5, 3);
+    p.complianceRate = clamp(finiteOr(p.complianceRate, 0.80), 0, 1);
+    p.seeds = clamp(Math.round(finiteOr(p.seeds, 10)), 1, 30);
+    p.departureWindowS = clamp(finiteOr(p.departureWindowS, DEPARTURE_WINDOW_S), 60, 300);
 
     const remaining = 1 - p.motorcycleShare;
     p.carShare = remaining * (0.45 / 0.58);
@@ -337,7 +359,6 @@
     const ttcIds = new Set();
     const shortHeadwayIds = new Set();
 
-    const stateMap = new Map();
     const frames = recordFrames ? [] : null;
 
     const maxSteps = Math.ceil(MAX_SIM_TIME_S / DT_SEC);
@@ -379,7 +400,6 @@
               hardBraked: false,
             };
             lane.push(veh);
-            stateMap.set(veh.id, veh);
             idx++;
           } else {
             break; // wait briefly until entry clears

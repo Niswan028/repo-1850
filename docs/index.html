@@ -272,10 +272,11 @@
           </p>
         </div>
         <div class="sweep-controls">
-          <input id="candidateInput" class="sweep-input" type="text" value="60, 100, 140, 160, 200, 260, 320" aria-label="Candidate advisory start distances in meters">
+          <input id="candidateInput" class="sweep-input" type="text" value="60, 100, 140, 160, 200, 260, 320" aria-label="Candidate advisory start distances in meters" aria-describedby="candidateFeedback">
           <button id="sweepBtn" class="btn btn-primary btn-sm" type="button">Compare Candidates</button>
         </div>
       </div>
+      <p id="candidateFeedback" class="tiny-note candidate-feedback" role="status" aria-live="polite"></p>
       <div id="decisionPanel" class="decision-panel" aria-live="polite">Running screening rule…</div>
       <div class="charts-grid">
         <div class="chart-box">
@@ -426,11 +427,14 @@
     </div>
   </footer>
 
-  <script src="sim-engine.js?v=spread-fit-1"></script>
-  <script src="decision.js?v=spread-fit-1"></script>
-  <script src="app.js?v=spread-fit-1"></script>
-  <script src="site-data.js?v=spread-fit-1"></script>
-  <script src="site-data-ui.js?v=spread-fit-1"></script>
-  <script src="chennai-benchmark.js?v=spread-fit-1"></script>
+  <script src="utils.js?v=audit-1"></script>
+  <script src="sim-engine.js?v=audit-1"></script>
+  <script src="decision.js?v=audit-1"></script>
+  <script src="charts.js?v=audit-1"></script>
+  <script src="report-export.js?v=audit-1"></script>
+  <script src="app.js?v=audit-1"></script>
+  <script src="site-data.js?v=audit-1"></script>
+  <script src="site-data-ui.js?v=audit-1"></script>
+  <script src="chennai-benchmark.js?v=audit-1"></script>
 </body>
 </html>

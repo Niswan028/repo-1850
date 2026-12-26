@@ -1,9 +1,7 @@
 (function () {
   'use strict';
   const target = document.getElementById('chennaiBenchmark');
-  const fmt = n => (Math.abs(Number(n)) < 0.05 ? 0 : Number(n)).toFixed(1);
-  const signed = n => (n > 0 ? '+' : '') + fmt(n);
-  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const { fmt, signed, escapeHtml: esc } = window.VillageUtils;
 
   fetch('chennai-comparison.json')
     .then(response => { if (!response.ok) throw Error('HTTP ' + response.status); return response.json(); })

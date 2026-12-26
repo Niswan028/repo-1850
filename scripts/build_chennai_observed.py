@@ -42,7 +42,9 @@ def speed_at(samples, target):
     return None
 
 
-def main(source, destination):
+def main(source: Path, destination: Path) -> None:
+    if not source.exists():
+        raise FileNotFoundError(f"Chennai source workbook not found: {source}")
     sheet = load_workbook(source, read_only=True, data_only=True).active
     vehicles = defaultdict(list)
     types = {}

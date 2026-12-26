@@ -29,31 +29,140 @@
     return rows;
   }
 
+  const PROJECT_SCHEMA = 'village-speed-lab/site-project/v1';
+  const ALLOWED_METHODS = ['Radar gun', 'Video timing', 'Measured distance and stopwatch', 'Other'];
+  const MIN_OBS_PER_LOCATION = 30;
+  const MAX_OBSERVATIONS = 5000;
+  const SPEED_MIN_KMH = 5;
+  const SPEED_MAX_KMH = 160;
+  const LAB_INPUT_BOUNDS = {
+    approachSpeed: [40, 120],
+    targetSpeed: [15, 70],
+    innerZone: [20, 120],
+    advisoryStart: [60, 360],
+    trafficVolume: [200, 2400],
+    motoShare: [0, 85],
+    speedVariation: [0.5, 3],
+    complianceRate: [0, 100],
+    seedCount: [3, 20],
+  };
+
+  function normalizeObservation(locationRaw, classRaw, speedRaw, label) {
+    const rawLocation = String(locationRaw === null || locationRaw === undefined ? '' : locationRaw).trim().toLowerCase();
+    const location = ['approach', 'upstream'].includes(rawLocation)
+      ? 'approach'
+      : rawLocation === 'crossing'
+        ? 'crossing'
+        : null;
+    const rawClass = String(classRaw === null || classRaw === undefined ? '' : classRaw)
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_-]/g, '');
+    const vehicleClass = ['motorcycle', 'motorbike', 'twowheeler', '2w'].includes(rawClass)
+      ? 'motorcycle'
+      : ['car', 'fourwheeler', '4w'].includes(rawClass)
+        ? 'car'
+        : ['truck', 'hcv'].includes(rawClass)
+          ? 'truck'
+          : null;
+    const speedStr = String(speedRaw === null || speedRaw === undefined ? '' : speedRaw).trim();
+    const speed = speedStr === '' ? NaN : Number(speedStr);
+    if (!location) throw Error(`${label}: location must be approach or crossing.`);
+    if (!vehicleClass) throw Error(`${label}: vehicle_class must be motorcycle, car or truck.`);
+    if (!Number.isFinite(speed) || speed < SPEED_MIN_KMH || speed > SPEED_MAX_KMH) {
+      throw Error(`${label}: speed_kmh must be a number between ${SPEED_MIN_KMH} and ${SPEED_MAX_KMH}.`);
+    }
+    return { location, vehicleClass, speedKmh: speed };
+  }
+
+  function assertMinimumCounts(parsed) {
+    const a = parsed.filter(x => x.location === 'approach').length;
+    const c = parsed.length - a;
+    if (a < MIN_OBS_PER_LOCATION || c < MIN_OBS_PER_LOCATION) {
+      throw Error(`Need at least ${MIN_OBS_PER_LOCATION} approach and ${MIN_OBS_PER_LOCATION} crossing observations; found ${a} and ${c}.`);
+    }
+  }
+
+  /**
+   * Parse and validate a local spot-speed survey CSV.
+   *
+   * Expected header columns: location, vehicle_class, speed_kmh (case-insensitive).
+   * Enforces 30-5,000 rows, valid classes/locations, and speeds within 5-160 km/h.
+   */
   function parseSurvey(text) {
     const rows = csvRows(text);
     if (rows.length < 2) throw Error('CSV needs a header and vehicle speed rows.');
-    if (rows.length > 5001) throw Error('CSV limit is 5,000 observations.');
+    if (rows.length > MAX_OBSERVATIONS + 1) throw Error(`CSV limit is ${MAX_OBSERVATIONS.toLocaleString()} observations.`);
     const headers = rows.shift().map(x => x.toLowerCase().replace(/\s+/g, '_'));
     const indexes = ['location', 'vehicle_class', 'speed_kmh'].map(k => headers.indexOf(k));
     if (indexes.some(i => i < 0)) throw Error('Required columns: location,vehicle_class,speed_kmh');
     const parsed = rows.map((r, index) => {
-      if (r.length !== headers.length) throw Error(`CSV row ${index + 2} has ${r.length} fields; expected ${headers.length}.`);
-      const rawLocation = r[indexes[0]].toLowerCase();
-      const location = ['approach', 'upstream'].includes(rawLocation) ? 'approach' : rawLocation === 'crossing' ? 'crossing' : null;
-      const rawClass = r[indexes[1]].toLowerCase().replace(/[\s_-]/g, '');
-      const vehicleClass = ['motorcycle', 'motorbike', 'twowheeler', '2w'].includes(rawClass) ? 'motorcycle'
-        : ['car', 'fourwheeler', '4w'].includes(rawClass) ? 'car'
-        : ['truck', 'hcv'].includes(rawClass) ? 'truck' : null;
-      const speed = Number(r[indexes[2]]);
-      if (!location) throw Error(`CSV row ${index + 2}: location must be approach or crossing.`);
-      if (!vehicleClass) throw Error(`CSV row ${index + 2}: vehicle_class must be motorcycle, car or truck.`);
-      if (!Number.isFinite(speed) || speed < 5 || speed > 160 || r[indexes[2]] === '') throw Error(`CSV row ${index + 2}: speed_kmh must be 5–160.`);
-      return { location, vehicleClass, speedKmh: speed };
+      if (r.length !== headers.length) {
+        throw Error(`CSV row ${index + 2} has ${r.length} fields; expected ${headers.length}.`);
+      }
+      return normalizeObservation(r[indexes[0]], r[indexes[1]], r[indexes[2]], `CSV row ${index + 2}`);
     });
-    const a = parsed.filter(x => x.location === 'approach').length;
-    const c = parsed.length - a;
-    if (a < 30 || c < 30) throw Error(`Need at least 30 approach and 30 crossing observations; found ${a} and ${c}.`);
+    assertMinimumCounts(parsed);
     return parsed;
+  }
+
+  /**
+   * Validate a saved Village Speed Lab site-project JSON object directly
+   * (without round-tripping through CSV strings).
+   */
+  function validateProject(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw Error('Project file must contain a JSON object.');
+    }
+    if (data.schema !== PROJECT_SCHEMA) {
+      throw Error(`Unsupported project schema; expected "${PROJECT_SCHEMA}".`);
+    }
+    if (!Array.isArray(data.observations) || data.observations.length === 0) {
+      throw Error('Project file must contain a non-empty observations array.');
+    }
+    if (data.observations.length > MAX_OBSERVATIONS) {
+      throw Error(`Project observation limit is ${MAX_OBSERVATIONS.toLocaleString()}.`);
+    }
+    const observations = data.observations.map((item, idx) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        throw Error(`Observation ${idx + 1} must be an object with location, vehicleClass, and speedKmh.`);
+      }
+      return normalizeObservation(item.location, item.vehicleClass, item.speedKmh, `Observation ${idx + 1}`);
+    });
+    assertMinimumCounts(observations);
+
+    const rawMeta = data.metadata && typeof data.metadata === 'object' && !Array.isArray(data.metadata)
+      ? data.metadata
+      : {};
+    const metadata = {
+      siteName: String(rawMeta.siteName || '').trim().slice(0, 100),
+      road: String(rawMeta.road || '').trim().slice(0, 100),
+      surveyDate: /^\d{4}-\d{2}-\d{2}$/.test(String(rawMeta.surveyDate || '')) ? String(rawMeta.surveyDate) : '',
+      method: ALLOWED_METHODS.includes(rawMeta.method) ? rawMeta.method : '',
+    };
+
+    const warnings = [];
+    const labInputs = {};
+    if (data.labInputs && typeof data.labInputs === 'object' && !Array.isArray(data.labInputs)) {
+      for (const [key, bounds] of Object.entries(LAB_INPUT_BOUNDS)) {
+        if (!(key in data.labInputs)) continue;
+        const val = Number(data.labInputs[key]);
+        if (!Number.isFinite(val) || val < bounds[0] || val > bounds[1]) {
+          warnings.push(`Ignored out-of-range saved setting "${key}".`);
+        } else {
+          labInputs[key] = val;
+        }
+      }
+    }
+
+    return {
+      schema: PROJECT_SCHEMA,
+      metadata,
+      labInputs,
+      observations,
+      sourceName: String(data.sourceName || '').trim().slice(0, 120),
+      warnings,
+    };
   }
 
   function mean(values) { return values.reduce((s, x) => s + x, 0) / values.length; }
@@ -150,5 +259,15 @@
     };
   }
 
-  return { csvRows, parseSurvey, metrics, splitSurvey, calibrateBaseline, validateBaseline };
+  return {
+    PROJECT_SCHEMA,
+    ALLOWED_METHODS,
+    csvRows,
+    parseSurvey,
+    validateProject,
+    metrics,
+    splitSurvey,
+    calibrateBaseline,
+    validateBaseline,
+  };
 });

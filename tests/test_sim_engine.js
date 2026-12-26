@@ -156,4 +156,32 @@ for (let i = 0; i < 10; i++) {
   );
 }
 
+// 12. Parameter boundaries and NaN/undefined guards
+const bad = sim.normalizeParams({
+  approachSpeedKmh: 999,
+  targetSpeedKmh: 999,
+  innerZoneM: 5,
+  advisoryStartM: 10,
+  trafficVolumeVph: -50,
+  motorcycleShare: Number.NaN,
+  complianceRate: undefined,
+  seeds: 0,
+  speedVariationFactor: 'invalid',
+});
+assert.strictEqual(bad.approachSpeedKmh, 120);
+assert.strictEqual(bad.targetSpeedKmh, 70);
+assert.strictEqual(bad.innerZoneM, 20);
+assert.strictEqual(bad.advisoryStartM, 35);
+assert.strictEqual(bad.trafficVolumeVph, 200);
+assert.strictEqual(bad.motorcycleShare, 0.42, 'NaN motorcycleShare must fall back to default');
+assert.strictEqual(bad.complianceRate, 0.80, 'undefined complianceRate must fall back to default');
+assert.strictEqual(bad.seeds, 1, '0 seeds clamps to minimum 1');
+assert.strictEqual(sim.normalizeParams({ seeds: Number.NaN }).seeds, 10, 'NaN seeds falls back to default 10');
+assert.strictEqual(bad.speedVariationFactor, 1, 'invalid speedVariationFactor must fall back to 1');
+
+// 0% values must be respected (not replaced by defaults)
+const zeros = sim.normalizeParams({ motorcycleShare: 0, complianceRate: 0 });
+assert.strictEqual(zeros.motorcycleShare, 0);
+assert.strictEqual(zeros.complianceRate, 0);
+
 console.log('ALL sim-engine.js TESTS PASSED!');

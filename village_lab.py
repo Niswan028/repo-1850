@@ -413,6 +413,51 @@ def run_one(
         traci.close()
 
 
+def validate_config(
+    seeds: int,
+    approach_speed_kmh: float,
+    target_speed_kmh: float,
+    inner_zone_m: float,
+    advisory_start_m: float,
+    approach_length_m: float,
+    traffic_rate_vps: float,
+    motorcycle_share: float,
+    car_share: float,
+    truck_share: float,
+    compliance: float,
+    sweep_seeds: int,
+) -> None:
+    """Validate CLI parameters with explicit engineering bounds and clear errors."""
+    if seeds < 1:
+        raise ValueError(f"--seeds must be >= 1; got {seeds}.")
+    if sweep_seeds < 1:
+        raise ValueError(f"--sweep-seeds must be >= 1; got {sweep_seeds}.")
+    if not (20.0 <= approach_speed_kmh <= 140.0):
+        raise ValueError(f"--approach-speed-kmh must be 20–140; got {approach_speed_kmh}.")
+    if not (10.0 <= target_speed_kmh < approach_speed_kmh):
+        raise ValueError(
+            f"--target-speed-kmh ({target_speed_kmh}) must be >= 10 and < approach speed ({approach_speed_kmh})."
+        )
+    if inner_zone_m <= 10.0 or inner_zone_m >= approach_length_m - 40.0:
+        raise ValueError(
+            f"--inner-zone-m ({inner_zone_m}) must be between 10 and {approach_length_m - 40.0}."
+        )
+    if advisory_start_m <= inner_zone_m + 10.0 or advisory_start_m >= approach_length_m - 10.0:
+        raise ValueError(
+            f"--advisory-start-m ({advisory_start_m}) must be > inner_zone + 10 and < approach_length - 10."
+        )
+    if not (0.01 <= traffic_rate_vps <= 2.0):
+        raise ValueError(f"--traffic-rate must be 0.01–2.0 veh/s; got {traffic_rate_vps}.")
+    for label, share in (("motorcycle", motorcycle_share), ("car", car_share), ("truck", truck_share)):
+        if not (0.0 <= share <= 1.0):
+            raise ValueError(f"--{label}-share must be 0–1; got {share}.")
+    share_sum = motorcycle_share + car_share + truck_share
+    if not math.isclose(share_sum, 1.0, abs_tol=1e-2):
+        raise ValueError(f"Vehicle shares must sum to 1.0 (±0.01); got {share_sum:.4f}.")
+    if not (0.0 <= compliance <= 1.0):
+        raise ValueError(f"--compliance must be 0–1; got {compliance}.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Village Speed Lab — Eclipse SUMO experiment")
     parser.add_argument("--seeds", type=int, default=10)
@@ -435,6 +480,25 @@ def main() -> None:
     parser.add_argument("--sweep-seeds", type=int, default=5)
     parser.add_argument("--output", type=Path, default=SITE / "results.json")
     args = parser.parse_args()
+
+    validate_config(
+        seeds=args.seeds,
+        approach_speed_kmh=args.approach_speed_kmh,
+        target_speed_kmh=args.target_speed_kmh,
+        inner_zone_m=args.inner_zone_m,
+        advisory_start_m=args.advisory_start_m,
+        approach_length_m=args.approach_length_m,
+        traffic_rate_vps=args.traffic_rate,
+        motorcycle_share=args.motorcycle_share,
+        car_share=args.car_share,
+        truck_share=args.truck_share,
+        compliance=args.compliance,
+        sweep_seeds=args.sweep_seeds,
+    )
+    sweep_levels = [float(x.strip()) for x in args.compliance_sweep.split(",") if x.strip()]
+    for comp in sweep_levels:
+        if not (0.0 <= comp <= 1.0):
+            raise ValueError(f"--compliance-sweep value must be 0–1; got {comp}.")
 
     BUILD.mkdir(parents=True, exist_ok=True)
     nets = {
@@ -488,9 +552,6 @@ def main() -> None:
 
     # Optional compliance sensitivity sweep (reuses baseline & matching compliance runs)
     compliance_sensitivity = {}
-    sweep_levels = [
-        float(x.strip()) for x in args.compliance_sweep.split(",") if x.strip()
-    ]
     n_sweep = min(args.sweep_seeds, args.seeds)
     for comp in sweep_levels:
         key = f"{comp:.1f}"

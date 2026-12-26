@@ -128,3 +128,55 @@ def test_results_json_schema_and_invariants():
         p100 = sweep["1.0"]["summary"]["gradual_slowdown"]["crossing_speed_mean_kmh"]
         assert p50 > p100
 
+
+def test_validate_config_accepts_defaults():
+    vl.validate_config(
+        seeds=10,
+        approach_speed_kmh=80.0,
+        target_speed_kmh=30.0,
+        inner_zone_m=45.0,
+        advisory_start_m=160.0,
+        approach_length_m=400.0,
+        traffic_rate_vps=0.28,
+        motorcycle_share=0.42,
+        car_share=0.45,
+        truck_share=0.13,
+        compliance=1.0,
+        sweep_seeds=5,
+    )
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"seeds": 0},
+        {"sweep_seeds": 0},
+        {"approach_speed_kmh": 15.0},
+        {"target_speed_kmh": 85.0},
+        {"inner_zone_m": 5.0},
+        {"advisory_start_m": 50.0},
+        {"traffic_rate_vps": 0.0},
+        {"motorcycle_share": 0.9, "car_share": 0.45, "truck_share": 0.13},
+        {"compliance": 1.2},
+    ],
+)
+def test_validate_config_rejects_invalid_inputs(overrides):
+    cfg = {
+        "seeds": 10,
+        "approach_speed_kmh": 80.0,
+        "target_speed_kmh": 30.0,
+        "inner_zone_m": 45.0,
+        "advisory_start_m": 160.0,
+        "approach_length_m": 400.0,
+        "traffic_rate_vps": 0.28,
+        "motorcycle_share": 0.42,
+        "car_share": 0.45,
+        "truck_share": 0.13,
+        "compliance": 1.0,
+        "sweep_seeds": 5,
+    }
+    cfg.update(overrides)
+    with pytest.raises(ValueError):
+        vl.validate_config(**cfg)
+
+

@@ -1,9 +1,7 @@
 (function () {
   'use strict';
   const byId = id => document.getElementById(id);
-  const fmt = x => Number(x).toFixed(1);
-  const signed = x => (x >= 0 ? '+' : '') + fmt(x);
-  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const { fmt, signed, escapeHtml: esc, downloadBlob } = window.VillageUtils;
   const labInputIds = ['approachSpeed', 'targetSpeed', 'innerZone', 'advisoryStart', 'trafficVolume', 'motoShare', 'speedVariation', 'complianceRate', 'seedCount'];
   let currentRows = null, currentFileName = '', currentValidation = null, currentVolume = null, currentAssumptions = null;
 
@@ -25,9 +23,7 @@
       surveyDate: byId('siteDate').value, method: byId('siteMethod').value };
   }
   function download(name, data) {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(name, JSON.stringify(data, null, 2), 'application/json');
   }
   function currentParams() {
     return window.VillageSimEngine.normalizeParams({
@@ -140,23 +136,22 @@
     const file = byId('siteProjectFile').files[0]; if (!file) return;
     try {
       if (file.size > 500000) throw Error('Project file limit is 500 KB.');
-      const data = JSON.parse(await file.text());
-      if (data.schema !== 'village-speed-lab/site-project/v1' || !Array.isArray(data.observations))
-        throw Error('Not a Village Speed Lab site-project file.');
-      const csv = 'location,vehicle_class,speed_kmh\n' + data.observations
-        .map(x => [x.location, x.vehicleClass, x.speedKmh].join(',')).join('\n');
-      const rows = window.VillageSiteData.parseSurvey(csv);
-      const m = data.metadata || {};
-      byId('siteName').value = String(m.siteName || '').slice(0, 100);
-      byId('siteRoad').value = String(m.road || '').slice(0, 100);
-      byId('siteDate').value = /^\d{4}-\d{2}-\d{2}$/.test(m.surveyDate || '') ? m.surveyDate : '';
-      byId('siteMethod').value = ['Radar gun', 'Video timing', 'Measured distance and stopwatch', 'Other'].includes(m.method) ? m.method : '';
-      restoreLabInputs(data.labInputs);
-      evaluate(rows, String(data.sourceName || file.name).slice(0, 120));
+      const raw = JSON.parse(await file.text());
+      const project = window.VillageSiteData.validateProject(raw);
+      byId('siteName').value = project.metadata.siteName;
+      byId('siteRoad').value = project.metadata.road;
+      byId('siteDate').value = project.metadata.surveyDate;
+      byId('siteMethod').value = project.metadata.method;
+      restoreLabInputs(project.labInputs);
+      evaluate(project.observations, project.sourceName || String(file.name).slice(0, 120));
+      if (project.warnings.length) {
+        byId('siteDataStatus').textContent += ` Note: ${project.warnings.join(' ')}`;
+      }
       byId('runBtn').click();
       byId('siteProjectFile').value = '';
     } catch (error) {
       byId('siteDataStatus').textContent = `Cannot open project: ${error.message}`;
+      byId('siteProjectFile').value = '';
     }
   }
   function init() {

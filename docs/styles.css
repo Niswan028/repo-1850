@@ -1037,3 +1037,13 @@ p.decision-reasons{padding-left:0}
     border-color: #bbb;
   }
 }
+
+.candidate-feedback {
+  margin: -4px 0 8px;
+  min-height: 0;
+}
+
+.candidate-feedback.warn {
+  color: #964b0a;
+  font-weight: 600;
+}
