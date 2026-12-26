@@ -2,7 +2,7 @@
 
 You are continuing my existing hackathon repository: https://github.com/Niswan028/repo-1850 . Work in this repository and preserve the already-working SUMO experiment and dashboard. Theme: Safer Speeds on Rural Roads and Highways, India. Project name: Village Speed Lab.
 
-First inspect README.md, village_lab.py, site/index.html, site/results.json and submission/. Run the simulator and dashboard locally. Verify that the checked-in result snapshot matches a reproducible run before changing any claims.
+First inspect README.md, village_lab.py, docs/index.html, docs/results.json and submission/. Run the simulator and dashboard locally. Verify that the checked-in result snapshot matches a reproducible run before changing any claims.
 
 Goal: turn this into an exceptional, technically credible hackathon submission while keeping every demo feature runnable from the repo.
 

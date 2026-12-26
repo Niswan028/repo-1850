@@ -16,7 +16,7 @@ This project turns that placement question into a repeatable experiment. It comp
 
 The initial demonstration uses an assumed mix of 42% motorcycles, 45% cars and 13% trucks, and repeats the same generated demand under all three treatments. It measures speed near the crossing, abrupt braking and short following gaps. These are **simulation proxies**, not estimated deaths prevented.
 
-With ten seeded runs, the late treatment reaches 30.17 km/h mean speed near the crossing but averages 56 vehicles with abrupt braking per run. The early advisory reaches 30.86 km/h and averages 2.2 such vehicles per run under the model's full-compliance assumption. The baseline is 80.59 km/h. The full results, including per-seed runs, are in `site/results.json`.
+With ten seeded runs, the late treatment reaches 30.17 km/h mean speed near the crossing but averages 56 vehicles with abrupt braking per run. The early advisory reaches 30.86 km/h and averages 2.2 such vehicles per run under the model's full-compliance assumption. The baseline is 80.59 km/h. The full results, including per-seed runs, are in `docs/results.json`.
 
 ## Run it
 
@@ -25,12 +25,12 @@ Python 3.10+ is recommended. SUMO binaries must be installed and on PATH. On Win
 ```powershell
 python -m pip install -r requirements.txt
 python village_lab.py --seeds 10
-python -m http.server 8000 --directory site
+python -m http.server 8000 --directory docs
 ```
 
-Open [http://localhost:8000](http://localhost:8000). The script generates `site/results.json` from the actual simulation. It uses a temporary directory for generated SUMO networks and routes.
+Open [http://localhost:8000](http://localhost:8000). The script generates `docs/results.json` from the actual simulation. It uses a temporary directory for generated SUMO networks and routes.
 
-The static dashboard is deployable on GitHub Pages from the `site` directory or from a `gh-pages` branch. The simulation runs locally; GitHub Pages serves the checked-in result snapshot. The hosted page does not claim to run SUMO in the browser.
+The static dashboard is deployable on GitHub Pages from the `docs` directory on `main`. In repository Settings → Pages, choose **Deploy from a branch**, then **main** and **/docs**. The simulation runs locally; GitHub Pages serves the checked-in result snapshot. The hosted page does not claim to run SUMO in the browser.
 
 ## What the prototype does and does not prove
 
@@ -41,8 +41,8 @@ The next validation step is a pilot at one real village crossing: measure geomet
 ## Repository
 
 - `village_lab.py`: generates networks and routes, runs Eclipse SUMO through TraCI, writes summary and per-seed results.
-- `site/index.html`: responsive judge-facing treatment comparison.
-- `site/results.json`: checked-in result snapshot for hosting.
+- `docs/index.html`: responsive judge-facing treatment comparison.
+- `docs/results.json`: checked-in result snapshot for hosting.
 - `submission/`: idea, short pitch and demo outline.
 - `ANTIGRAVITY_PROMPT.md`: detailed continuation prompt.
 
