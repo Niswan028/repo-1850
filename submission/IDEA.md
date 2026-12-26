@@ -26,5 +26,8 @@ In 5-seed compliance sensitivity runs, **`50%` compliance** lowers early-advisor
 ## What This Prototype Does NOT Claim
 These are **synthetic simulation proxies**, not real-world observations. We do **not** claim measured crash reduction, lives saved, pedestrian injury prediction, or automatic "safe to deploy" decisions. Model predictions can break down under low compliance, night/glare, wet pavement, grades/curves, uncalibrated mixed traffic, overtaking, and pedestrian crossing behavior.
 
+## Published Indian Field Context
+A [PMGSY-hosted before-and-after rural-road study](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27) reports spot speeds for seven named Gujarat sites after signage and road-furniture improvements. Mean speeds declined at six sites, while Palsana Baleshwar rose from 24.2 to 30.8 km/h. This is external context showing why outcomes must be checked site by site. These roads and treatments are different from our synthetic village crossing, and the published aggregate table cannot validate our model.
+
 ## Path to Real-World Pilot
 Partner with one state highway or NH concessionaire to survey a single village crossing, collect classified counts and day/night speeds by vehicle class, calibrate the simulator, run compliance sensitivity, conduct an engineer/IRC review, and trial low-cost reflective signage and markings before/after evaluation.

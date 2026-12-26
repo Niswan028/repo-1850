@@ -21,6 +21,7 @@
       <a href="#analysis">Curves</a>
       <a href="#sweep">Compare Distances</a>
       <a href="#sumo">SUMO Benchmark</a>
+      <a href="#field-evidence">Field Evidence</a>
       <a href="#limits">Validation</a>
     </nav>
     <span class="engine-pill" title="Interactive runs use a fast deterministic JavaScript model in your browser">Browser Exploratory Model</span>
@@ -283,6 +284,33 @@
         <summary>Inspect verified SUMO per-seed runs &amp; metadata (docs/results.json)</summary>
         <div class="table-wrap" id="sumoPerSeedWrap"></div>
       </details>
+    </section>
+
+    <!-- PUBLISHED INDIAN FIELD OBSERVATIONS: EXTERNAL CONTEXT, NOT CALIBRATION -->
+    <section id="field-evidence" class="panel section">
+      <div class="section-head">
+        <div>
+          <h2>What measured Indian roads actually showed</h2>
+          <p class="section-desc">Published before-and-after spot-speed surveys at seven named rural-road sites in Gujarat. These measurements followed signage and road-furniture improvements; they are <strong>external field context, not validation of our advisory placement model</strong>.</p>
+        </div>
+        <span class="engine-pill">Published field measurements</span>
+      </div>
+      <div class="field-takeaway"><strong>Six of seven sites had lower mean speeds; one got faster.</strong> Palsana Baleshwar rose from 24.2 to 30.8 km/h. This is why a site survey and after-check matter more than a promising simulation alone.</div>
+      <div class="table-wrap">
+        <table class="field-table">
+          <thead><tr><th>Measured road site</th><th>Mean before</th><th>Mean after</th><th>Change</th><th>p85 before</th><th>p85 after</th></tr></thead>
+          <tbody>
+            <tr><th>Saniya Kande</th><td>26.5</td><td>19.7</td><td class="improved">−6.8</td><td>31.9</td><td>25.3</td></tr>
+            <tr><th>Ten Barasadi</th><td>28.5</td><td>21.3</td><td class="improved">−7.2</td><td>35.8</td><td>25.0</td></tr>
+            <tr><th>Mahuwar Chinnam</th><td>29.4</td><td>21.0</td><td class="improved">−8.4</td><td>36.2</td><td>24.8</td></tr>
+            <tr><th>Palsana Baleshwar</th><td>24.2</td><td>30.8</td><td class="worsened">+6.6</td><td>30.6</td><td>36.8</td></tr>
+            <tr><th>Maroli Posrawada</th><td>28.0</td><td>19.6</td><td class="improved">−8.4</td><td>34.7</td><td>20.2</td></tr>
+            <tr><th>Kunda Silotmal</th><td>21.5</td><td>21.4</td><td class="improved">−0.1</td><td>26.3</td><td>25.5</td></tr>
+            <tr><th>Por Untiya</th><td>24.4</td><td>21.4</td><td class="improved">−3.0</td><td>29.9</td><td>26.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section-desc">Speeds in km/h. Source: <a href="https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27" target="_blank" rel="noopener">Study on Effectiveness of Road Signs and Pavement Markings on Rural Roads in India, speed profiles table</a>. Site-level sample sizes, vehicle-level trajectories, intervention placement and matched control sites are not provided in this summary table. The roads and treatments differ from our synthetic village crossing, so we do not fit model parameters or claim causal validation from these values.</p>
     </section>
 
     <!-- LIMITATIONS, FAILURE MODES & FIELD VALIDATION -->

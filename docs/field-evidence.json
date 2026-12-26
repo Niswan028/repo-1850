@@ -1,0 +1,19 @@
+{
+  "title": "Published Indian rural-road spot-speed observations",
+  "source": "https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27",
+  "source_table": "Speed Profiles - Before & After Improvement",
+  "country": "India",
+  "state": "Gujarat",
+  "unit": "km/h",
+  "intervention": "Signage and road-furniture improvements in a multi-site study; not the Village Speed Lab advisory treatment",
+  "limitations": "Published aggregate site-level observations only. Sample sizes, vehicle-level approach trajectories, advisory placement, and matched controls are not in this table. Do not use as model calibration or causal validation.",
+  "sites": [
+    {"name":"Saniya Kande","mean_before":26.5,"mean_after":19.7,"p85_before":31.9,"p85_after":25.3},
+    {"name":"Ten Barasadi","mean_before":28.5,"mean_after":21.3,"p85_before":35.8,"p85_after":25.0},
+    {"name":"Mahuwar Chinnam","mean_before":29.4,"mean_after":21.0,"p85_before":36.2,"p85_after":24.8},
+    {"name":"Palsana Baleshwar","mean_before":24.2,"mean_after":30.8,"p85_before":30.6,"p85_after":36.8},
+    {"name":"Maroli Posrawada","mean_before":28.0,"mean_after":19.6,"p85_before":34.7,"p85_after":20.2},
+    {"name":"Kunda Silotmal","mean_before":21.5,"mean_after":21.4,"p85_before":26.3,"p85_after":25.5},
+    {"name":"Por Untiya","mean_before":24.4,"mean_after":21.4,"p85_before":29.9,"p85_after":26.4}
+  ]
+}

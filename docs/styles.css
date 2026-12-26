@@ -962,6 +962,13 @@ footer a {
   }
 }
 
+.field-takeaway{margin:16px 0;padding:15px 18px;border-left:4px solid #d78336;background:#fff4e8;border-radius:8px;line-height:1.55}
+.field-table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}
+.field-table th,.field-table td{padding:10px 12px;border-bottom:1px solid #dfe8df;text-align:right;white-space:nowrap}
+.field-table th:first-child{text-align:left}
+.field-table thead th{background:#edf5ef;color:#284437;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.field-table .improved{color:#087954;font-weight:800}
+.field-table .worsened{color:#bb512c;font-weight:800}
 @media print {
   .topbar,
   .controls-panel,

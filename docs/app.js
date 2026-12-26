@@ -1172,7 +1172,10 @@
 
 ${sumoBlock}
 
-<h2>5. Key Trade-Offs, Assumptions &amp; Model Failure Modes</h2>
+<h2>5. Published Indian Field Context (Not Model Validation)</h2>
+<p class="note">A PMGSY-hosted rural-road study reports before-and-after spot speeds at seven named Gujarat sites after signage and road-furniture improvements. Mean speeds fell at six sites, but Palsana Baleshwar rose from 24.2 to 30.8 km/h (p85: 30.6 to 36.8 km/h). Source: https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27 . These are different roads and treatments; the aggregate table does not provide the vehicle-level or placement data required to calibrate this model.</p>
+
+<h2>6. Key Trade-Offs, Assumptions &amp; Model Failure Modes</h2>
 <div class="warn"><strong>Do not claim lives saved, injury reduction, or real-world effectiveness.</strong> Proxies reflect synthetic dry-road assumptions only.</div>
 <ul>
   <li><strong>Low compliance:</strong> Non-compliant fast vehicles keep p85 crossing speeds elevated even with long upstream advisories.</li>
@@ -1181,7 +1184,7 @@ ${sumoBlock}
   <li><strong>Uncalibrated demand:</strong> Assumed vehicle mix and arrival rate; no buses, 3-wheelers, tractors, livestock, or pedestrian crossing demand.</li>
 </ul>
 
-<h2>6. Field-Validation Checklist (Required Before Any Site Trial)</h2>
+<h2>7. Field-Validation Checklist (Required Before Any Site Trial)</h2>
 <ul class="chk">${checkedIds.map((c) => `<li>${c.checked ? '☑' : '☐'} ${escapeHtml(c.text)}</li>`).join('')}</ul>
 <p class="note" style="margin-top:16px">Credits: Village Speed Lab original application code; Eclipse SUMO (EPL-2.0), TraCI, sumolib; IDM car-following concept (Treiber et al., 2000). Source: https://github.com/Niswan028/repo-1850</p>
 </body></html>`;

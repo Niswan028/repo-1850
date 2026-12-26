@@ -13,6 +13,10 @@
 4. **Engineer-Readable Report Export:** One-click **Export PDF / Report** opens a clean print/PDF-ready screening report containing inputs, kinematics, model label, treatment summary, embedded speed-vs-distance SVG chart, candidate sweep table, verified SUMO benchmark reference, trade-offs, failure modes, and a field-validation checklist. Raw **CSV** and **JSON** downloads are also included.
 5. **Verified Eclipse SUMO Benchmark (`village_lab.py` → `docs/results.json`):** Shown in a **separate, clearly labeled section** on the site with `0%`, `50%`, and `100%` compliance tabs — never mixed with browser exploratory calculations.
 
+## Published field observations (separate from the model)
+
+The [PMGSY-hosted rural-road signage study](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27) reports before-and-after spot-speed summaries for seven named Gujarat sites. Mean speeds decreased at six sites, but **Palsana Baleshwar increased from 24.2 to 30.8 km/h** (p85: 30.6 to 36.8 km/h). The selected values and provenance are in `docs/field-evidence.json` and shown on the live site. These are real observations after signage and road-furniture work, **not measurements of this project's advisory**. The published summary lacks individual trajectories, site-level sample sizes, and treatment placement, so it cannot calibrate or validate our speed-transition simulator. It demonstrates why an after-survey is required.
+
 ## Verified Eclipse SUMO Results (10 seeds, audited)
 
 Assumed synthetic scenario: `80 km/h` approach → `30 km/h` target crossing speed, `45 m` late zone, `160 m` upstream advisory start, `400 m` approach, `0.28 veh/s` two-way Poisson arrivals (`~1,008 veh/h`), mix `42%` motorcycles / `45%` cars / `13%` trucks, `58.8` measured vehicles/run mean.

@@ -67,6 +67,7 @@ Synthetic `80 → 30 km/h` rural approach (`42%` motorcycles / `45%` cars / `13%
 ---
 
 ## Slide 8 — Honest Limitations & Where the Model Fails
+- Real-world context: a published Gujarat rural-road signage study found lower mean speeds at six of seven sites, but Palsana Baleshwar increased from 24.2 to 30.8 km/h. Cite the PMGSY-hosted study; do not call it validation of our model.
 - **Synthetic scenario** — not measured village crash data; **no claims** of lives saved, crash reduction, or pedestrian injury prediction.
 - Model blind spots: **low compliance**, **night/glare/fog**, **rain/wet pavement friction**, **curves/grades/sightlines**, **uncalibrated traffic mix** (no 3W/buses/tractors/overtaking), and **no pedestrian demand**.
 - Auditing the original SUMO script caught and fixed 5 bugs (TTC/headway mislabel, offset jump, outer-edge braking gap, compliance handling, p85 floor).
