@@ -1,24 +1,70 @@
 # Village Speed Lab
 
-**Theme:** Safer Speeds on Rural Roads and Highways · Road Safety Innovation Challenge 2027  
-**Live Interactive Prototype:** https://niswan028.github.io/repo-1850/
+**Where should a village slowdown begin?** Village Speed Lab lets a road engineer test advisory placement before installing signs: compare crossing speeds, motorcycle braking, driver compliance, and candidate distances under the same traffic demand.
 
-**One-line idea:** Give road engineers a transparent, interactive way to test *where* a village speed advisory should begin under mixed rural traffic — comparing crossing speeds, abrupt braking (including motorcycles), seed variation, and driver compliance — before putting signs on the ground.
+**Road Safety Innovation Challenge 2027 · Theme: Safer Speeds on Rural Roads and Highways**
 
-## What works today
+[**Open the working prototype**](https://niswan028.github.io/repo-1850/) · [**Watch the demo**](https://drive.google.com/file/d/1xacbRRtZ4_Ze35t1xSg3s2SY0x-Psl1D/view?usp=sharing) · [**View the video project**](submission/demo_video/README_VIDEO.md)
 
-1. **Interactive Browser Lab (`docs/`):** Opens directly on the live simulator — no brochure page first. Change approach speed, target crossing speed, late/inner zone distance, advisory start distance, two-way traffic volume, motorcycle share, driver speed spread, driver compliance (`0%–100%`), and random seeds (`3–20`), then click **Run Simulation**.
-2. **Synchronized 3-Treatment Road Animation:** Watch **No treatment**, **Late slowdown**, and **Early staged advisory** run simultaneously on the exact same seeded vehicle arrivals, with vehicle classes (motorcycles, cars, trucks), non-compliant markers, moving advisory signposts, glowing abrupt-braking flares (`< −3.0 m/s²`), playback speed (`0.5×–4×`), and a timeline scrubber.
-3. **Engineering Plots & Candidate Comparison:** Speed-vs-distance curves with min–max seed ribbons, abrupt-braking location histogram, per-seed spread plots, and a **candidate advisory start distance sweep** comparing trade-offs and letting you click any distance to apply it.
-4. **Engineer-Readable Report Export:** One-click **Export PDF / Report** opens a clean print/PDF-ready screening report containing inputs, kinematics, model label, treatment summary, embedded speed-vs-distance SVG chart, candidate sweep table, verified SUMO benchmark reference, trade-offs, failure modes, and a field-validation checklist. Raw **CSV** and **JSON** downloads are also included.
-5. **Verified Eclipse SUMO Benchmark (`village_lab.py` → `docs/results.json`):** Shown in a **separate, clearly labeled section** on the site with `0%`, `50%`, and `100%` compliance tabs — never mixed with browser exploratory calculations.
-6. **Your Site Data:** Name a crossing, record survey date and method, then import a local CSV of individual spot speeds from the approach and crossing. The browser fits baseline speed and, with at least 100 training approach observations, speed spread. It displays errors on independent observations. Apply the fitted inputs to the exploratory lab, save and reopen the site project, or export the baseline check. No file is uploaded.
-7. **Independent Indian Traffic Baseline Check:** A published Chennai vehicle-trajectory dataset supplies a reproducible, held-out comparison of measured and simulated untreated speeds. Fitting speed spread on training vehicles reduces the downstream p85 error from **−4.60 to −0.07 km/h** on untouched vehicles; the fitted spread hits the allowed maximum and downstream mean error remains **+1.16 km/h**. This urban arterial check does not validate treatment effectiveness.
-8. **Decision Support Gate:** Shows the shortest tested distance meeting explicit *prototype* speed, braking and deceleration thresholds, or states that none passes. A site-specific candidate is withheld until local survey sample size and independent baseline fit pass stated checks. Even then the result is **for engineer review**, never installation approval.
+![Live Village Speed Lab showing road inputs, the synchronized three-treatment animation, and crossing-speed results](docs/assets/lab-overview.png)
 
-## Use measurements from your own crossing
+> **Scope:** This is a working **engineering screening prototype**. Its interactive traffic outcomes are simulated. The app does not estimate crashes or approve a road treatment. A field survey and road-authority review are required before a pilot.
 
-Download `docs/survey-template.csv` and enter one row per observed vehicle:
+## Judge it in two minutes
+
+1. **Watch the [demo](https://drive.google.com/file/d/1xacbRRtZ4_Ze35t1xSg3s2SY0x-Psl1D/view?usp=sharing).** It records the live product, including a clearly labeled synthetic survey example.
+2. **Open the [lab](https://niswan028.github.io/repo-1850/#workbench).** Three treatments animate side by side on identical seeded arrivals. Change the advisory start distance or driver compliance, then select **Run Simulation**.
+3. **Inspect [Compare Distances](https://niswan028.github.io/repo-1850/#sweep).** The candidate panel shows its screening rule and withholds a site recommendation when local evidence is missing or fails its checks.
+4. **Inspect [Real Data](https://niswan028.github.io/repo-1850/#chennai-benchmark).** This is a held-out check of the **untreated speed baseline** on Chennai trajectories, presented separately from the advisory simulation.
+
+No account, installation, or API key is needed to use the hosted app. The final subtitled video is also [checked into this repository](submission/demo_video/village_speed_lab_demo_FINAL_SUBTITLED_1080p.mp4).
+
+## The decision this prototype supports
+
+A high-speed rural approach can reach a village crossing before drivers have enough distance to slow smoothly. An advisory that starts close to the crossing may produce a lower crossing speed **and** abrupt braking upstream. That trade-off matters in mixed traffic, especially for motorcycle riders.
+
+Village Speed Lab tests **the start and shape of the slowdown**. It presents three treatments on the same vehicle arrivals: **no treatment**, a **late zone**, and an **early staged advisory**. Engineers can then sweep candidate start distances, inspect p85 speed and braking, and take a documented candidate into field review. Pedestrian safety is the intended road-safety outcome; the current model does **not** simulate pedestrian injury or claim measured crash reduction.
+
+## What is working now
+
+| Capability | What you can inspect or do |
+| --- | --- |
+| Interactive browser lab | Adjust approach and target speeds, inner zone, advisory start, two-way volume, motorcycle share, driver speed spread, compliance, and random seeds. |
+| Synchronized road animation | See motorcycles, cars, and trucks across all three treatments with matched arrivals, abrupt-braking markers, replay, speed control, and scrubbing. |
+| Engineering comparison | Explore crossing mean and p85, abrupt braking by location, seed variation, and a distance sweep; apply any tested distance to the lab. |
+| Your site data | Import a local spot-speed CSV, fit an untreated baseline on training approach observations, and display errors on untouched observations. Save and reopen the site project. The survey stays in the browser. |
+| Decision gate | Show the shortest tested distance passing explicit **prototype** thresholds, or explain why a site recommendation is withheld. Passing the gate means **candidate for engineer review**, never permission to install. |
+| Evidence and exports | View a separately labeled Eclipse SUMO snapshot, a held-out Chennai baseline check, published rural-road context, a printable engineer report, and CSV/JSON exports. |
+
+![Live candidate-distance comparison showing the explicit decision panel and speed-versus-braking charts](docs/assets/candidate-sweep.png)
+
+## Evidence, with the boundaries visible
+
+### 1. Audited Eclipse SUMO experiment — synthetic treatment comparison
+
+The checked-in [SUMO 1.29.0 output](docs/results.json) comes from [the Python/TraCI experiment](village_lab.py), not from the browser slider model. The reference scenario uses an **80 km/h approach**, a **30 km/h target**, a **45 m late zone**, a **160 m early advisory**, and **42% motorcycles / 45% cars / 13% trucks**. These figures average **10 seeds at 100% advisory compliance**:
+
+| Treatment | Crossing mean | Crossing p85 | Abrupt braking vehicles/run | Motorcycles abruptly braking/run |
+| --- | ---: | ---: | ---: | ---: |
+| No treatment | 80.33 km/h | 88.47 km/h | 0.0 | 0.0 |
+| Late slowdown, 45 m | 35.72 km/h | 45.54 km/h | **56.4** | **24.5** |
+| Early staged advisory, 160 m | 34.22 km/h | 35.76 km/h | **0.6** | **0.4** |
+
+Abrupt braking means deceleration below **−3.0 m/s²**. No-treatment braking is zero because that treatment asks drivers to make no slowdown; it is **not** a safety score. At **50% compliance**, the early-advisory p85 remains **79.34 km/h** in the separate five-seed SUMO sensitivity run. Slower platooning also raises short-headway events slightly in the 100% scenario (21.2 to 24.4 vehicles/run). The [raw summary and per-seed results](docs/results.json) preserve those trade-offs.
+
+### 2. Held-out Chennai trajectories — untreated baseline check only
+
+The [reconstructed Chennai trajectory dataset](https://zenodo.org/records/18341896) supplies **1,127 usable paired vehicles** from a **six-lane urban arterial**, with **898 training** and **229 untouched holdout** vehicles. Training vehicles select approach speed, motorcycle share, and speed spread for the **no-treatment browser model**. On the holdout, downstream p85 error changes from **−4.60 km/h** with mean-only fitting to **−0.07 km/h** after fitting speed spread. The downstream mean error remains **+1.16 km/h**, and the fitted spread reaches the model's **3× upper boundary**.
+
+That is evidence about baseline speed behavior under a domain mismatch. **It does not validate the advisory or represent a village-crossing trial.** The [derived comparison and method](docs/chennai-comparison.json) are checked in; the licensed raw workbook remains at its [source](https://zenodo.org/records/18341896).
+
+### 3. Published Gujarat road measurements — external context
+
+A [PMGSY-hosted study of rural-road signs and markings](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27) reports lower mean speed at six of seven listed sites; **Palsana Baleshwar increased from 24.2 to 30.8 km/h**. Those [site summaries](docs/field-evidence.json) concern different roads and interventions. They show why a local after-survey matters; they are **not validation of this prototype's treatment predictions**.
+
+## Use your own crossing measurements
+
+Download the [CSV template](docs/survey-template.csv) and enter **one vehicle per row**:
 
 ```csv
 location,vehicle_class,speed_kmh
@@ -26,118 +72,63 @@ approach,motorcycle,72
 crossing,car,64
 ```
 
-The two rows above illustrate the **format only**; they are not field observations. Use `approach` or `crossing` for location, and `motorcycle`, `car`, or `truck` for class. Collect at least 30 observations at each point. The import accepts independent spot-speed observations, so vehicles do not need to be matched between points. Do not include names, registration plates or other personal information. The browser holds the CSV in memory and does not send it to a server.
+Those two rows illustrate the format only; they are **not field data**. The parser accepts `approach` or `crossing`, and `motorcycle`, `car`, or `truck`. It needs at least **30 observations at each point** to import. Independent spot speeds are fine; the same vehicle need not be observed twice. Do not include names or registration plates.
 
-The tool uses 80% of **approach** observations for training and 20% as a deterministic holdout. All crossing observations remain independent because none are used to fit the model. Training approach mean selects the approach-speed setting; with at least 100 training observations, training approach p85 also selects driver speed spread. The check shows differences for held-out approach mean and p85, crossing mean and crossing p85. The file does not establish traffic volume, road geometry, driver compliance, crash outcomes or treatment effectiveness. The resulting check is **baseline-only**; it is not approval to install an advisory. The current CSV parser models motorcycles, cars and trucks only and flags other classes as unsupported. A crossing p85 estimated from fewer than 100 observations should be treated as especially uncertain.
+The app reserves **20% of approach observations** as a deterministic holdout and keeps **all crossing observations** out of fitting. It fits approach speed and motorcycle share from training data; with at least **100 training approach observations**, it also fits speed spread against training p85. The independent check displays approach mean/p85 and crossing mean/p85 errors. Survey import does **not** establish traffic volume, geometry, sign compliance, or treatment response.
 
-Use **Save site project** to download a local JSON containing site details, measurements and the lab settings used for the check. **Open saved project** restores those settings and reruns the baseline check and exploratory comparison. If you change lab assumptions later, use **Recheck with current lab assumptions** before exporting the check or report.
+The [screening rule](docs/decision.js) tests candidate distances for **p85 ≤ target + 5 km/h**, **at most 2 abrupt-braking vehicles/run**, and **required deceleration ≤ 2 m/s²**. These are **prototype settings, not IRC standards**. A site candidate reaches *engineer review* only when site name, date and measurement method are recorded; the fitted inputs are applied; traffic volume is rechecked; there are at least **100 training approach, 20 held-out approach, and 100 crossing speeds**; all four independent baseline errors are within **5 km/h**; and no model-boundary warning remains. The panel states each failed gate. A passing screen still requires geometry, visibility, pedestrian demand, treatment response, and road-authority review.
 
-## Reproduce the measured Indian traffic check
+## Run and verify locally
 
-Download **Part 1** of [Md Shafiul Azam's reconstructed Chennai trajectory dataset](https://zenodo.org/records/18341896) (CC BY 4.0). The source is a six-lane divided urban arterial recorded on 13 February 2014, 2:45–3:00 PM. Place its workbook outside this repository, then run:
+The interactive site is static and has no build step:
+
+```powershell
+git clone https://github.com/Niswan028/repo-1850.git
+cd repo-1850
+python -m http.server 8000 --directory docs
+```
+
+Open **http://localhost:8000**. The browser model runs without Python packages. For the separate SUMO experiment and automated checks:
+
+```powershell
+python -m pip install -r requirements.txt
+python village_lab.py --seeds 10 --compliance-sweep 0.0,0.5,1.0 --sweep-seeds 5 --output docs/results.json
+python -m pytest -q tests/test_village_lab.py
+node tests/test_sim_engine.js
+node tests/test_site_data.js
+node tests/test_decision.js
+```
+
+On Windows, `requirements.txt` installs Eclipse SUMO 1.29.0 along with TraCI and sumolib; on other systems, install the matching SUMO binary separately. Node.js is used for the JavaScript tests and Chennai comparison reproduction, **not** for hosting the app.
+
+To reproduce the Indian traffic baseline, download **Part 1** of the [Chennai dataset](https://zenodo.org/records/18341896) under its **CC BY 4.0** license and run:
 
 ```powershell
 python scripts/build_chennai_observed.py path/to/part1.xlsx docs/chennai-observed.json
 node scripts/build_chennai_comparison.js
 ```
 
-The extraction uses one interpolated speed per vehicle at 60 m and 155 m, accepting only intervals with unadjusted `Flag=0` endpoints. It excludes vehicle classes unsupported by the current simulator and vehicles missing either valid measurement. Vehicle ID modulo 5 puts 229 of 1,127 paired motorcycles/cars/trucks in a holdout set. The other 898 vehicles select model approach speed, speed spread and motorcycle share; the holdout contributes no fitting data. The comparison runs the **no-treatment** browser model for 10 seeds at an assumed 1,000 veh/h. Mean-only fitting underestimates downstream p85 by **4.60 km/h**. Fitting training speed spread reduces that held-out p85 error to **0.07 km/h**, while the downstream mean is **1.16 km/h too high**. The spread fit reaches the maximum 3× setting. The model's lane count, class mix and traffic volume do not match the Chennai road; this is a stress test of baseline speed behavior, not a calibration for a rural crossing or a test of advisory performance. Derived numbers and provenance are in `docs/chennai-comparison.json`; the raw workbook stays at its original source.
+The extractor interpolates one speed per vehicle at **60 m and 155 m**, accepts unadjusted `Flag=0` endpoints, and keeps supported motorcycle, car and truck pairs. Vehicle ID modulo 5 defines the holdout before fitting. The comparison uses ten no-treatment browser seeds and an **assumed** 1,000 veh/h; see [the generated JSON](docs/chennai-comparison.json) for provenance and exact errors.
 
-## Prototype decision rule
+## Repository map
 
-The decision panel inspects the candidate-distance sweep and chooses the shortest tested distance with model p85 no more than 5 km/h above the chosen target, at most 2 abrupt-braking vehicles per run, and at most 2 m/s² required uniform deceleration. These thresholds are transparent **prototype screening settings, not IRC standards**. With no site survey, it labels the candidate exploratory and withholds a site recommendation. For a candidate to reach *engineer review*, it also requires a named and dated local survey, at least 100 training approach speeds, 20 held-out approach speeds and 100 crossing speeds, independent baseline mean and crossing p85 errors within 5 km/h, and no model-boundary fit. Geometry, visibility, classified counts, pedestrian demand and treatment response still need an engineer's field review.
+| Path | Purpose |
+| --- | --- |
+| [`docs/`](docs/) | GitHub Pages app, browser model, site-data workflow, decision gate, visualizations, and checked-in evidence snapshots. |
+| [`village_lab.py`](village_lab.py) | Reproducible Eclipse SUMO/TraCI three-treatment experiment and compliance sweep. |
+| [`scripts/`](scripts/) | Chennai trajectory extraction and held-out baseline comparison. |
+| [`tests/`](tests/) | Python and JavaScript checks for simulation, survey fitting, and decision gates. |
+| [`submission/demo_video/`](submission/demo_video/) | Final 1:55 video, clean export, voiceover, captions, source timeline, and rebuild scripts. |
+| [`submission/`](submission/) | Idea, pitch, and demo narration notes. |
 
-## Published field observations (separate from the model)
+The live site deploys from **`main` → `/docs`** through GitHub Pages. The source and checked-in evidence snapshots are public; local survey CSVs are processed in the browser and are not uploaded by the site.
 
-The [PMGSY-hosted rural-road signage study](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27) reports before-and-after spot-speed summaries for seven named Gujarat sites. Mean speeds decreased at six sites, but **Palsana Baleshwar increased from 24.2 to 30.8 km/h** (p85: 30.6 to 36.8 km/h). The selected values and provenance are in `docs/field-evidence.json` and shown on the live site. These are real observations after signage and road-furniture work, **not measurements of this project's advisory**. The published summary lacks individual trajectories, site-level sample sizes, and treatment placement, so it cannot calibrate or validate our speed-transition simulator. It demonstrates why an after-survey is required.
+## Limits and next field step
 
-## Verified Eclipse SUMO Results (10 seeds, audited)
+The browser model assumes a straight, flat two-way single-lane corridor and simplified motorcycles, cars and trucks. It omits three-wheelers, buses, tractors, overtaking, wrong-way riding, pedestrian crossing interactions, curves, grades, low visibility, and wet or loose-surface grip. Simulated speed and braking proxies **cannot** be converted into lives saved, crash reduction, or pedestrian injury estimates. Actual compliance can be much lower than the 100% SUMO reference case.
 
-Assumed synthetic scenario: `80 km/h` approach → `30 km/h` target crossing speed, `45 m` late zone, `160 m` upstream advisory start, `400 m` approach, `0.28 veh/s` two-way Poisson arrivals (`~1,008 veh/h`), mix `42%` motorcycles / `45%` cars / `13%` trucks, `58.8` measured vehicles/run mean.
+The next test is **one instrumented village crossing**: survey geometry, sight distance, classified counts, day/night speeds, braking, compliance, and pedestrian movements; calibrate the model; then have a road-authority engineer review the treatment under applicable IRC requirements. If approved, run a documented before/after field pilot.
 
-| Treatment (100% compliance, 10 seeds) | Crossing Mean ± SD | Crossing p85 ± SD | Abrupt Braking (< −3.0 m/s²) | Motorcycle Abrupt Braking | TTC < 2 s | Headway < 2 s |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **No treatment** | 80.33 ± 1.93 km/h | 88.47 ± 2.58 km/h | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 | 21.2 ± 6.66 |
-| **Late slowdown (45 m)** | 35.72 ± 1.31 km/h | 45.54 ± 2.64 km/h | 56.4 ± 7.63 | 24.5 ± 3.60 | 0.0 | 23.2 ± 7.07 |
-| **Early advisory (160 m)** | 34.22 ± 0.45 km/h | 35.76 ± 0.46 km/h | 0.6 ± 0.52 | 0.4 ± 0.52 | 0.0 | 24.4 ± 6.54 |
+## Sources and credits
 
-Compliance sensitivity (Eclipse SUMO 1.29.0, 5 seeds):
-
-| Compliance | Late crossing mean / p85 | Late abrupt braking | Early crossing mean / p85 | Early abrupt braking |
-| --- | ---: | ---: | ---: | ---: |
-| **0%** | 80.29 / 87.47 km/h | 0.0 | 80.29 / 87.47 km/h | 0.0 |
-| **50%** | 52.90 / 80.70 km/h | 35.4 | 49.87 / 79.34 km/h | 2.6 |
-| **100%** | 35.43 / 45.16 km/h | 57.2 | 34.25 / 35.64 km/h | 0.8 |
-
-Notice two honest trade-offs:
-1. At **50% compliance**, the **85th-percentile crossing speed stays ~79–81 km/h**, showing why passive signage alone cannot be assumed effective for non-compliant drivers.
-2. As vehicles slow down into platoons, **short time headway (< 2 s)** ticks up slightly (`21.2` → `24.4` vehicles/run at 100% compliance) even though TTC `< 2 s` remained `0.0`.
-
-## Audit Findings & Fixes Made
-
-Before changing `village_lab.py`, the original checked-in `docs/results.json` was reproduced bit-for-bit (`EXACT MATCH: True`) with Eclipse SUMO 1.29.0. Auditing the original script uncovered five real issues, all fixed in the current version:
-
-1. **Legacy `short_headway_vehicles` mislabel:** It actually computed `gap / closing < 2.0` (Time-To-Collision `< 2 s`), not time headway (`gap / speed < 2.0`). Fixed by reporting `ttc_under_2s_vehicles` and `short_headway_under_2s_vehicles` separately.
-2. **Legacy `gradual_slowdown` distance offset bug:** It used hard-coded `offset = {"w_a": 115, "a_b": 0, "b_j": 0}`, targeting `30 km/h` 45 m early at node `b` and jumping upward on entering `b_j`. Fixed using actual compiled SUMO lane lengths (`traci.lane.getLength`).
-3. **Incomplete abrupt-braking coverage:** Legacy runs skipped outer edges (`w_a`, `e_d`). Fixed to monitor the entire approach.
-4. **0% compliance & step-clamp artifacts:** Using lane speed limits on `b_j` prevented non-compliant vehicles from ignoring the late limit, and hard-clamping fast motorcycles (`speedFactor=1.08`) to `22.22 m/s` caused artificial single-step braking. Fixed with per-vehicle TraCI compliance and vehicle-matched entry speeds.
-5. **Truncated speeds & floor percentile:** Replaced `22.22`/`8.33` with exact `km/h / 3.6`, and replaced floor p85 indexing with standard linear interpolation (R type 7 / NumPy default).
-
-## Architecture
-
-- `village_lab.py` — Reproducible Eclipse SUMO (TraCI) experiment generator with CLI arguments, network/route builder, compliance sensitivity sweep, SD/min/max stats, and metadata writer.
-- `docs/sim-engine.js` — Zero-dependency deterministic **browser exploratory model** (IDM-inspired longitudinal car-following, Mulberry32 seeded PRNG, identical demand across treatments, candidate distance sweep). **Clearly labeled separately from SUMO.**
-- `docs/index.html`, `docs/styles.css`, `docs/app.js` — Responsive, phone-friendly static web app with 3-treatment `<canvas>` animation, SVG plots, SUMO benchmark section, and print/PDF report exporter.
-- `docs/results.json` — Checked-in verified Eclipse SUMO 1.29.0 output snapshot (10 seeds + 5-seed compliance sensitivity).
-- `tests/test_village_lab.py` & `tests/test_sim_engine.js` — Automated unit, physics, determinism, and schema tests for both models.
-- `submission/` — Hackathon idea document (`IDEA.md`), 9-slide pitch deck (`PITCH.md`), and 2-minute demo script (`DEMO_SCRIPT.md`).
-
-## Run Locally & Reproduce SUMO
-
-Python 3.10+ (tested on Python 3.12.6) and Node.js (for JS tests) are recommended. On Windows, `requirements.txt` installs `eclipse-sumo==1.29.0`, `traci==1.29.0`, and `sumolib==1.29.0`.
-
-```powershell
-# 1. Install Python dependencies (includes SUMO binaries on Windows)
-python -m pip install -r requirements.txt
-
-# 2. Reproduce verified Eclipse SUMO results (10 seeds + 0/50/100% compliance sweep)
-python village_lab.py --seeds 10 --compliance-sweep 0.0,0.5,1.0 --sweep-seeds 5 --output docs/results.json
-
-# 3. Run automated tests (Python + JavaScript)
-python -m pytest -v tests/test_village_lab.py
-node tests/test_sim_engine.js
-node tests/test_site_data.js
-
-# 4. Serve the interactive site locally
-python -m http.server 8000 --directory docs
-```
-
-Open [http://localhost:8000](http://localhost:8000). A custom SUMO scenario can be run with CLI flags, e.g.:
-
-```powershell
-python village_lab.py --approach-speed-kmh 100 --target-speed-kmh 30 --inner-zone-m 50 --advisory-start-m 220 --motorcycle-share 0.35 --car-share 0.50 --truck-share 0.15 --compliance 0.7 --seeds 10 --output custom_results.json
-```
-
-## Deployment (GitHub Pages)
-
-The static app deploys directly from `main` → `/docs` with zero build step.  
-Live URL: `https://niswan028.github.io/repo-1850/`
-
-In GitHub repository **Settings → Pages**: Source **Deploy from a branch**, Branch **`main`**, Folder **`/docs`**.
-
-## Honest Assumptions, Limitations & Failure Modes
-
-- **Two distinct models:** Interactive sliders in the browser run a fast deterministic JavaScript model (**browser exploratory model**). Only `docs/results.json` comes from Eclipse SUMO. Never present browser calculations as SUMO output.
-- **Synthetic scenario, not field data:** Road geometry, speeds, vehicle mix (`42% / 45% / 13%`), and arrival rate are assumptions — not measured data from any specific village.
-- **No crash or injury prediction:** The prototype reports simulation proxies (speed near crossing, p85, abrupt deceleration `< −3.0 m/s²`, TTC `< 2 s`, headway `< 2 s`). It does **not** claim measured crash reduction, lives saved, pedestrian injury prediction, or real-world effectiveness.
-- **Where the model may fail:**
-  - *Low driver compliance* — passive signage alone may leave p85 speeds near highway speed.
-  - *Night, glare, fog, dust, or vegetation* — reduced visibility delays perception and braking onset.
-  - *Rain or loose/rutted pavement* — dry-road braking limits (`3.5–4.5 m/s²`) overestimate grip, especially for two-wheelers.
-  - *Road geometry & grade* — straight, flat, single-lane two-way road assumed; curves, downhill grades, culverts, and sightline crests are unmodelled.
-  - *Uncalibrated mixed traffic & behavior* — no buses, three-wheelers, tractors, overtaking, wrong-way riding, livestock, or pedestrian crossing interactions.
-- **Next step before any real deployment:** Instrument one real village crossing (geometry, classified counts, day/night speed distributions by class, baseline braking/compliance), recalibrate the model, and review with a road authority engineer under applicable IRC standards.
-
-## Credits & License
-
-Original application code built on [Eclipse SUMO](https://sumo.dlr.de/) (EPL-2.0), [TraCI](https://sumo.dlr.de/docs/TraCI.html), and [sumolib](https://sumo.dlr.de/docs/Tools/Sumolib.html). The browser exploratory model adapts longitudinal car-following concepts from the Intelligent Driver Model (Treiber, Hennecke, & Helbing, 2000). National context figures (70.8% rural road deaths in 2024; ~70% crashes linked to overspeeding) come from the supplied Road Safety Innovation Challenge 2027 brief. No external traffic dataset is included.
+Village Speed Lab's application code is original to this project. The offline benchmark uses [Eclipse SUMO](https://sumo.dlr.de/) (EPL-2.0), [TraCI](https://sumo.dlr.de/docs/TraCI.html), and [sumolib](https://sumo.dlr.de/docs/Tools/Sumolib.html). The browser model is inspired by the [Intelligent Driver Model](https://doi.org/10.1103/PhysRevE.62.1805). External traffic observations are credited to [Md Shafiul Azam's Chennai dataset](https://zenodo.org/records/18341896) and the [PMGSY-hosted Gujarat study](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27). No raw external traffic workbook is committed to this repository.
