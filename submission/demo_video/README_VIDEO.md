@@ -7,7 +7,9 @@
 
 | File | Description |
 | --- | --- |
-| `village_speed_lab_demo_FINAL_USER_VOICE_1080p.mp4` | **Final 1080p export with YOUR recorded voice** (removable AAC track, `-16 LUFS` polished) + soft editable English captions (`1:55.00`). |
+| `village_speed_lab_demo_FINAL_SUBTITLED_1080p.mp4` | **Final 1080p export with clean borderless subtitles (NO black box) + YOUR recorded voice** (`1:55.00`). |
+| `village_speed_lab_demo_FINAL_USER_VOICE_1080p.mp4` | 1080p export with YOUR recorded voice (removable AAC track) + soft toggleable captions (`1:55.00`). |
+| `captions_clean.ass` | Editable borderless ASS subtitle style (white text, `#0E241D` outline, soft shadow, zero background box). |
 | `village_speed_lab_demo_clean_1080p.mp4` | **Clean 1080p export WITHOUT narration** — ready for re-editing or alternate voice tracks (`1:55.00`). |
 | `village_speed_lab_demo_with_guide_vo_1080p.mp4` | Local preview copy with removable `edge-tts` guide narration track (`1:54.50`). |
 | `user_voiceover_polished.mp3` | Standalone polished version of your uploaded narration (`48 kHz`, stereo, `192 kbps`). |
