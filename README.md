@@ -1,51 +1,104 @@
 # Village Speed Lab
 
-**Theme:** Safer Speeds on Rural Roads and Highways · Road Safety Innovation Challenge 2027
+**Theme:** Safer Speeds on Rural Roads and Highways · Road Safety Innovation Challenge 2027  
+**Live Interactive Prototype:** https://niswan028.github.io/repo-1850/
 
-**One-line idea:** Test how far before a village crossing drivers should start slowing, using a transparent simulation of mixed rural traffic and an engineer-readable safety comparison.
+**One-line idea:** Give road engineers a transparent, interactive way to test *where* a village speed advisory should begin under mixed rural traffic — comparing crossing speeds, abrupt braking (including motorcycles), seed variation, and driver compliance — before putting signs on the ground.
 
-## Why this matters
+## What works today
 
-The challenge brief says 70.8% of Indian road deaths in 2024 were in rural areas and overspeeding was linked to about 70% of crashes. A village crossing on a fast road creates a sharp speed transition. A low-cost sign or painted advisory is only useful if its placement gives drivers enough distance to slow smoothly.
+1. **Interactive Browser Lab (`docs/`):** Opens directly on the live simulator — no brochure page first. Change approach speed, target crossing speed, late/inner zone distance, advisory start distance, two-way traffic volume, motorcycle share, driver compliance (`0%–100%`), and random seeds (`3–20`), then click **Run Simulation**.
+2. **Synchronized 3-Treatment Road Animation:** Watch **No treatment**, **Late slowdown**, and **Early staged advisory** run simultaneously on the exact same seeded vehicle arrivals, with vehicle classes (motorcycles, cars, trucks), non-compliant markers, moving advisory signposts, glowing abrupt-braking flares (`< −3.0 m/s²`), playback speed (`0.5×–4×`), and a timeline scrubber.
+3. **Engineering Plots & Candidate Comparison:** Speed-vs-distance curves with min–max seed ribbons, abrupt-braking location histogram, per-seed spread plots, and a **candidate advisory start distance sweep** comparing trade-offs and letting you click any distance to apply it.
+4. **Engineer-Readable Report Export:** One-click **Export PDF / Report** opens a clean print/PDF-ready screening report containing inputs, kinematics, model label, treatment summary, embedded speed-vs-distance SVG chart, candidate sweep table, verified SUMO benchmark reference, trade-offs, failure modes, and a field-validation checklist. Raw **CSV** and **JSON** downloads are also included.
+5. **Verified Eclipse SUMO Benchmark (`village_lab.py` → `docs/results.json`):** Shown in a **separate, clearly labeled section** on the site with `0%`, `50%`, and `100%` compliance tabs — never mixed with browser exploratory calculations.
 
-This project turns that placement question into a repeatable experiment. It compares:
+## Verified Eclipse SUMO Results (10 seeds, audited)
 
-1. **No treatment:** 80 km/h road.
-2. **Late slowdown:** 30 km/h control only in the final 45 metres.
-3. **Early advisory:** 30 km/h crossing target with a calculated advisory beginning upstream.
+Assumed synthetic scenario: `80 km/h` approach → `30 km/h` target crossing speed, `45 m` late zone, `160 m` upstream advisory start, `400 m` approach, `0.28 veh/s` two-way Poisson arrivals (`~1,008 veh/h`), mix `42%` motorcycles / `45%` cars / `13%` trucks, `58.8` measured vehicles/run mean.
 
-The initial demonstration uses an assumed mix of 42% motorcycles, 45% cars and 13% trucks, and repeats the same generated demand under all three treatments. It measures speed near the crossing, abrupt braking and short following gaps. These are **simulation proxies**, not estimated deaths prevented.
+| Treatment (100% compliance, 10 seeds) | Crossing Mean ± SD | Crossing p85 ± SD | Abrupt Braking (< −3.0 m/s²) | Motorcycle Abrupt Braking | TTC < 2 s | Headway < 2 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **No treatment** | 80.33 ± 1.93 km/h | 88.47 ± 2.58 km/h | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 | 21.2 ± 6.66 |
+| **Late slowdown (45 m)** | 35.72 ± 1.31 km/h | 45.54 ± 2.64 km/h | 56.4 ± 7.63 | 24.5 ± 3.60 | 0.0 | 23.2 ± 7.07 |
+| **Early advisory (160 m)** | 34.22 ± 0.45 km/h | 35.76 ± 0.46 km/h | 0.6 ± 0.52 | 0.4 ± 0.52 | 0.0 | 24.4 ± 6.54 |
 
-With ten seeded runs, the late treatment reaches 30.17 km/h mean speed near the crossing but averages 56 vehicles with abrupt braking per run. The early advisory reaches 30.86 km/h and averages 2.2 such vehicles per run under the model's full-compliance assumption. The baseline is 80.59 km/h. The full results, including per-seed runs, are in `docs/results.json`.
+Compliance sensitivity (Eclipse SUMO 1.29.0, 5 seeds):
 
-## Run it
+| Compliance | Late crossing mean / p85 | Late abrupt braking | Early crossing mean / p85 | Early abrupt braking |
+| --- | ---: | ---: | ---: | ---: |
+| **0%** | 80.29 / 87.47 km/h | 0.0 | 80.29 / 87.47 km/h | 0.0 |
+| **50%** | 52.90 / 80.70 km/h | 35.4 | 49.87 / 79.34 km/h | 2.6 |
+| **100%** | 35.43 / 45.16 km/h | 57.2 | 34.25 / 35.64 km/h | 0.8 |
 
-Python 3.10+ is recommended. SUMO binaries must be installed and on PATH. On Windows, installing the Python package below also supplies the binaries in the user Python Scripts directory, which the script checks.
+Notice two honest trade-offs:
+1. At **50% compliance**, the **85th-percentile crossing speed stays ~79–81 km/h**, showing why passive signage alone cannot be assumed effective for non-compliant drivers.
+2. As vehicles slow down into platoons, **short time headway (< 2 s)** ticks up slightly (`21.2` → `24.4` vehicles/run at 100% compliance) even though TTC `< 2 s` remained `0.0`.
+
+## Audit Findings & Fixes Made
+
+Before changing `village_lab.py`, the original checked-in `docs/results.json` was reproduced bit-for-bit (`EXACT MATCH: True`) with Eclipse SUMO 1.29.0. Auditing the original script uncovered five real issues, all fixed in the current version:
+
+1. **Legacy `short_headway_vehicles` mislabel:** It actually computed `gap / closing < 2.0` (Time-To-Collision `< 2 s`), not time headway (`gap / speed < 2.0`). Fixed by reporting `ttc_under_2s_vehicles` and `short_headway_under_2s_vehicles` separately.
+2. **Legacy `gradual_slowdown` distance offset bug:** It used hard-coded `offset = {"w_a": 115, "a_b": 0, "b_j": 0}`, targeting `30 km/h` 45 m early at node `b` and jumping upward on entering `b_j`. Fixed using actual compiled SUMO lane lengths (`traci.lane.getLength`).
+3. **Incomplete abrupt-braking coverage:** Legacy runs skipped outer edges (`w_a`, `e_d`). Fixed to monitor the entire approach.
+4. **0% compliance & step-clamp artifacts:** Using lane speed limits on `b_j` prevented non-compliant vehicles from ignoring the late limit, and hard-clamping fast motorcycles (`speedFactor=1.08`) to `22.22 m/s` caused artificial single-step braking. Fixed with per-vehicle TraCI compliance and vehicle-matched entry speeds.
+5. **Truncated speeds & floor percentile:** Replaced `22.22`/`8.33` with exact `km/h / 3.6`, and replaced floor p85 indexing with standard linear interpolation (R type 7 / NumPy default).
+
+## Architecture
+
+- `village_lab.py` — Reproducible Eclipse SUMO (TraCI) experiment generator with CLI arguments, network/route builder, compliance sensitivity sweep, SD/min/max stats, and metadata writer.
+- `docs/sim-engine.js` — Zero-dependency deterministic **browser exploratory model** (IDM-inspired longitudinal car-following, Mulberry32 seeded PRNG, identical demand across treatments, candidate distance sweep). **Clearly labeled separately from SUMO.**
+- `docs/index.html`, `docs/styles.css`, `docs/app.js` — Responsive, phone-friendly static web app with 3-treatment `<canvas>` animation, SVG plots, SUMO benchmark section, and print/PDF report exporter.
+- `docs/results.json` — Checked-in verified Eclipse SUMO 1.29.0 output snapshot (10 seeds + 5-seed compliance sensitivity).
+- `tests/test_village_lab.py` & `tests/test_sim_engine.js` — Automated unit, physics, determinism, and schema tests for both models.
+- `submission/` — Hackathon idea document (`IDEA.md`), 9-slide pitch deck (`PITCH.md`), and 2-minute demo script (`DEMO_SCRIPT.md`).
+
+## Run Locally & Reproduce SUMO
+
+Python 3.10+ (tested on Python 3.12.6) and Node.js (for JS tests) are recommended. On Windows, `requirements.txt` installs `eclipse-sumo==1.29.0`, `traci==1.29.0`, and `sumolib==1.29.0`.
 
 ```powershell
+# 1. Install Python dependencies (includes SUMO binaries on Windows)
 python -m pip install -r requirements.txt
-python village_lab.py --seeds 10
+
+# 2. Reproduce verified Eclipse SUMO results (10 seeds + 0/50/100% compliance sweep)
+python village_lab.py --seeds 10 --compliance-sweep 0.0,0.5,1.0 --sweep-seeds 5 --output docs/results.json
+
+# 3. Run automated tests (Python + JavaScript)
+python -m pytest -v tests/test_village_lab.py
+node tests/test_sim_engine.js
+
+# 4. Serve the interactive site locally
 python -m http.server 8000 --directory docs
 ```
 
-Open [http://localhost:8000](http://localhost:8000). The script generates `docs/results.json` from the actual simulation. It uses a temporary directory for generated SUMO networks and routes.
+Open [http://localhost:8000](http://localhost:8000). A custom SUMO scenario can be run with CLI flags, e.g.:
 
-The static dashboard is deployable on GitHub Pages from the `docs` directory on `main`. In repository Settings → Pages, choose **Deploy from a branch**, then **main** and **/docs**. The simulation runs locally; GitHub Pages serves the checked-in result snapshot. The hosted page does not claim to run SUMO in the browser.
+```powershell
+python village_lab.py --approach-speed-kmh 100 --target-speed-kmh 30 --inner-zone-m 50 --advisory-start-m 220 --motorcycle-share 0.35 --car-share 0.50 --truck-share 0.15 --compliance 0.7 --seeds 10 --output custom_results.json
+```
 
-## What the prototype does and does not prove
+## Deployment (GitHub Pages)
 
-The early advisory is a controlled **100% driver-compliance scenario** implemented with TraCI speed commands. The simulator road geometry is simplified, traffic is generated rather than observed, and there is no calibrated pedestrian behavior, weather, night visibility or measured crash outcome. Model results show the consequence of these assumptions. They are not evidence that a particular sign layout will reduce real crashes.
+The static app deploys directly from `main` → `/docs` with zero build step.  
+Live URL: `https://niswan028.github.io/repo-1850/`
 
-The next validation step is a pilot at one real village crossing: measure geometry and speed distributions by class, record whether drivers obey a staged advisory, calibrate the scenario and review the proposed speed profile with a road engineer. The deployer would be a road authority or highway concessionaire; the eventual intervention could be low-cost reflective signage and road markings after that review.
+In GitHub repository **Settings → Pages**: Source **Deploy from a branch**, Branch **`main`**, Folder **`/docs`**.
 
-## Repository
+## Honest Assumptions, Limitations & Failure Modes
 
-- `village_lab.py`: generates networks and routes, runs Eclipse SUMO through TraCI, writes summary and per-seed results.
-- `docs/index.html`: responsive judge-facing treatment comparison.
-- `docs/results.json`: checked-in result snapshot for hosting.
-- `submission/`: idea, short pitch and demo outline.
-- `ANTIGRAVITY_PROMPT.md`: detailed continuation prompt.
+- **Two distinct models:** Interactive sliders in the browser run a fast deterministic JavaScript model (**browser exploratory model**). Only `docs/results.json` comes from Eclipse SUMO. Never present browser calculations as SUMO output.
+- **Synthetic scenario, not field data:** Road geometry, speeds, vehicle mix (`42% / 45% / 13%`), and arrival rate are assumptions — not measured data from any specific village.
+- **No crash or injury prediction:** The prototype reports simulation proxies (speed near crossing, p85, abrupt deceleration `< −3.0 m/s²`, TTC `< 2 s`, headway `< 2 s`). It does **not** claim measured crash reduction, lives saved, pedestrian injury prediction, or real-world effectiveness.
+- **Where the model may fail:**
+  - *Low driver compliance* — passive signage alone may leave p85 speeds near highway speed.
+  - *Night, glare, fog, dust, or vegetation* — reduced visibility delays perception and braking onset.
+  - *Rain or loose/rutted pavement* — dry-road braking limits (`3.5–4.5 m/s²`) overestimate grip, especially for two-wheelers.
+  - *Road geometry & grade* — straight, flat, single-lane two-way road assumed; curves, downhill grades, culverts, and sightline crests are unmodelled.
+  - *Uncalibrated mixed traffic & behavior* — no buses, three-wheelers, tractors, overtaking, wrong-way riding, livestock, or pedestrian crossing interactions.
+- **Next step before any real deployment:** Instrument one real village crossing (geometry, classified counts, day/night speed distributions by class, baseline braking/compliance), recalibrate the model, and review with a road authority engineer under applicable IRC standards.
 
-## Credit and license
+## Credits & License
 
-This prototype is original application code built on [Eclipse SUMO](https://sumo.dlr.de/), [TraCI](https://sumo.dlr.de/docs/TraCI.html) and [sumolib](https://sumo.dlr.de/docs/Tools/Sumolib.html). SUMO has its own EPL-2.0 license. No real traffic dataset is included. The challenge statistics above are from the supplied hackathon brief.
+Original application code built on [Eclipse SUMO](https://sumo.dlr.de/) (EPL-2.0), [TraCI](https://sumo.dlr.de/docs/TraCI.html), and [sumolib](https://sumo.dlr.de/docs/Tools/Sumolib.html). The browser exploratory model adapts longitudinal car-following concepts from the Intelligent Driver Model (Treiber, Hennecke, & Helbing, 2000). National context figures (70.8% rural road deaths in 2024; ~70% crashes linked to overspeeding) come from the supplied Road Safety Innovation Challenge 2027 brief. No external traffic dataset is included.

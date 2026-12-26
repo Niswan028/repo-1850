@@ -1,17 +1,353 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Village Speed Lab</title>
-<style>
-:root{font-family:Inter,system-ui,sans-serif;color:#17352d;background:#f5f7f2}*{box-sizing:border-box}body{margin:0}header{background:#10271f;color:#fff;padding:22px max(24px,5vw);display:flex;justify-content:space-between;gap:16px;align-items:center}.brand{font-weight:900;letter-spacing:.07em}.tag{font-size:12px;color:#b4e4c4;border:1px solid #477b59;padding:8px 12px;border-radius:30px}main{max-width:1280px;margin:auto;padding:0 24px 80px}.hero{padding:65px 0 45px;display:grid;grid-template-columns:2fr 1fr;gap:36px;align-items:end}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:800;color:#15815b}h1{font-size:clamp(48px,7vw,92px);line-height:.98;letter-spacing:-.065em;margin:14px 0}h1 em{color:#db693e;font-style:normal}.lead{font-size:20px;line-height:1.55;color:#536a60}.note{border-left:4px solid #db693e;padding:10px 0 10px 20px;line-height:1.6;color:#536a60}.panel{background:#fff;border:1px solid #dce8dc;border-radius:20px;box-shadow:0 12px 35px #1235220c}.control{padding:24px;display:flex;align-items:center;justify-content:space-between;gap:25px}.control h2,.section h2{margin:0 0 8px;letter-spacing:-.04em}.muted{color:#60766b;line-height:1.5}.buttons{display:flex;flex-wrap:wrap;gap:8px}button{border:1px solid #b6cec0;border-radius:30px;padding:11px 16px;background:#fff;color:#154f38;font:inherit;font-weight:750;cursor:pointer}button.active{background:#14724e;border-color:#14724e;color:#fff}.scenario{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px}.road{min-height:370px;background:#122a27;color:white;border-radius:20px;position:relative;overflow:hidden;padding:25px}.road:before{content:"";position:absolute;left:0;right:0;top:47%;height:110px;background:#394945}.road:after{content:"";position:absolute;left:0;right:0;top:calc(47% + 53px);border-top:4px dashed #dec990}.crossing{position:absolute;left:74%;top:41%;width:60px;height:160px;background:repeating-linear-gradient(90deg,#e5e8c9 0 7px,transparent 7px 14px);z-index:1}.mark{position:absolute;z-index:2;top:calc(47% + 12px);background:#ecf2dc;color:#244534;font-size:12px;font-weight:800;padding:10px;border-radius:9px}.outer{left:7%}.middle{left:40%}.inner{left:75%;background:#f6b275}.road small{position:absolute;bottom:25px;left:25px;right:25px;color:#b9d1c2;line-height:1.4}.insight{padding:30px;display:flex;flex-direction:column;justify-content:space-between}.insight h2{font-size:30px;letter-spacing:-.05em}.big{font-size:clamp(48px,5vw,72px);font-weight:900;color:#14724e;letter-spacing:-.07em}.big small{font-size:18px}.section{margin-top:52px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.metric{padding:23px}.metric strong{display:block;font-size:38px;letter-spacing:-.06em;margin:15px 0 4px}.metric label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#6d897a}.metric p{font-size:13px;color:#60766b;line-height:1.45;margin:0}.comparison{padding:26px;margin-top:16px}.row{display:grid;grid-template-columns:135px 1fr 85px;align-items:center;gap:12px;margin:18px 0}.track{height:23px;border-radius:30px;background:#e4eee4;overflow:hidden}.bar{height:100%;border-radius:30px;background:#a8bfb1}.bar.late{background:#e6a276}.bar.early{background:#14724e}.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.method{padding:24px;line-height:1.55}.method b{display:block;font-size:18px;margin:10px 0}.num{color:#da6a41;font-weight:900}.fine{font-size:12px;color:#73867b;line-height:1.5}footer{margin-top:55px;padding-top:20px;border-top:1px solid #d6e5d8;font-size:13px;color:#61766b}a{color:#14724e}@media(max-width:850px){.hero,.scenario{grid-template-columns:1fr}.control{align-items:flex-start;flex-direction:column}.metrics{grid-template-columns:repeat(2,1fr)}.methods{grid-template-columns:1fr}}@media(max-width:520px){header{flex-direction:column;align-items:flex-start}.row{grid-template-columns:95px 1fr 70px;font-size:12px}.mark{font-size:9px;padding:7px}}
-</style></head><body>
-<header><div class="brand">VILLAGE SPEED LAB / INDIA</div><div class="tag">THEME 1 · SAFER SPEEDS ON RURAL ROADS</div></header><main>
-<section class="hero"><div><div class="eyebrow">Reproducible safety experiment</div><h1>Slow down <em>before</em> the village.</h1><p class="lead">A fast rural road can become a village crossing in seconds. This prototype tests where speed control should begin, with a motorcycle, car and truck mix in microscopic simulation.</p></div><div class="note"><b>The research question:</b> Can an early slowdown reach safer crossing speeds without shifting abrupt braking onto approaching riders and drivers?</div></section>
-<section class="control panel"><div><h2>Compare road treatments</h2><div class="muted">The same generated traffic demand is used for every scenario.</div></div><div class="buttons"><button data-case="baseline" class="active">No treatment</button><button data-case="late_slowdown">Late slowdown</button><button data-case="gradual_slowdown">Early advisory</button></div></section>
-<section class="scenario"><div class="road"><div class="eyebrow">One approach to a village crossing · conceptual layout</div><div class="crossing"></div><div class="mark outer">80 km/h</div><div class="mark middle" id="middleMark">80 km/h</div><div class="mark inner" id="innerMark">80 km/h</div><small>Crossing shown at right. The orange zone marks the final approach.</small></div><div class="insight panel"><div><div class="eyebrow">Selected treatment</div><h2 id="caseTitle"></h2><p id="caseCopy" class="muted"></p></div><div><div class="big" id="caseSpeed">—</div><div class="muted">Mean speed near crossing</div></div></div></section>
-<section class="section"><h2>What the model measured</h2><p class="muted">These are simulation safety proxies, not observed injuries or crashes.</p><div class="metrics"><div class="metric panel"><label>Upstream speed</label><strong id="upstream">—</strong><p>Mean km/h farther from crossing</p></div><div class="metric panel"><label>Crossing speed</label><strong id="p85">—</strong><p>85th percentile km/h near crossing</p></div><div class="metric panel"><label>Abrupt braking</label><strong id="brakes">—</strong><p>Vehicles with deceleration below −3 m/s²</p></div><div class="metric panel"><label>Motorcycle braking</label><strong id="bikes">—</strong><p>Motorcycles with at least one abrupt brake event</p></div></div><div class="comparison panel"><h3>Mean speed near crossing</h3><div id="rows"></div><p id="seeds" class="fine"></p></div></section>
-<section class="section"><h2>Assumptions and field path</h2><div class="methods"><div class="method panel"><span class="num">01 / MODEL</span><b>Generated traffic mix</b><span class="muted">42% motorcycles, 45% cars, 13% trucks on a simplified two-way road. This is a scenario assumption, not measured traffic from any village.</span></div><div class="method panel"><span class="num">02 / TREATMENT</span><b>Approach speed profile</b><span class="muted">The late case changes the final 45 m to 30 km/h. The early case applies a calculated upstream advisory through the simulator and assumes every driver complies.</span></div><div class="method panel"><span class="num">03 / NEXT VALIDATION</span><b>Calibrate one real site</b><span class="muted">Survey crossing geometry, collect speeds by vehicle class and estimate compliance. Re-run the model before making any deployment recommendation.</span></div></div></section>
-<footer>Built with <a href="https://sumo.dlr.de/">Eclipse SUMO</a>. <a href="https://github.com/Niswan028/repo-1850">Source, assumptions and reproducible experiment</a>. No real-world safety effectiveness is claimed.</footer>
-</main><script>
-const names={baseline:'No treatment',late_slowdown:'Late slowdown',gradual_slowdown:'Early advisory'},copy={baseline:'The road speed remains 80 km/h throughout the crossing approach.',late_slowdown:'The road speed falls to 30 km/h only in the final 45 metres.',gradual_slowdown:'A calculated advisory begins upstream and aims to reach 30 km/h at the crossing. The model assumes full compliance.'};let data,selected='baseline';
-function render(){if(!data)return;let x=data.summary[selected];document.querySelectorAll('[data-case]').forEach(b=>b.classList.toggle('active',b.dataset.case===selected));document.getElementById('caseTitle').textContent=names[selected];document.getElementById('caseCopy').textContent=copy[selected];document.getElementById('caseSpeed').innerHTML=x.crossing_speed_mean_kmh.toFixed(1)+' <small>km/h</small>';for(let [id,key] of [['upstream','upstream_speed_mean_kmh'],['p85','crossing_speed_p85_kmh'],['brakes','hard_braking_vehicles'],['bikes','hard_braking_motorcycles']])document.getElementById(id).textContent=x[key].toFixed(1);document.getElementById('middleMark').textContent=selected==='gradual_slowdown'?'Advisory':'80 km/h';document.getElementById('innerMark').textContent=selected==='baseline'?'80 km/h':'30 km/h';document.getElementById('rows').innerHTML=Object.entries(data.summary).map(([key,v])=>'<div class="row"><b>'+names[key]+'</b><div class="track"><div class="bar '+(key==='late_slowdown'?'late':key==='gradual_slowdown'?'early':'')+'" style="width:'+Math.min(100,v.crossing_speed_mean_kmh/85*100)+'%"></div></div><b>'+v.crossing_speed_mean_kmh.toFixed(1)+' km/h</b></div>').join('');document.getElementById('seeds').textContent='Average across '+data.seeds+' seeded runs per treatment. These values are model outputs, not crash reduction estimates.'}
-document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{selected=b.dataset.case;render()});fetch('results.json').then(r=>{if(!r.ok)throw Error('results.json unavailable');return r.json()}).then(x=>{data=x;render()}).catch(e=>document.getElementById('caseCopy').textContent=e.message);
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Village Speed Lab — Interactive Rural Speed Advisory Prototype</title>
+  <meta name="description" content="Interactive road-safety engineering tool to test where a rural village speed advisory should begin under mixed traffic, paired with a reproducible Eclipse SUMO benchmark.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-mark">VSL</div>
+      <div class="brand-text">
+        <span class="brand-title">VILLAGE SPEED LAB</span>
+        <span class="brand-sub">Road Safety Innovation Challenge 2027 · Theme 1</span>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#workbench">Lab</a>
+      <a href="#analysis">Curves</a>
+      <a href="#sweep">Compare Distances</a>
+      <a href="#sumo">SUMO Benchmark</a>
+      <a href="#limits">Validation</a>
+    </nav>
+    <span class="engine-pill" title="Interactive runs use a fast deterministic JavaScript model in your browser">Browser Exploratory Model</span>
+  </header>
+
+  <main>
+    <div class="intro-strip">
+      <div>
+        <strong>Test where a village speed advisory should begin.</strong>
+        Change road &amp; traffic inputs, click <strong>Run</strong>, watch all three treatments on identical traffic demand, and export an engineer report.
+      </div>
+      <div class="intro-actions">
+        <button class="btn btn-dark btn-sm" id="exportReportBtn" type="button">Export PDF / Report</button>
+        <button class="btn btn-sm" id="exportCsvBtn" type="button">CSV</button>
+        <button class="btn btn-sm" id="exportJsonBtn" type="button">JSON</button>
+      </div>
+    </div>
+
+    <!-- PRIMARY WORKING PROTOTYPE (IMMEDIATELY ON FIRST SCREEN) -->
+    <section id="workbench" class="workbench" aria-label="Interactive Speed Advisory Simulator">
+      <!-- Controls Panel -->
+      <aside class="panel controls-panel">
+        <div class="panel-head">
+          <h2>Scenario Inputs</h2>
+          <span class="engine-pill browser">JS Model</span>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Sample presets">
+          <button type="button" class="preset-btn active" data-preset="sample">Sample Village</button>
+          <button type="button" class="preset-btn" data-preset="sumo_parity">SUMO Parity (100%)</button>
+          <button type="button" class="preset-btn" data-preset="nh_fast">NH High-Speed</button>
+          <button type="button" class="preset-btn" data-preset="market">Market Crossing</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="approachSpeed">Approach speed</label>
+            <span class="control-val" id="approachSpeedVal">80 km/h</span>
+          </div>
+          <input id="approachSpeed" type="range" min="40" max="120" step="5" value="80">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="targetSpeed">Target crossing speed</label>
+            <span class="control-val" id="targetSpeedVal">30 km/h</span>
+          </div>
+          <input id="targetSpeed" type="range" min="15" max="60" step="5" value="30">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="innerZone">Late / inner zone before crossing</label>
+            <span class="control-val" id="innerZoneVal">45 m</span>
+          </div>
+          <input id="innerZone" type="range" min="20" max="120" step="5" value="45">
+        </div>
+
+        <div class="control-group highlight">
+          <div class="control-label">
+            <label for="advisoryStart">Advisory start distance</label>
+            <span class="control-val" id="advisoryStartVal">160 m</span>
+          </div>
+          <input id="advisoryStart" type="range" min="60" max="360" step="5" value="160">
+          <div class="control-hint">
+            <span>Req. uniform decel:</span>
+            <span class="decel-badge ok" id="decelBadge">1.52 m/s²</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="trafficVolume">Traffic volume (two-way)</label>
+            <span class="control-val" id="trafficVolumeVal">1,000 veh/h</span>
+          </div>
+          <input id="trafficVolume" type="range" min="200" max="2400" step="100" value="1000">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="motoShare">Motorcycle share</label>
+            <span class="control-val" id="motoShareVal">42%</span>
+          </div>
+          <input id="motoShare" type="range" min="0" max="85" step="1" value="42">
+          <div class="control-hint">
+            <span id="mixBreakdown">Cars 45% · Trucks 13%</span>
+            <span>Mixed rural</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="complianceRate">Driver compliance</label>
+            <span class="control-val" id="complianceRateVal">80%</span>
+          </div>
+          <input id="complianceRate" type="range" min="0" max="100" step="5" value="80">
+          <div class="control-hint">
+            <span>0% ignores control · 100% obeys</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="seedCount">Random seeds</label>
+            <span class="control-val" id="seedCountVal">10 seeds</span>
+          </div>
+          <input id="seedCount" type="range" min="3" max="20" step="1" value="10">
+        </div>
+
+        <div class="btn-row">
+          <button id="runBtn" class="btn btn-primary" type="button">▶ Run Simulation</button>
+          <button id="resetBtn" class="btn" type="button">Reset</button>
+        </div>
+
+        <p class="tiny-note">
+          Identical vehicle arrivals, classes, and compliance rolls are fed to all 3 treatments per seed. Abrupt braking = accel &lt; −3.0 m/s².
+        </p>
+      </aside>
+
+      <!-- Live Stage & Results -->
+      <div class="stage-col">
+        <div class="panel canvas-panel">
+          <div class="canvas-toolbar">
+            <div class="canvas-title-wrap">
+              <h2>Synchronized 3-Treatment Road Approach</h2>
+              <span class="tiny-note" style="margin:0" id="animNote">Seed #1 · Eastbound &amp; Westbound</span>
+            </div>
+            <div class="playback-controls">
+              <button class="play-btn active" id="playPauseBtn" type="button">Pause</button>
+              <button class="play-btn" id="replayBtn" type="button">Replay</button>
+              <button class="play-btn speed-btn" data-speed="0.5" type="button">0.5×</button>
+              <button class="play-btn speed-btn active" data-speed="1" type="button">1×</button>
+              <button class="play-btn speed-btn" data-speed="2" type="button">2×</button>
+              <button class="play-btn speed-btn" data-speed="4" type="button">4×</button>
+              <span class="time-readout" id="timeReadout">t = 0.0 s</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="roadCanvas" width="980" height="332" aria-label="Animated three-treatment rural village road approach"></canvas>
+          </div>
+          <div class="scrubber-bar">
+            <span>Timeline</span>
+            <input id="timeScrubber" type="range" min="0" max="100" value="0" aria-label="Simulation time scrubber">
+            <span id="maxTimeReadout">0 s</span>
+          </div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="swatch" style="background:#56c4e8"></span>Motorcycle</span>
+            <span class="legend-item"><span class="swatch" style="background:#eef3f0;border:1px solid #8ca297"></span>Car</span>
+            <span class="legend-item"><span class="swatch" style="background:#e6a947"></span>Truck</span>
+            <span class="legend-item"><span class="swatch circle" style="background:#ff4b3b;box-shadow:0 0 6px #ff4b3b"></span>Abrupt brake (&lt; −3.0 m/s²)</span>
+            <span class="legend-item"><span class="swatch circle" style="background:#26c485"></span>Early advisory start</span>
+            <span class="legend-item"><span class="swatch circle" style="background:#f59e0b"></span>Late zone start</span>
+            <span class="legend-item"><span class="swatch" style="background:transparent;border:2px dashed #e2e8f0"></span>Non-compliant driver</span>
+          </div>
+        </div>
+
+        <div class="panel kpi-compare">
+          <div class="panel-head" style="margin-bottom:4px">
+            <h2>Side-by-Side Comparison <span style="font-weight:500;color:var(--muted);font-size:12px">(Browser Exploratory Model · mean ± SD across <span id="kpiSeeds">10</span> seeds)</span></h2>
+            <span id="runTiming" class="tiny-note" style="margin:0;font-family:var(--mono)"></span>
+          </div>
+          <div class="treatment-cards" id="treatmentCards"></div>
+          <div class="callout" style="margin-top:10px" id="dynamicInsight"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPEED VS DISTANCE & BRAKING PROFILE -->
+    <section id="analysis" class="panel section">
+      <div class="section-head">
+        <div>
+          <h2>Speed vs. Distance &amp; Abrupt-Braking Location</h2>
+          <p class="section-desc">
+            Solid lines show mean speed across seeds; shaded bands show the min–max seed range. Moving the <strong>Advisory start distance</strong> slider shifts the emerald marker and deceleration ramp immediately.
+          </p>
+        </div>
+        <span class="engine-pill browser">Browser Exploratory Model</span>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3>Mean Speed Profile Approaching Crossing</h3>
+          <p>Distance to village crossing (400 m upstream → 0 m zebra crossing → −40 m exit). Proxies only, not observed road speeds.</p>
+          <div class="svg-holder" id="speedProfileChart"></div>
+        </div>
+        <div class="chart-box">
+          <h3>Where Abrupt Braking Happens (&lt; −3.0 m/s²)</h3>
+          <p>Average vehicles triggering abrupt braking per seed, binned every 20 m along the approach.</p>
+          <div class="svg-holder" id="brakeLocationChart"></div>
+        </div>
+      </div>
+
+      <div class="chart-box" style="margin-top:14px">
+        <h3>Variation Across Random Seeds</h3>
+        <p>Each dot represents one independent seeded arrival schedule (identical demand across all 3 treatments). Horizontal bar marks the mean.</p>
+        <div class="seed-grid" id="seedSpreadChart"></div>
+      </div>
+
+      <details>
+        <summary>Inspect per-seed numeric results (Browser Exploratory Model)</summary>
+        <div class="table-wrap" id="perSeedTableWrap"></div>
+      </details>
+    </section>
+
+    <!-- CANDIDATE ADVISORY DISTANCE COMPARISON -->
+    <section id="sweep" class="panel section">
+      <div class="section-head">
+        <div>
+          <h2>Compare Candidate Advisory Start Distances</h2>
+          <p class="section-desc">
+            Sweep multiple upstream start distances under the same current road, traffic mix, and compliance rate to inspect the trade-off between crossing speed and abrupt braking.
+          </p>
+        </div>
+        <div class="sweep-controls">
+          <input id="candidateInput" class="sweep-input" type="text" value="60, 100, 140, 160, 200, 260, 320" aria-label="Candidate advisory start distances in meters">
+          <button id="sweepBtn" class="btn btn-primary btn-sm" type="button">Compare Candidates</button>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3>Abrupt Braking vs. Advisory Start Distance</h3>
+          <p>Shows how shortening the advisory zone pushes required deceleration past −3.0 m/s².</p>
+          <div class="svg-holder" id="sweepChart"></div>
+        </div>
+        <div class="chart-box">
+          <h3>Mean &amp; p85 Crossing Speed vs. Start Distance</h3>
+          <p>With partial compliance, the 85th percentile remains elevated even at long advisory distances.</p>
+          <div class="svg-holder" id="sweepSpeedChart"></div>
+        </div>
+      </div>
+      <div class="table-wrap" id="sweepTableWrap"></div>
+    </section>
+
+    <!-- VERIFIED ECLIPSE SUMO BENCHMARK (SEPARATE SECTION) -->
+    <section id="sumo" class="panel section sumo-section">
+      <div class="section-head">
+        <div>
+          <h2>Verified Eclipse SUMO Benchmark <span style="font-size:13px;font-weight:600;color:var(--sumo)">(Offline Reproducible Snapshot)</span></h2>
+          <p class="section-desc">
+            These results come directly from <code>village_lab.py</code> running <strong>Eclipse SUMO 1.29.0</strong> via TraCI and are loaded from checked-in <code>docs/results.json</code>. They are <strong>never mixed</strong> with the browser exploratory model above.
+          </p>
+        </div>
+        <span class="engine-pill sumo">Verified SUMO Output</span>
+      </div>
+
+      <div class="sumo-banner">
+        <div>
+          <strong id="sumoMetaTitle">Loading docs/results.json…</strong>
+          <div id="sumoMetaSub" style="opacity:.88;margin-top:2px"></div>
+        </div>
+        <div class="comp-tabs" id="sumoCompTabs" role="group" aria-label="SUMO compliance level"></div>
+      </div>
+
+      <div class="treatment-cards" id="sumoCards"></div>
+
+      <div class="callout sumo-note">
+        <strong>Why browser numbers differ slightly from SUMO:</strong> The browser tool uses a fast IDM-like JavaScript longitudinal model with continuous reaction offsets so judges can drag sliders instantaneously on any phone. SUMO uses TraCI + Krauss car-following with intersection geometry and 0.5 s discrete steps. Both models show the same qualitative placement trade-off, while exact counts depend on car-following assumptions and compliance.
+      </div>
+
+      <details>
+        <summary>Inspect verified SUMO per-seed runs &amp; metadata (docs/results.json)</summary>
+        <div class="table-wrap" id="sumoPerSeedWrap"></div>
+      </details>
+    </section>
+
+    <!-- LIMITATIONS, FAILURE MODES & FIELD VALIDATION -->
+    <section id="limits" class="panel section">
+      <div class="section-head">
+        <div>
+          <h2>Where This Model May Fail &amp; Field-Validation Path</h2>
+          <p class="section-desc">
+            All numbers on this site are <strong>synthetic simulation proxies</strong> (speed near crossing, p85 speed, abrupt deceleration &lt; −3.0 m/s², TTC &lt; 2 s, headway &lt; 2 s). They do <strong>not</strong> claim measured crash reduction, lives saved, pedestrian injury prediction, or real-world effectiveness.
+          </p>
+        </div>
+        <button class="btn btn-dark btn-sm" id="exportReportBtn2" type="button">Export Engineer Report</button>
+      </div>
+
+      <div class="limits-grid">
+        <div class="limit-card">
+          <h4>Low Driver Compliance</h4>
+          <p>The legacy SUMO early-advisory baseline assumes 100% compliance. On real highways, signage alone may be ignored by fast vehicles; try setting compliance to 30%–50% above to inspect the p85 spike.</p>
+        </div>
+        <div class="limit-card">
+          <h4>Night, Glare &amp; Visibility</h4>
+          <p>Neither model adjusts sight distance or perception delay for unlit rural approaches, oncoming high-beam glare, fog, dust, or obscured vegetation hiding advance signage.</p>
+        </div>
+        <div class="limit-card">
+          <h4>Rain &amp; Pavement Friction</h4>
+          <p>Dry-road braking limits (3.5–4.5 m/s²) are assumed. Wet, loose-gravel, or rutted shoulders lengthen stopping distance and increase motorcycle lock-up/skid risk.</p>
+        </div>
+        <div class="limit-card">
+          <h4>Geometry, Grade &amp; Sightlines</h4>
+          <p>The road is modelled as a straight, flat, two-way single-lane corridor. Curves, crests, downhill grades, culverts, and roadside encroachments change safe deceleration distances.</p>
+        </div>
+        <div class="limit-card">
+          <h4>Uncalibrated Mixed Traffic</h4>
+          <p>Vehicle mix (42% motorcycles / 45% cars / 13% trucks), speeds, and arrival rates are synthetic assumptions — no three-wheelers, tractors, buses, livestock, overtaking, or wrong-way riding.</p>
+        </div>
+        <div class="limit-card">
+          <h4>No Pedestrian Injury Model</h4>
+          <p>Pedestrian crossing demand and collision mechanics are not simulated. Reaching 30 km/h near a crossing is a speed-management proxy, not a quantified injury or fatality prediction.</p>
+        </div>
+      </div>
+
+      <h3 style="margin:16px 0 4px;font-size:14px;font-weight:800">Field-Validation Checklist Before Any Real-Site Trial</h3>
+      <ul class="checklist" id="fieldChecklist">
+        <li><input type="checkbox" id="chk1"><label for="chk1">Survey exact approach geometry, sight distance, gradient, shoulder width, and crossing location.</label></li>
+        <li><input type="checkbox" id="chk2"><label for="chk2">Collect 24–72 h classified traffic counts (2W, 3W, cars, buses, trucks, slow farm vehicles).</label></li>
+        <li><input type="checkbox" id="chk3"><label for="chk3">Measure baseline free-flow mean &amp; p85 approach speeds separately by vehicle class (day &amp; night).</label></li>
+        <li><input type="checkbox" id="chk4"><label for="chk4">Log baseline abrupt-braking events, overtaking conflicts, and pedestrian crossing wait/gap behavior.</label></li>
+        <li><input type="checkbox" id="chk5"><label for="chk5">Re-calibrate simulator parameters to local observations and run compliance sensitivity (0%–100%).</label></li>
+        <li><input type="checkbox" id="chk6"><label for="chk6">Obtain formal road-authority / safety-engineer sign-off (IRC signage &amp; markings review; never auto-deploy).</label></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <strong>Village Speed Lab</strong> · Original prototype built with <a href="https://sumo.dlr.de/" target="_blank" rel="noopener">Eclipse SUMO</a> (EPL-2.0), <a href="https://sumo.dlr.de/docs/TraCI.html" target="_blank" rel="noopener">TraCI</a>, <a href="https://sumo.dlr.de/docs/Tools/Sumolib.html" target="_blank" rel="noopener">sumolib</a>, and a zero-dependency IDM-inspired JS model (Treiber et al., 2000).
+    </div>
+    <div>
+      <a href="https://github.com/Niswan028/repo-1850" target="_blank" rel="noopener">Source on GitHub</a> ·
+      <a href="results.json" target="_blank" rel="noopener">results.json</a> ·
+      No real-world safety effectiveness claimed.
+    </div>
+  </footer>
+
+  <script src="sim-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,15 +1,30 @@
-# Village Speed Lab — place the slowdown before the crossing
+# Village Speed Lab — Place the Slowdown Before the Crossing
 
-**Theme:** Safer Speeds on Rural Roads and Highways.
+**Theme:** Safer Speeds on Rural Roads and Highways · Road Safety Innovation Challenge 2027  
+**Live prototype:** https://niswan028.github.io/repo-1850/  
+**Source & reproducible SUMO experiment:** https://github.com/Niswan028/repo-1850
 
-**Problem.** On rural roads through Indian villages, a fast approach can reach a pedestrian crossing before a driver has enough distance to slow smoothly. A sign placed too close to the crossing may lower speed only after abrupt braking, which is especially concerning in mixed traffic with two-wheelers.
+## Problem
+On rural highways passing through Indian villages, high-speed traffic meets a pedestrian crossing with very little warning. Placing a `30 km/h` restriction too close to the crossing can reduce speed only after abrupt braking — creating rear-end conflict and instability risk for motorcycles in mixed traffic.
 
-**Solution.** Village Speed Lab is an open, reproducible decision prototype. The current simulator compares no intervention, a late 30 km/h zone and a staged upstream advisory on a synthetic sample site. The dashboard reports crossing speeds and harsh braking with explicit model assumptions. A future site-specific version would take measured approach geometry and traffic mix as inputs.
+## Solution
+**Village Speed Lab** is an open, working decision-screening tool that helps a road engineer test *where* a speed advisory should begin before installing signage or markings.
 
-**Novelty.** The focus is the placement and shape of the speed transition, not another camera or generic violation detector. It lets judges inspect the trade-off between lower crossing speed and difficult braking under the same traffic demand. The prototype is intentionally transparent and reproducible from the repository.
+- **Interactive web prototype (Browser Exploratory Model):** Engineers adjust approach speed, target crossing speed, crossing zone length, advisory start distance, traffic volume, motorcycle share, driver compliance (`0%–100%`), and random seeds, watch three treatments side by side on identical traffic demand, plot speed vs. distance and abrupt-braking locations, sweep candidate start distances, and export a printable PDF/HTML screening report with a field-validation checklist.
+- **Verified offline benchmark (Eclipse SUMO 1.29.0):** `village_lab.py` reproduces the same three-treatment experiment in microscopic simulation via TraCI and saves verified outputs separately in `docs/results.json`. The hosted site clearly labels browser calculations as exploratory and never presents them as SUMO output.
 
-**Road users and place.** Village crossings on rural highways, with focus on motorcycle riders, pedestrians and mixed vehicle traffic. Pedestrian injury is the intended eventual safety outcome; the current simulator does not estimate it.
+## Verified Evidence (Synthetic Proxies Only)
+The supplied challenge brief reports **70.8%** of Indian road deaths in 2024 occurred in rural areas and overspeeding was linked to roughly **70%** of crashes.
 
-**Impact and evidence.** The supplied challenge brief says 70.8% of 2024 road deaths occurred in rural areas and overspeeding was linked to roughly 70% of crashes. In ten seeded synthetic runs, the late treatment averaged 30.17 km/h near the crossing and 56 vehicles with abrupt braking; the early advisory averaged 30.86 km/h and 2.2 vehicles with abrupt braking per run. The early advisory assumes full compliance. These outputs are not a measured crash reduction and should not be converted into lives saved.
+In our audited 10-seed Eclipse SUMO experiment (`80 → 30 km/h`, `45 m` late zone vs. `160 m` upstream advisory, synthetic mix `42%` motorcycles / `45%` cars / `13%` trucks, `100%` compliance):
+- **No treatment:** `80.33 ± 1.93 km/h` mean (`p85 = 88.47 km/h`), `0.0` abrupt-braking vehicles, `21.2` short-headway (`< 2 s`) vehicles.
+- **Late slowdown (45 m):** `35.72 ± 1.31 km/h` mean (`p85 = 45.54 km/h`), **`56.4 ± 7.63` abrupt-braking vehicles** (`24.5` motorcycles), `23.2` short-headway vehicles.
+- **Early staged advisory (160 m):** `34.22 ± 0.45 km/h` mean (`p85 = 35.76 km/h`), **`0.6 ± 0.52` abrupt-braking vehicles** (`0.4` motorcycles), `24.4` short-headway vehicles.
 
-**Feasibility.** The software runs today with open-source Eclipse SUMO and hosts as a static web dashboard. A practical pilot would require traffic counts, speed measurements, geometry, compliance observations and engineering approval. The eventual physical intervention could use reflective signs and markings, with cost estimated site by site.
+In 5-seed compliance sensitivity runs, **`50%` compliance** lowers early-advisory mean speed to `49.87 km/h` but leaves **p85 at `79.34 km/h`** (and at `0%` compliance both treatments match the `80.29 km/h` baseline exactly).
+
+## What This Prototype Does NOT Claim
+These are **synthetic simulation proxies**, not real-world observations. We do **not** claim measured crash reduction, lives saved, pedestrian injury prediction, or automatic "safe to deploy" decisions. Model predictions can break down under low compliance, night/glare, wet pavement, grades/curves, uncalibrated mixed traffic, overtaking, and pedestrian crossing behavior.
+
+## Path to Real-World Pilot
+Partner with one state highway or NH concessionaire to survey a single village crossing, collect classified counts and day/night speeds by vehicle class, calibrate the simulator, run compliance sensitivity, conduct an engineer/IRC review, and trial low-cost reflective signage and markings before/after evaluation.

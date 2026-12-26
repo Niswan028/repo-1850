@@ -1,29 +1,95 @@
-"""Reproducible rural village speed-treatment experiment using Eclipse SUMO."""
+"""Reproducible rural village speed-treatment experiment using Eclipse SUMO.
+
+Audited and upgraded version:
+- Exact speed conversions (km/h / 3.6).
+- Continuous distance-to-crossing calculation for the early staged advisory
+  using actual compiled SUMO lane lengths (fixes legacy offset jump / 45 m early stop).
+- Monitors abrupt braking (< -3.0 m/s^2) across the entire approach (w_a/a_b/b_j and e_d/d_c/c_j).
+- Separates TTC < 2.0 s (`ttc_under_2s_vehicles`) from true time headway < 2.0 s
+  (`short_headway_under_2s_vehicles`), fixing the legacy mislabel.
+- Uses linear-interpolation 85th percentile (R type 7 / NumPy default).
+- Supports configurable speed, zone lengths, traffic volume, vehicle mix, and
+  driver compliance (with optional compliance sensitivity sweep).
+- Keeps all outputs explicitly labeled as synthetic simulation proxies.
+"""
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
-from statistics import mean
+from statistics import mean, stdev
 
 import traci
 
 ROOT = Path(__file__).resolve().parent
 BUILD = Path(tempfile.gettempdir()) / "village_speed_lab_build"
 SITE = ROOT / "docs"
-TREATMENTS = {
-    "baseline": {"outer": 22.22, "middle": 22.22, "inner": 22.22},
-    "late_slowdown": {"outer": 22.22, "middle": 22.22, "inner": 8.33},
-    "gradual_slowdown": {"outer": 22.22, "middle": 22.22, "inner": 8.33},
-}
-POINTS = [("w", -400, 0), ("a", -160, 0), ("b", -45, 0),
-          ("j", 0, 0), ("c", 45, 0), ("d", 160, 0), ("e", 400, 0),
-          ("n", 0, 50), ("s", 0, -50)]
+TREATMENTS = ("baseline", "late_slowdown", "gradual_slowdown")
+APPROACH_EDGES_EAST = ("w_a", "a_b", "b_j")
+APPROACH_EDGES_WEST = ("e_d", "d_c", "c_j")
+ALL_APPROACH_EDGES = APPROACH_EDGES_EAST + APPROACH_EDGES_WEST
+HARD_BRAKE_THRESHOLD_MPS2 = -3.0
+TTC_THRESHOLD_S = 2.0
+HEADWAY_THRESHOLD_S = 2.0
+
+METRIC_KEYS = (
+    "upstream_speed_mean_kmh",
+    "crossing_speed_mean_kmh",
+    "crossing_speed_p85_kmh",
+    "vehicles_measured",
+    "hard_braking_vehicles",
+    "hard_braking_motorcycles",
+    "ttc_under_2s_vehicles",
+    "short_headway_under_2s_vehicles",
+)
+
+
+def kmh_to_mps(speed_kmh: float) -> float:
+    return speed_kmh / 3.6
+
+
+def percentile(values: list[float], pct: float) -> float | None:
+    """Linear-interpolation percentile (R type 7 / NumPy default)."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    if len(ordered) == 1:
+        return float(ordered[0])
+    p = max(0.0, min(100.0, pct))
+    idx = (p / 100.0) * (len(ordered) - 1)
+    lo = int(math.floor(idx))
+    hi = int(math.ceil(idx))
+    if lo == hi:
+        return float(ordered[lo])
+    frac = idx - lo
+    return ordered[lo] * (1.0 - frac) + ordered[hi] * frac
+
+
+def compute_advisory_target_mps(
+    dist_to_crossing_m: float,
+    approach_speed_mps: float,
+    target_speed_mps: float,
+    advisory_start_m: float,
+    hold_dist_m: float,
+) -> float:
+    """Uniform-deceleration speed profile from advisory_start_m down to hold_dist_m."""
+    if dist_to_crossing_m > advisory_start_m:
+        return approach_speed_mps
+    if dist_to_crossing_m <= hold_dist_m:
+        return target_speed_mps
+    span = max(1.0, advisory_start_m - hold_dist_m)
+    frac = max(0.0, min(1.0, (dist_to_crossing_m - hold_dist_m) / span))
+    return math.sqrt(
+        target_speed_mps * target_speed_mps
+        + (approach_speed_mps * approach_speed_mps - target_speed_mps * target_speed_mps) * frac
+    )
 
 
 def binary(name: str) -> str:
@@ -31,74 +97,241 @@ def binary(name: str) -> str:
     if found:
         return found
     if sys.platform == "win32":
-        candidate = Path.home() / "AppData" / "Roaming" / "Python" / f"Python{sys.version_info.major}{sys.version_info.minor}" / "Scripts" / f"{name}.exe"
+        candidate = (
+            Path.home()
+            / "AppData"
+            / "Roaming"
+            / "Python"
+            / f"Python{sys.version_info.major}{sys.version_info.minor}"
+            / "Scripts"
+            / f"{name}.exe"
+        )
         if candidate.exists():
             return str(candidate)
     raise RuntimeError(f"{name} not found. Install SUMO and put its bin directory on PATH.")
 
 
-def build_network(treatment: str) -> Path:
-    work = BUILD
-    nodes = '<nodes>\n' + ''.join(f'<node id="{i}" x="{x}" y="{y}" type="priority"/>\n' for i, x, y in POINTS) + '</nodes>\n'
-    (work / f"{treatment}.nod.xml").write_text(nodes, encoding="utf-8")
-    p = TREATMENTS[treatment]
-    spans = [("w", "a", "outer"), ("a", "b", "middle"), ("b", "j", "inner"),
-             ("j", "c", "inner"), ("c", "d", "middle"), ("d", "e", "outer")]
-    edges = ['<edges>']
+def sumo_version() -> str:
+    try:
+        out = subprocess.run([binary("sumo"), "--version"], check=True, capture_output=True, text=True)
+        first = out.stdout.splitlines()[0].strip() if out.stdout else "unknown"
+        return first
+    except Exception:
+        return "unknown"
+
+
+def build_network(
+    treatment: str,
+    approach_length_m: float,
+    advisory_start_m: float,
+    inner_zone_m: float,
+    approach_speed_kmh: float,
+    target_speed_kmh: float,
+    work: Path,
+) -> Path:
+    v_app = kmh_to_mps(approach_speed_kmh)
+    v_tgt = kmh_to_mps(target_speed_kmh)
+    # Place node a/d at advisory_start_m (or at least inner_zone_m + 15)
+    outer_split = max(inner_zone_m + 15.0, min(approach_length_m - 20.0, advisory_start_m))
+
+    points = [
+        ("w", -approach_length_m, 0),
+        ("a", -outer_split, 0),
+        ("b", -inner_zone_m, 0),
+        ("j", 0, 0),
+        ("c", inner_zone_m, 0),
+        ("d", outer_split, 0),
+        ("e", approach_length_m, 0),
+        ("n", 0, 50),
+        ("s", 0, -50),
+    ]
+    nod_path = work / f"{treatment}.nod.xml"
+    nodes = "<nodes>\n" + "".join(
+        f'<node id="{i}" x="{x}" y="{y}" type="priority"/>\n' for i, x, y in points
+    ) + "</nodes>\n"
+    nod_path.write_text(nodes, encoding="utf-8")
+
+    # Keep road geometry identical across treatments and apply posted speed
+    # compliance per vehicle via TraCI so 0% compliance truly equals baseline.
+    # For 100% compliance late_slowdown, compliant drivers must match target speed
+    # inside the inner zone (with a short 25 m late preview before node b/c).
+    zone_speeds = {
+        "outer": v_app,
+        "middle": v_app,
+        "inner": v_app,
+    }
+    spans = [
+        ("w", "a", "outer"),
+        ("a", "b", "middle"),
+        ("b", "j", "inner"),
+        ("j", "c", "inner"),
+        ("c", "d", "middle"),
+        ("d", "e", "outer"),
+    ]
+    edges = ["<edges>"]
     for start, end, zone in spans:
         for src, dst in [(start, end), (end, start)]:
-            edges.append(f'<edge id="{src}_{dst}" from="{src}" to="{dst}" numLanes="1" speed="{p[zone]}" priority="2"/>')
+            edges.append(
+                f'<edge id="{src}_{dst}" from="{src}" to="{dst}" numLanes="1" '
+                f'speed="{zone_speeds[zone]:.4f}" priority="2"/>'
+            )
     for src, dst in [("n", "j"), ("j", "n"), ("s", "j"), ("j", "s")]:
-        edges.append(f'<edge id="{src}_{dst}" from="{src}" to="{dst}" numLanes="1" speed="1.5" priority="1" allow="pedestrian"/>')
-    edges.append('</edges>')
-    (work / f"{treatment}.edg.xml").write_text('\n'.join(edges), encoding="utf-8")
+        edges.append(
+            f'<edge id="{src}_{dst}" from="{src}" to="{dst}" numLanes="1" '
+            f'speed="1.5" priority="1" allow="pedestrian"/>'
+        )
+    edges.append("</edges>")
+    edg_path = work / f"{treatment}.edg.xml"
+    edg_path.write_text("\n".join(edges), encoding="utf-8")
+
     net = work / f"{treatment}.net.xml"
-    cmd = [binary("netconvert"), "--node-files", str(work / f"{treatment}.nod.xml"),
-           "--edge-files", str(work / f"{treatment}.edg.xml"), "--output-file", str(net),
-           "--no-turnarounds", "true", "--crossings.guess", "true", "--sidewalks.guess", "true"]
+    cmd = [
+        binary("netconvert"),
+        "--node-files", str(nod_path),
+        "--edge-files", str(edg_path),
+        "--output-file", str(net),
+        "--no-turnarounds", "true",
+        "--crossings.guess", "true",
+        "--sidewalks.guess", "true",
+    ]
     subprocess.run(cmd, check=True, capture_output=True, text=True)
     return net
 
 
-def write_routes(seed: int, work: Path) -> Path:
+def generate_demand(
+    seed: int,
+    traffic_rate_vps: float,
+    motorcycle_share: float,
+    car_share: float,
+    truck_share: float,
+    departure_window_s: float = 210.0,
+) -> list[dict]:
+    """Generate identical seeded traffic demand (including compliance rolls) across treatments."""
     rng = random.Random(seed)
     vehicles = []
-    time = 0.0
+    t = 0.0
     index = 0
-    while time < 210:
-        time += rng.expovariate(0.28)
-        kind = rng.choices(["motorcycle", "car", "truck"], [0.42, 0.45, 0.13])[0]
+    weights = [motorcycle_share, car_share, truck_share]
+    while t < departure_window_s:
+        t += rng.expovariate(traffic_rate_vps)
+        if t >= departure_window_s:
+            break
+        kind = rng.choices(["motorcycle", "car", "truck"], weights)[0]
         direction = rng.choice(["east", "west"])
-        vehicles.append((time, f"v{index}", kind, direction))
+        comply_roll = rng.random()
+        vehicles.append(
+            {
+                "id": f"v{index}",
+                "kind": kind,
+                "direction": direction,
+                "depart": round(t, 2),
+                "comply_roll": comply_roll,
+            }
+        )
         index += 1
-    lines = ['<routes>',
-             '<vType id="motorcycle" vClass="motorcycle" length="2.1" width="0.8" accel="2.6" decel="4.5" sigma="0.35" speedFactor="1.08"/>',
-             '<vType id="car" vClass="passenger" length="4.5" accel="2.3" decel="4.5" sigma="0.30" speedFactor="1.05"/>',
-             '<vType id="truck" vClass="truck" length="9" accel="1.2" decel="3.5" sigma="0.25" speedFactor="0.95"/>',
-             '<route id="east" edges="w_a a_b b_j j_c c_d d_e"/>',
-             '<route id="west" edges="e_d d_c c_j j_b b_a a_w"/>']
-    for depart, vid, kind, direction in vehicles:
-        lines.append(f'<vehicle id="{vid}" type="{kind}" route="{direction}" depart="{depart:.2f}" departSpeed="max"/>')
-    lines.append('</routes>')
+    return vehicles
+
+
+def write_routes(seed: int, demand: list[dict], work: Path) -> Path:
+    lines = [
+        "<routes>",
+        '<vType id="motorcycle" vClass="motorcycle" length="2.1" width="0.8" accel="2.6" decel="4.5" sigma="0.35" speedFactor="1.08"/>',
+        '<vType id="car" vClass="passenger" length="4.5" accel="2.3" decel="4.5" sigma="0.30" speedFactor="1.05"/>',
+        '<vType id="truck" vClass="truck" length="9" accel="1.2" decel="3.5" sigma="0.25" speedFactor="0.95"/>',
+        '<route id="east" edges="w_a a_b b_j j_c c_d d_e"/>',
+        '<route id="west" edges="e_d d_c c_j j_b b_a a_w"/>',
+    ]
+    for v in demand:
+        lines.append(
+            f'<vehicle id="{v["id"]}" type="{v["kind"]}" route="{v["direction"]}" '
+            f'depart="{v["depart"]:.2f}" departSpeed="max"/>'
+        )
+    lines.append("</routes>")
     route = work / f"traffic_seed_{seed}.rou.xml"
-    route.write_text('\n'.join(lines), encoding="utf-8")
+    route.write_text("\n".join(lines), encoding="utf-8")
     return route
 
 
-def run_one(treatment: str, seed: int, net: Path) -> dict:
-    route = write_routes(seed, BUILD)
-    traci.start([binary("sumo"), "-n", str(net), "-r", str(route),
-                 "--seed", str(seed), "--step-length", "0.5", "--no-warnings", "true", "--no-step-log", "true",
-                 "--collision.action", "warn", "--time-to-teleport", "-1"], label=f"{treatment}_{seed}")
-    speeds = []
-    upstream_speeds = []
-    upstream_seen = set()
-    hard_brakes = set()
-    close_calls = set()
-    crossed = set()
+def summarize_rows(rows: list[dict]) -> tuple[dict, dict]:
+    summary: dict[str, float | None] = {}
+    stats: dict[str, dict[str, float | None]] = {}
+    for key in METRIC_KEYS:
+        vals = [float(r[key]) for r in rows if r.get(key) is not None]
+        if not vals:
+            summary[key] = None
+            stats[key] = {"mean": None, "sd": None, "min": None, "max": None}
+            continue
+        summary[key] = round(mean(vals), 2)
+        stats[key] = {
+            "mean": round(mean(vals), 2),
+            "sd": round(stdev(vals), 2) if len(vals) >= 2 else 0.0,
+            "min": round(min(vals), 2),
+            "max": round(max(vals), 2),
+        }
+    return summary, stats
+
+
+def run_one(
+    treatment: str,
+    seed: int,
+    net: Path,
+    route: Path,
+    demand: list[dict],
+    approach_speed_kmh: float,
+    target_speed_kmh: float,
+    inner_zone_m: float,
+    advisory_start_m: float,
+    compliance: float,
+) -> dict:
+    v_app = kmh_to_mps(approach_speed_kmh)
+    v_tgt = kmh_to_mps(target_speed_kmh)
+    hold_dist_m = max(10.0, min(20.0, inner_zone_m * 0.45))
+    comply_map = {v["id"]: (v["comply_roll"] < compliance) for v in demand}
+
+    label = f"{treatment}_{seed}_{int(round(compliance * 100))}"
+    traci.start(
+        [
+            binary("sumo"),
+            "-n", str(net),
+            "-r", str(route),
+            "--seed", str(seed),
+            "--step-length", "0.5",
+            "--no-warnings", "true",
+            "--no-step-log", "true",
+            "--collision.action", "warn",
+            "--time-to-teleport", "-1",
+        ],
+        label=label,
+    )
+    speeds: list[float] = []
+    upstream_speeds: list[float] = []
+    upstream_seen: set[str] = set()
+    hard_brakes: set[tuple[str, str]] = set()
+    ttc_events: set[str] = set()
+    headway_events: set[str] = set()
+    crossed: set[str] = set()
+    released_speed: set[str] = set()
+    veh_entry_speed: dict[str, float] = {}
+    late_sight_m = 25.0
+
     try:
+        # Read actual compiled SUMO lane lengths so distance-to-crossing is exact
+        edge_len = {
+            e: traci.lane.getLength(f"{e}_0")
+            for e in ("w_a", "a_b", "b_j", "e_d", "d_c", "c_j")
+        }
+        # Remaining distance from end of each edge to crossing node j
+        offset_to_j = {
+            "w_a": edge_len["a_b"] + edge_len["b_j"],
+            "a_b": edge_len["b_j"],
+            "b_j": 0.0,
+            "e_d": edge_len["d_c"] + edge_len["c_j"],
+            "d_c": edge_len["c_j"],
+            "c_j": 0.0,
+        }
+
         step = 0
-        while traci.simulation.getMinExpectedNumber() > 0 and step < 1000:
+        while traci.simulation.getMinExpectedNumber() > 0 and step < 1200:
             traci.simulationStep()
             step += 1
             for vid in traci.vehicle.getIDList():
@@ -106,53 +339,246 @@ def run_one(treatment: str, seed: int, net: Path) -> dict:
                 kind = traci.vehicle.getTypeID(vid)
                 speed = traci.vehicle.getSpeed(vid)
                 position = traci.vehicle.getLanePosition(vid)
-                lane_length = traci.lane.getLength(traci.vehicle.getLaneID(vid))
-                if edge in ("a_b", "d_c") and position >= 30 and vid not in upstream_seen:
-                    upstream_speeds.append(speed * 3.6)
-                    upstream_seen.add(vid)
-                if edge in ("b_j", "c_j") and traci.vehicle.getLanePosition(vid) >= 15 and vid not in crossed:
-                    speeds.append(speed * 3.6)
-                    crossed.add(vid)
-                if edge in ("a_b", "b_j", "d_c", "c_j") and traci.vehicle.getAcceleration(vid) < -3.0:
-                    hard_brakes.add((vid, kind))
-                if treatment == "gradual_slowdown":
-                    offset = {"w_a": 115, "a_b": 0, "b_j": 0,
-                              "e_d": 115, "d_c": 0, "c_j": 0}.get(edge)
-                    if offset is not None:
-                        distance = offset + lane_length - position
-                        target = min(22.22, (8.33**2 + 2 * 1.3 * max(0, distance)) ** 0.5)
-                        traci.vehicle.setSpeed(vid, target)
-                leader = traci.vehicle.getLeader(vid, 50)
-                if leader:
-                    lead_id, gap = leader
-                    closing = speed - traci.vehicle.getSpeed(lead_id)
-                    if closing > 0.1 and gap / closing < 2.0:
-                        close_calls.add(vid)
-        return {"seed": seed, "crossing_speed_mean_kmh": round(mean(speeds), 2) if speeds else None,
-                "upstream_speed_mean_kmh": round(mean(upstream_speeds), 2) if upstream_speeds else None,
-                "crossing_speed_p85_kmh": round(sorted(speeds)[int(0.85 * (len(speeds)-1))], 2) if speeds else None,
-                "vehicles_measured": len(speeds), "hard_braking_vehicles": len(hard_brakes),
-                "hard_braking_motorcycles": sum(kind == "motorcycle" for _, kind in hard_brakes),
-                "short_headway_vehicles": len(close_calls)}
+
+                if edge in offset_to_j:
+                    dist_to_j = max(0.0, offset_to_j[edge] + (edge_len[edge] - position))
+
+                    # Upstream measurement (~115 m before crossing)
+                    if dist_to_j <= 115.0 and vid not in upstream_seen:
+                        upstream_speeds.append(speed * 3.6)
+                        upstream_seen.add(vid)
+
+                    # Crossing-zone measurement (~25 m before crossing node j)
+                    if edge in ("b_j", "c_j") and position >= max(5.0, edge_len[edge] - 25.0) and vid not in crossed:
+                        speeds.append(speed * 3.6)
+                        crossed.add(vid)
+
+                    # Abrupt braking monitored across ALL approach edges
+                    if traci.vehicle.getAcceleration(vid) < HARD_BRAKE_THRESHOLD_MPS2:
+                        hard_brakes.add((vid, kind))
+
+                    # Per-vehicle compliance control using continuous vehicle-matched entry speed
+                    # (avoids artificial 0.5 s step-clamp braking when fast speedFactor vehicles enter)
+                    if treatment == "gradual_slowdown" and comply_map.get(vid, True):
+                        if dist_to_j <= advisory_start_m and vid not in veh_entry_speed:
+                            veh_entry_speed[vid] = max(v_tgt, speed)
+                        v_start = veh_entry_speed.get(vid, max(v_app, speed))
+                        target = compute_advisory_target_mps(
+                            dist_to_j, v_start, v_tgt, advisory_start_m, hold_dist_m
+                        )
+                        if dist_to_j <= advisory_start_m:
+                            traci.vehicle.setSpeed(vid, target)
+                    elif treatment == "late_slowdown" and comply_map.get(vid, True):
+                        if dist_to_j <= inner_zone_m + late_sight_m:
+                            if vid not in veh_entry_speed:
+                                veh_entry_speed[vid] = max(v_tgt, speed)
+                            target = compute_advisory_target_mps(
+                                dist_to_j,
+                                veh_entry_speed[vid],
+                                v_tgt,
+                                inner_zone_m + late_sight_m,
+                                inner_zone_m,
+                            )
+                            traci.vehicle.setSpeed(vid, target)
+
+                    # Proximity proxies measured cleanly on approach
+                    leader = traci.vehicle.getLeader(vid, 50)
+                    if leader:
+                        lead_id, gap = leader
+                        if gap > 0.0:
+                            closing = speed - traci.vehicle.getSpeed(lead_id)
+                            if closing > 0.1 and (gap / closing) < TTC_THRESHOLD_S:
+                                ttc_events.add(vid)
+                            if speed > 1.0 and (gap / speed) < HEADWAY_THRESHOLD_S:
+                                headway_events.add(vid)
+                elif edge in ("j_c", "c_d", "d_e", "j_b", "b_a", "a_w") and vid not in released_speed:
+                    # Release TraCI speed override after clearing crossing
+                    if treatment in ("gradual_slowdown", "late_slowdown"):
+                        traci.vehicle.setSpeed(vid, -1)
+                    released_speed.add(vid)
+
+        return {
+            "seed": seed,
+            "compliance": compliance,
+            "crossing_speed_mean_kmh": round(mean(speeds), 2) if speeds else None,
+            "upstream_speed_mean_kmh": round(mean(upstream_speeds), 2) if upstream_speeds else None,
+            "crossing_speed_p85_kmh": round(percentile(speeds, 85), 2) if speeds else None,
+            "vehicles_measured": len(speeds),
+            "hard_braking_vehicles": len(hard_brakes),
+            "hard_braking_motorcycles": sum(kind == "motorcycle" for _, kind in hard_brakes),
+            "ttc_under_2s_vehicles": len(ttc_events),
+            "short_headway_under_2s_vehicles": len(headway_events),
+        }
     finally:
         traci.close()
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Village Speed Lab — Eclipse SUMO experiment")
     parser.add_argument("--seeds", type=int, default=10)
+    parser.add_argument("--approach-speed-kmh", type=float, default=80.0)
+    parser.add_argument("--target-speed-kmh", type=float, default=30.0)
+    parser.add_argument("--inner-zone-m", type=float, default=45.0)
+    parser.add_argument("--advisory-start-m", type=float, default=160.0)
+    parser.add_argument("--approach-length-m", type=float, default=400.0)
+    parser.add_argument("--traffic-rate", type=float, default=0.28, help="Arrival rate veh/s (two-way)")
+    parser.add_argument("--motorcycle-share", type=float, default=0.42)
+    parser.add_argument("--car-share", type=float, default=0.45)
+    parser.add_argument("--truck-share", type=float, default=0.13)
+    parser.add_argument("--compliance", type=float, default=1.0)
+    parser.add_argument(
+        "--compliance-sweep",
+        type=str,
+        default="0.0,0.5,1.0",
+        help="Comma-separated compliance levels for sensitivity block (empty to skip)",
+    )
+    parser.add_argument("--sweep-seeds", type=int, default=5)
     parser.add_argument("--output", type=Path, default=SITE / "results.json")
     args = parser.parse_args()
-    BUILD.mkdir(exist_ok=True)
-    nets = {name: build_network(name) for name in TREATMENTS}
-    raw = {name: [run_one(name, seed, nets[name]) for seed in range(1, args.seeds + 1)] for name in TREATMENTS}
+
+    BUILD.mkdir(parents=True, exist_ok=True)
+    nets = {
+        name: build_network(
+            name,
+            args.approach_length_m,
+            args.advisory_start_m,
+            args.inner_zone_m,
+            args.approach_speed_kmh,
+            args.target_speed_kmh,
+            BUILD,
+        )
+        for name in TREATMENTS
+    }
+
+    demands = {
+        seed: generate_demand(
+            seed,
+            args.traffic_rate,
+            args.motorcycle_share,
+            args.car_share,
+            args.truck_share,
+        )
+        for seed in range(1, args.seeds + 1)
+    }
+    routes = {seed: write_routes(seed, demands[seed], BUILD) for seed in range(1, args.seeds + 1)}
+
+    raw = {
+        name: [
+            run_one(
+                name,
+                seed,
+                nets[name],
+                routes[seed],
+                demands[seed],
+                args.approach_speed_kmh,
+                args.target_speed_kmh,
+                args.inner_zone_m,
+                args.advisory_start_m,
+                args.compliance,
+            )
+            for seed in range(1, args.seeds + 1)
+        ]
+        for name in TREATMENTS
+    }
+
     summary = {}
+    stats = {}
     for name, rows in raw.items():
-        summary[name] = {key: round(mean([r[key] for r in rows if r[key] is not None]), 2)
-                         for key in ("upstream_speed_mean_kmh", "crossing_speed_mean_kmh", "crossing_speed_p85_kmh", "vehicles_measured", "hard_braking_vehicles", "hard_braking_motorcycles", "short_headway_vehicles")}
-    SITE.mkdir(exist_ok=True)
+        summary[name], stats[name] = summarize_rows(rows)
+
+    # Optional compliance sensitivity sweep (reuses baseline & matching compliance runs)
+    compliance_sensitivity = {}
+    sweep_levels = [
+        float(x.strip()) for x in args.compliance_sweep.split(",") if x.strip()
+    ]
+    n_sweep = min(args.sweep_seeds, args.seeds)
+    for comp in sweep_levels:
+        key = f"{comp:.1f}"
+        if abs(comp - args.compliance) < 1e-6:
+            c_runs = {name: raw[name][:n_sweep] for name in TREATMENTS}
+        else:
+            c_runs = {
+                "baseline": raw["baseline"][:n_sweep],
+                "late_slowdown": [
+                    run_one(
+                        "late_slowdown",
+                        seed,
+                        nets["late_slowdown"],
+                        routes[seed],
+                        demands[seed],
+                        args.approach_speed_kmh,
+                        args.target_speed_kmh,
+                        args.inner_zone_m,
+                        args.advisory_start_m,
+                        comp,
+                    )
+                    for seed in range(1, n_sweep + 1)
+                ],
+                "gradual_slowdown": [
+                    run_one(
+                        "gradual_slowdown",
+                        seed,
+                        nets["gradual_slowdown"],
+                        routes[seed],
+                        demands[seed],
+                        args.approach_speed_kmh,
+                        args.target_speed_kmh,
+                        args.inner_zone_m,
+                        args.advisory_start_m,
+                        comp,
+                    )
+                    for seed in range(1, n_sweep + 1)
+                ],
+            }
+        c_summary = {}
+        c_stats = {}
+        for name, rows in c_runs.items():
+            c_summary[name], c_stats[name] = summarize_rows(rows)
+        compliance_sensitivity[key] = {
+            "compliance": comp,
+            "seeds": n_sweep,
+            "summary": c_summary,
+            "stats": c_stats,
+            "runs": c_runs,
+        }
+
+    payload = {
+        "metadata": {
+            "engine": "eclipse_sumo",
+            "sumo_version": sumo_version().replace("Eclipse SUMO sumo ", "").replace("Eclipse SUMO ", ""),
+            "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "disclaimer": "Synthetic scenario proxies only. Not measured crash reduction or real-world effectiveness.",
+            "audit_fixes": [
+                "Exact km/h to m/s conversion (speed / 3.6)",
+                "Continuous distance-to-crossing from compiled SUMO lane lengths",
+                "Vehicle-matched entry speed prevents artificial 0.5 s step-clamp braking",
+                "Per-vehicle compliance applied via TraCI so 0% compliance equals baseline for both treatments",
+                "Abrupt braking (< -3.0 m/s^2) monitored across entire approach including outer edges",
+                "Separated TTC < 2.0 s from time headway < 2.0 s",
+                "Linear-interpolation 85th percentile (R type 7)",
+            ],
+            "parameters": {
+                "approach_speed_kmh": args.approach_speed_kmh,
+                "target_speed_kmh": args.target_speed_kmh,
+                "inner_zone_m": args.inner_zone_m,
+                "advisory_start_m": args.advisory_start_m,
+                "approach_length_m": args.approach_length_m,
+                "traffic_rate_vps": args.traffic_rate,
+                "motorcycle_share": args.motorcycle_share,
+                "car_share": args.car_share,
+                "truck_share": args.truck_share,
+                "compliance": args.compliance,
+            },
+        },
+        "seeds": args.seeds,
+        "summary": summary,
+        "stats": stats,
+        "runs": raw,
+        "compliance_sensitivity": compliance_sensitivity,
+    }
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps({"seeds": args.seeds, "summary": summary, "runs": raw}, indent=2), encoding="utf-8")
+    args.output.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 

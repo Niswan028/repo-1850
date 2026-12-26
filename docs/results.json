@@ -1,340 +1,1712 @@
 {
+  "metadata": {
+    "engine": "eclipse_sumo",
+    "sumo_version": "1.29.0",
+    "generated_at_utc": "2026-12-26T08:19:47Z",
+    "disclaimer": "Synthetic scenario proxies only. Not measured crash reduction or real-world effectiveness.",
+    "audit_fixes": [
+      "Exact km/h to m/s conversion (speed / 3.6)",
+      "Continuous distance-to-crossing from compiled SUMO lane lengths",
+      "Vehicle-matched entry speed prevents artificial 0.5 s step-clamp braking",
+      "Per-vehicle compliance applied via TraCI so 0% compliance equals baseline for both treatments",
+      "Abrupt braking (< -3.0 m/s^2) monitored across entire approach including outer edges",
+      "Separated TTC < 2.0 s from time headway < 2.0 s",
+      "Linear-interpolation 85th percentile (R type 7)"
+    ],
+    "parameters": {
+      "approach_speed_kmh": 80.0,
+      "target_speed_kmh": 30.0,
+      "inner_zone_m": 45.0,
+      "advisory_start_m": 160.0,
+      "approach_length_m": 400.0,
+      "traffic_rate_vps": 0.28,
+      "motorcycle_share": 0.42,
+      "car_share": 0.45,
+      "truck_share": 0.13,
+      "compliance": 1.0
+    }
+  },
   "seeds": 10,
   "summary": {
     "baseline": {
-      "upstream_speed_mean_kmh": 81.06,
-      "crossing_speed_mean_kmh": 80.59,
-      "crossing_speed_p85_kmh": 88.08,
-      "vehicles_measured": 57.5,
-      "hard_braking_vehicles": 0,
-      "hard_braking_motorcycles": 0,
-      "short_headway_vehicles": 0
+      "upstream_speed_mean_kmh": 80.56,
+      "crossing_speed_mean_kmh": 80.33,
+      "crossing_speed_p85_kmh": 88.47,
+      "vehicles_measured": 58.8,
+      "hard_braking_vehicles": 0.0,
+      "hard_braking_motorcycles": 0.0,
+      "ttc_under_2s_vehicles": 0.0,
+      "short_headway_under_2s_vehicles": 21.2
     },
     "late_slowdown": {
-      "upstream_speed_mean_kmh": 79.28,
-      "crossing_speed_mean_kmh": 30.17,
-      "crossing_speed_p85_kmh": 33.02,
-      "vehicles_measured": 57.5,
-      "hard_braking_vehicles": 56,
+      "upstream_speed_mean_kmh": 79.08,
+      "crossing_speed_mean_kmh": 35.72,
+      "crossing_speed_p85_kmh": 45.54,
+      "vehicles_measured": 58.8,
+      "hard_braking_vehicles": 56.4,
       "hard_braking_motorcycles": 24.5,
-      "short_headway_vehicles": 0
+      "ttc_under_2s_vehicles": 0.0,
+      "short_headway_under_2s_vehicles": 23.2
     },
     "gradual_slowdown": {
-      "upstream_speed_mean_kmh": 61.42,
-      "crossing_speed_mean_kmh": 30.86,
-      "crossing_speed_p85_kmh": 33.91,
-      "vehicles_measured": 57.5,
-      "hard_braking_vehicles": 2.2,
-      "hard_braking_motorcycles": 0.7,
-      "short_headway_vehicles": 0
+      "upstream_speed_mean_kmh": 68.76,
+      "crossing_speed_mean_kmh": 34.22,
+      "crossing_speed_p85_kmh": 35.76,
+      "vehicles_measured": 58.8,
+      "hard_braking_vehicles": 0.6,
+      "hard_braking_motorcycles": 0.4,
+      "ttc_under_2s_vehicles": 0.0,
+      "short_headway_under_2s_vehicles": 24.4
+    }
+  },
+  "stats": {
+    "baseline": {
+      "upstream_speed_mean_kmh": {
+        "mean": 80.56,
+        "sd": 1.93,
+        "min": 78.53,
+        "max": 84.78
+      },
+      "crossing_speed_mean_kmh": {
+        "mean": 80.33,
+        "sd": 1.93,
+        "min": 78.06,
+        "max": 84.52
+      },
+      "crossing_speed_p85_kmh": {
+        "mean": 88.47,
+        "sd": 2.58,
+        "min": 85.58,
+        "max": 93.43
+      },
+      "vehicles_measured": {
+        "mean": 58.8,
+        "sd": 8.31,
+        "min": 46.0,
+        "max": 72.0
+      },
+      "hard_braking_vehicles": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "hard_braking_motorcycles": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "ttc_under_2s_vehicles": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "short_headway_under_2s_vehicles": {
+        "mean": 21.2,
+        "sd": 6.66,
+        "min": 11.0,
+        "max": 29.0
+      }
+    },
+    "late_slowdown": {
+      "upstream_speed_mean_kmh": {
+        "mean": 79.08,
+        "sd": 2.28,
+        "min": 75.96,
+        "max": 83.63
+      },
+      "crossing_speed_mean_kmh": {
+        "mean": 35.72,
+        "sd": 1.31,
+        "min": 33.65,
+        "max": 38.49
+      },
+      "crossing_speed_p85_kmh": {
+        "mean": 45.54,
+        "sd": 2.64,
+        "min": 40.32,
+        "max": 49.55
+      },
+      "vehicles_measured": {
+        "mean": 58.8,
+        "sd": 8.31,
+        "min": 46.0,
+        "max": 72.0
+      },
+      "hard_braking_vehicles": {
+        "mean": 56.4,
+        "sd": 7.63,
+        "min": 46.0,
+        "max": 70.0
+      },
+      "hard_braking_motorcycles": {
+        "mean": 24.5,
+        "sd": 3.6,
+        "min": 19.0,
+        "max": 32.0
+      },
+      "ttc_under_2s_vehicles": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "short_headway_under_2s_vehicles": {
+        "mean": 23.2,
+        "sd": 7.07,
+        "min": 12.0,
+        "max": 31.0
+      }
+    },
+    "gradual_slowdown": {
+      "upstream_speed_mean_kmh": {
+        "mean": 68.76,
+        "sd": 1.97,
+        "min": 66.28,
+        "max": 72.94
+      },
+      "crossing_speed_mean_kmh": {
+        "mean": 34.22,
+        "sd": 0.45,
+        "min": 33.72,
+        "max": 35.08
+      },
+      "crossing_speed_p85_kmh": {
+        "mean": 35.76,
+        "sd": 0.46,
+        "min": 35.21,
+        "max": 36.54
+      },
+      "vehicles_measured": {
+        "mean": 58.8,
+        "sd": 8.31,
+        "min": 46.0,
+        "max": 72.0
+      },
+      "hard_braking_vehicles": {
+        "mean": 0.6,
+        "sd": 0.52,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "hard_braking_motorcycles": {
+        "mean": 0.4,
+        "sd": 0.52,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "ttc_under_2s_vehicles": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "short_headway_under_2s_vehicles": {
+        "mean": 24.4,
+        "sd": 6.54,
+        "min": 13.0,
+        "max": 31.0
+      }
     }
   },
   "runs": {
     "baseline": [
       {
         "seed": 1,
-        "crossing_speed_mean_kmh": 79.75,
-        "upstream_speed_mean_kmh": 80.59,
-        "crossing_speed_p85_kmh": 87.43,
-        "vehicles_measured": 61,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 78.06,
+        "upstream_speed_mean_kmh": 78.53,
+        "crossing_speed_p85_kmh": 86.22,
+        "vehicles_measured": 67,
         "hard_braking_vehicles": 0,
         "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 29
       },
       {
         "seed": 2,
-        "crossing_speed_mean_kmh": 78.7,
-        "upstream_speed_mean_kmh": 79.2,
-        "crossing_speed_p85_kmh": 85.43,
-        "vehicles_measured": 45,
-        "hard_braking_vehicles": 0,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
-      },
-      {
-        "seed": 3,
-        "crossing_speed_mean_kmh": 79.0,
-        "upstream_speed_mean_kmh": 79.43,
-        "crossing_speed_p85_kmh": 86.87,
-        "vehicles_measured": 50,
-        "hard_braking_vehicles": 0,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
-      },
-      {
-        "seed": 4,
-        "crossing_speed_mean_kmh": 80.99,
-        "upstream_speed_mean_kmh": 81.23,
-        "crossing_speed_p85_kmh": 87.02,
-        "vehicles_measured": 61,
-        "hard_braking_vehicles": 0,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
-      },
-      {
-        "seed": 5,
-        "crossing_speed_mean_kmh": 81.99,
-        "upstream_speed_mean_kmh": 82.88,
-        "crossing_speed_p85_kmh": 90.02,
-        "vehicles_measured": 54,
-        "hard_braking_vehicles": 0,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
-      },
-      {
-        "seed": 6,
-        "crossing_speed_mean_kmh": 81.42,
-        "upstream_speed_mean_kmh": 82.23,
-        "crossing_speed_p85_kmh": 90.88,
-        "vehicles_measured": 55,
-        "hard_braking_vehicles": 0,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
-      },
-      {
-        "seed": 7,
-        "crossing_speed_mean_kmh": 80.76,
-        "upstream_speed_mean_kmh": 81.06,
-        "crossing_speed_p85_kmh": 88.98,
-        "vehicles_measured": 63,
-        "hard_braking_vehicles": 0,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
-      },
-      {
-        "seed": 8,
-        "crossing_speed_mean_kmh": 80.82,
-        "upstream_speed_mean_kmh": 80.88,
-        "crossing_speed_p85_kmh": 87.23,
-        "vehicles_measured": 63,
-        "hard_braking_vehicles": 0,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
-      },
-      {
-        "seed": 9,
-        "crossing_speed_mean_kmh": 81.19,
-        "upstream_speed_mean_kmh": 81.43,
-        "crossing_speed_p85_kmh": 87.4,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 78.48,
+        "upstream_speed_mean_kmh": 78.62,
+        "crossing_speed_p85_kmh": 86.58,
         "vehicles_measured": 65,
         "hard_braking_vehicles": 0,
         "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 29
+      },
+      {
+        "seed": 3,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 79.29,
+        "upstream_speed_mean_kmh": 79.68,
+        "crossing_speed_p85_kmh": 85.58,
+        "vehicles_measured": 48,
+        "hard_braking_vehicles": 0,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 12
+      },
+      {
+        "seed": 4,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 81.11,
+        "upstream_speed_mean_kmh": 81.3,
+        "crossing_speed_p85_kmh": 86.84,
+        "vehicles_measured": 72,
+        "hard_braking_vehicles": 0,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 25
+      },
+      {
+        "seed": 5,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 84.52,
+        "upstream_speed_mean_kmh": 84.78,
+        "crossing_speed_p85_kmh": 92.14,
+        "vehicles_measured": 46,
+        "hard_braking_vehicles": 0,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 11
+      },
+      {
+        "seed": 6,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 80.01,
+        "upstream_speed_mean_kmh": 80.44,
+        "crossing_speed_p85_kmh": 89.69,
+        "vehicles_measured": 60,
+        "hard_braking_vehicles": 0,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 27
+      },
+      {
+        "seed": 7,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 80.05,
+        "upstream_speed_mean_kmh": 80.21,
+        "crossing_speed_p85_kmh": 88.06,
+        "vehicles_measured": 62,
+        "hard_braking_vehicles": 0,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 22
+      },
+      {
+        "seed": 8,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 80.27,
+        "upstream_speed_mean_kmh": 80.29,
+        "crossing_speed_p85_kmh": 87.86,
+        "vehicles_measured": 52,
+        "hard_braking_vehicles": 0,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 16
+      },
+      {
+        "seed": 9,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 82.33,
+        "upstream_speed_mean_kmh": 82.63,
+        "crossing_speed_p85_kmh": 93.43,
+        "vehicles_measured": 59,
+        "hard_braking_vehicles": 0,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 18
       },
       {
         "seed": 10,
-        "crossing_speed_mean_kmh": 81.27,
-        "upstream_speed_mean_kmh": 81.62,
-        "crossing_speed_p85_kmh": 89.52,
-        "vehicles_measured": 58,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 79.17,
+        "upstream_speed_mean_kmh": 79.16,
+        "crossing_speed_p85_kmh": 88.33,
+        "vehicles_measured": 57,
         "hard_braking_vehicles": 0,
         "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 23
       }
     ],
     "late_slowdown": [
       {
         "seed": 1,
-        "crossing_speed_mean_kmh": 30.02,
-        "upstream_speed_mean_kmh": 79.23,
-        "crossing_speed_p85_kmh": 33.26,
-        "vehicles_measured": 61,
-        "hard_braking_vehicles": 61,
-        "hard_braking_motorcycles": 27,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 33.65,
+        "upstream_speed_mean_kmh": 77.15,
+        "crossing_speed_p85_kmh": 40.32,
+        "vehicles_measured": 67,
+        "hard_braking_vehicles": 65,
+        "hard_braking_motorcycles": 26,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 31
       },
       {
         "seed": 2,
-        "crossing_speed_mean_kmh": 29.62,
-        "upstream_speed_mean_kmh": 77.3,
-        "crossing_speed_p85_kmh": 31.58,
-        "vehicles_measured": 45,
-        "hard_braking_vehicles": 45,
-        "hard_braking_motorcycles": 19,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 34.82,
+        "upstream_speed_mean_kmh": 75.96,
+        "crossing_speed_p85_kmh": 45.17,
+        "vehicles_measured": 65,
+        "hard_braking_vehicles": 58,
+        "hard_braking_motorcycles": 26,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 31
       },
       {
         "seed": 3,
-        "crossing_speed_mean_kmh": 29.54,
-        "upstream_speed_mean_kmh": 78.57,
-        "crossing_speed_p85_kmh": 33.15,
-        "vehicles_measured": 50,
-        "hard_braking_vehicles": 49,
-        "hard_braking_motorcycles": 21,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 36.25,
+        "upstream_speed_mean_kmh": 78.58,
+        "crossing_speed_p85_kmh": 46.07,
+        "vehicles_measured": 48,
+        "hard_braking_vehicles": 47,
+        "hard_braking_motorcycles": 22,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 14
       },
       {
         "seed": 4,
-        "crossing_speed_mean_kmh": 30.19,
-        "upstream_speed_mean_kmh": 77.69,
-        "crossing_speed_p85_kmh": 32.71,
-        "vehicles_measured": 61,
-        "hard_braking_vehicles": 55,
-        "hard_braking_motorcycles": 27,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 35.51,
+        "upstream_speed_mean_kmh": 79.21,
+        "crossing_speed_p85_kmh": 45.11,
+        "vehicles_measured": 72,
+        "hard_braking_vehicles": 70,
+        "hard_braking_motorcycles": 32,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 28
       },
       {
         "seed": 5,
-        "crossing_speed_mean_kmh": 30.73,
-        "upstream_speed_mean_kmh": 80.41,
-        "crossing_speed_p85_kmh": 34.05,
-        "vehicles_measured": 54,
-        "hard_braking_vehicles": 53,
-        "hard_braking_motorcycles": 25,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 36.9,
+        "upstream_speed_mean_kmh": 83.63,
+        "crossing_speed_p85_kmh": 49.12,
+        "vehicles_measured": 46,
+        "hard_braking_vehicles": 46,
+        "hard_braking_motorcycles": 26,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 12
       },
       {
         "seed": 6,
-        "crossing_speed_mean_kmh": 30.48,
-        "upstream_speed_mean_kmh": 80.47,
-        "crossing_speed_p85_kmh": 33.69,
-        "vehicles_measured": 55,
-        "hard_braking_vehicles": 55,
-        "hard_braking_motorcycles": 23,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 35.84,
+        "upstream_speed_mean_kmh": 78.34,
+        "crossing_speed_p85_kmh": 45.31,
+        "vehicles_measured": 60,
+        "hard_braking_vehicles": 57,
+        "hard_braking_motorcycles": 26,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 30
       },
       {
         "seed": 7,
-        "crossing_speed_mean_kmh": 30.21,
-        "upstream_speed_mean_kmh": 80.18,
-        "crossing_speed_p85_kmh": 32.75,
-        "vehicles_measured": 63,
-        "hard_braking_vehicles": 63,
-        "hard_braking_motorcycles": 23,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 35.67,
+        "upstream_speed_mean_kmh": 79.01,
+        "crossing_speed_p85_kmh": 46.58,
+        "vehicles_measured": 62,
+        "hard_braking_vehicles": 59,
+        "hard_braking_motorcycles": 19,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 25
       },
       {
         "seed": 8,
-        "crossing_speed_mean_kmh": 30.14,
-        "upstream_speed_mean_kmh": 80.05,
-        "crossing_speed_p85_kmh": 32.65,
-        "vehicles_measured": 63,
-        "hard_braking_vehicles": 63,
-        "hard_braking_motorcycles": 29,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 35.06,
+        "upstream_speed_mean_kmh": 78.7,
+        "crossing_speed_p85_kmh": 44.61,
+        "vehicles_measured": 52,
+        "hard_braking_vehicles": 50,
+        "hard_braking_motorcycles": 21,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 18
       },
       {
         "seed": 9,
-        "crossing_speed_mean_kmh": 30.34,
-        "upstream_speed_mean_kmh": 79.0,
-        "crossing_speed_p85_kmh": 32.91,
-        "vehicles_measured": 65,
-        "hard_braking_vehicles": 62,
-        "hard_braking_motorcycles": 28,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 38.49,
+        "upstream_speed_mean_kmh": 82.3,
+        "crossing_speed_p85_kmh": 49.55,
+        "vehicles_measured": 59,
+        "hard_braking_vehicles": 59,
+        "hard_braking_motorcycles": 24,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 19
       },
       {
         "seed": 10,
-        "crossing_speed_mean_kmh": 30.43,
-        "upstream_speed_mean_kmh": 79.92,
-        "crossing_speed_p85_kmh": 33.4,
-        "vehicles_measured": 58,
-        "hard_braking_vehicles": 54,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 35.02,
+        "upstream_speed_mean_kmh": 77.87,
+        "crossing_speed_p85_kmh": 43.58,
+        "vehicles_measured": 57,
+        "hard_braking_vehicles": 53,
         "hard_braking_motorcycles": 23,
-        "short_headway_vehicles": 0
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 24
       }
     ],
     "gradual_slowdown": [
       {
         "seed": 1,
-        "crossing_speed_mean_kmh": 30.73,
-        "upstream_speed_mean_kmh": 61.48,
-        "crossing_speed_p85_kmh": 34.17,
-        "vehicles_measured": 61,
-        "hard_braking_vehicles": 4,
-        "hard_braking_motorcycles": 3,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 33.72,
+        "upstream_speed_mean_kmh": 66.28,
+        "crossing_speed_p85_kmh": 35.26,
+        "vehicles_measured": 67,
+        "hard_braking_vehicles": 1,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 31
       },
       {
         "seed": 2,
-        "crossing_speed_mean_kmh": 30.31,
-        "upstream_speed_mean_kmh": 61.56,
-        "crossing_speed_p85_kmh": 32.59,
-        "vehicles_measured": 45,
-        "hard_braking_vehicles": 3,
-        "hard_braking_motorcycles": 1,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 33.82,
+        "upstream_speed_mean_kmh": 66.74,
+        "crossing_speed_p85_kmh": 35.21,
+        "vehicles_measured": 65,
+        "hard_braking_vehicles": 1,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 31
       },
       {
         "seed": 3,
-        "crossing_speed_mean_kmh": 30.21,
-        "upstream_speed_mean_kmh": 61.52,
-        "crossing_speed_p85_kmh": 34.0,
-        "vehicles_measured": 50,
-        "hard_braking_vehicles": 2,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 34.37,
+        "upstream_speed_mean_kmh": 68.49,
+        "crossing_speed_p85_kmh": 35.81,
+        "vehicles_measured": 48,
+        "hard_braking_vehicles": 0,
         "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 13
       },
       {
         "seed": 4,
-        "crossing_speed_mean_kmh": 30.82,
-        "upstream_speed_mean_kmh": 60.95,
-        "crossing_speed_p85_kmh": 33.44,
-        "vehicles_measured": 61,
-        "hard_braking_vehicles": 0,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 34.26,
+        "upstream_speed_mean_kmh": 69.6,
+        "crossing_speed_p85_kmh": 35.38,
+        "vehicles_measured": 72,
+        "hard_braking_vehicles": 1,
+        "hard_braking_motorcycles": 1,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 29
       },
       {
         "seed": 5,
-        "crossing_speed_mean_kmh": 31.43,
-        "upstream_speed_mean_kmh": 60.86,
-        "crossing_speed_p85_kmh": 34.67,
-        "vehicles_measured": 54,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 35.08,
+        "upstream_speed_mean_kmh": 72.94,
+        "crossing_speed_p85_kmh": 36.54,
+        "vehicles_measured": 46,
         "hard_braking_vehicles": 1,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
+        "hard_braking_motorcycles": 1,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 16
       },
       {
         "seed": 6,
-        "crossing_speed_mean_kmh": 31.56,
-        "upstream_speed_mean_kmh": 62.02,
-        "crossing_speed_p85_kmh": 35.47,
-        "vehicles_measured": 55,
-        "hard_braking_vehicles": 2,
-        "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 34.13,
+        "upstream_speed_mean_kmh": 68.04,
+        "crossing_speed_p85_kmh": 36.12,
+        "vehicles_measured": 60,
+        "hard_braking_vehicles": 1,
+        "hard_braking_motorcycles": 1,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 30
       },
       {
         "seed": 7,
-        "crossing_speed_mean_kmh": 30.81,
-        "upstream_speed_mean_kmh": 61.65,
-        "crossing_speed_p85_kmh": 33.75,
-        "vehicles_measured": 63,
-        "hard_braking_vehicles": 3,
-        "hard_braking_motorcycles": 1,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 33.95,
+        "upstream_speed_mean_kmh": 68.61,
+        "crossing_speed_p85_kmh": 35.4,
+        "vehicles_measured": 62,
+        "hard_braking_vehicles": 0,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 28
       },
       {
         "seed": 8,
-        "crossing_speed_mean_kmh": 30.67,
-        "upstream_speed_mean_kmh": 61.25,
-        "crossing_speed_p85_kmh": 33.24,
-        "vehicles_measured": 63,
-        "hard_braking_vehicles": 2,
-        "hard_braking_motorcycles": 1,
-        "short_headway_vehicles": 0
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 34.29,
+        "upstream_speed_mean_kmh": 68.91,
+        "crossing_speed_p85_kmh": 35.79,
+        "vehicles_measured": 52,
+        "hard_braking_vehicles": 0,
+        "hard_braking_motorcycles": 0,
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 20
       },
       {
         "seed": 9,
-        "crossing_speed_mean_kmh": 31.03,
-        "upstream_speed_mean_kmh": 61.41,
-        "crossing_speed_p85_kmh": 33.52,
-        "vehicles_measured": 65,
-        "hard_braking_vehicles": 3,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 34.82,
+        "upstream_speed_mean_kmh": 70.67,
+        "crossing_speed_p85_kmh": 36.36,
+        "vehicles_measured": 59,
+        "hard_braking_vehicles": 1,
         "hard_braking_motorcycles": 1,
-        "short_headway_vehicles": 0
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 21
       },
       {
         "seed": 10,
-        "crossing_speed_mean_kmh": 31.08,
-        "upstream_speed_mean_kmh": 61.48,
-        "crossing_speed_p85_kmh": 34.2,
-        "vehicles_measured": 58,
-        "hard_braking_vehicles": 2,
+        "compliance": 1.0,
+        "crossing_speed_mean_kmh": 33.79,
+        "upstream_speed_mean_kmh": 67.31,
+        "crossing_speed_p85_kmh": 35.75,
+        "vehicles_measured": 57,
+        "hard_braking_vehicles": 0,
         "hard_braking_motorcycles": 0,
-        "short_headway_vehicles": 0
+        "ttc_under_2s_vehicles": 0,
+        "short_headway_under_2s_vehicles": 25
       }
     ]
+  },
+  "compliance_sensitivity": {
+    "0.0": {
+      "compliance": 0.0,
+      "seeds": 5,
+      "summary": {
+        "baseline": {
+          "upstream_speed_mean_kmh": 80.58,
+          "crossing_speed_mean_kmh": 80.29,
+          "crossing_speed_p85_kmh": 87.47,
+          "vehicles_measured": 59.6,
+          "hard_braking_vehicles": 0.0,
+          "hard_braking_motorcycles": 0.0,
+          "ttc_under_2s_vehicles": 0.0,
+          "short_headway_under_2s_vehicles": 21.2
+        },
+        "late_slowdown": {
+          "upstream_speed_mean_kmh": 80.58,
+          "crossing_speed_mean_kmh": 80.29,
+          "crossing_speed_p85_kmh": 87.47,
+          "vehicles_measured": 59.6,
+          "hard_braking_vehicles": 0.0,
+          "hard_braking_motorcycles": 0.0,
+          "ttc_under_2s_vehicles": 0.0,
+          "short_headway_under_2s_vehicles": 21.2
+        },
+        "gradual_slowdown": {
+          "upstream_speed_mean_kmh": 80.58,
+          "crossing_speed_mean_kmh": 80.29,
+          "crossing_speed_p85_kmh": 87.47,
+          "vehicles_measured": 59.6,
+          "hard_braking_vehicles": 0.0,
+          "hard_braking_motorcycles": 0.0,
+          "ttc_under_2s_vehicles": 0.0,
+          "short_headway_under_2s_vehicles": 21.2
+        }
+      },
+      "stats": {
+        "baseline": {
+          "upstream_speed_mean_kmh": {
+            "mean": 80.58,
+            "sd": 2.6,
+            "min": 78.53,
+            "max": 84.78
+          },
+          "crossing_speed_mean_kmh": {
+            "mean": 80.29,
+            "sd": 2.64,
+            "min": 78.06,
+            "max": 84.52
+          },
+          "crossing_speed_p85_kmh": {
+            "mean": 87.47,
+            "sd": 2.65,
+            "min": 85.58,
+            "max": 92.14
+          },
+          "vehicles_measured": {
+            "mean": 59.6,
+            "sd": 11.8,
+            "min": 46.0,
+            "max": 72.0
+          },
+          "hard_braking_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "hard_braking_motorcycles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ttc_under_2s_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "short_headway_under_2s_vehicles": {
+            "mean": 21.2,
+            "sd": 9.01,
+            "min": 11.0,
+            "max": 29.0
+          }
+        },
+        "late_slowdown": {
+          "upstream_speed_mean_kmh": {
+            "mean": 80.58,
+            "sd": 2.6,
+            "min": 78.53,
+            "max": 84.78
+          },
+          "crossing_speed_mean_kmh": {
+            "mean": 80.29,
+            "sd": 2.64,
+            "min": 78.06,
+            "max": 84.52
+          },
+          "crossing_speed_p85_kmh": {
+            "mean": 87.47,
+            "sd": 2.65,
+            "min": 85.58,
+            "max": 92.14
+          },
+          "vehicles_measured": {
+            "mean": 59.6,
+            "sd": 11.8,
+            "min": 46.0,
+            "max": 72.0
+          },
+          "hard_braking_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "hard_braking_motorcycles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ttc_under_2s_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "short_headway_under_2s_vehicles": {
+            "mean": 21.2,
+            "sd": 9.01,
+            "min": 11.0,
+            "max": 29.0
+          }
+        },
+        "gradual_slowdown": {
+          "upstream_speed_mean_kmh": {
+            "mean": 80.58,
+            "sd": 2.6,
+            "min": 78.53,
+            "max": 84.78
+          },
+          "crossing_speed_mean_kmh": {
+            "mean": 80.29,
+            "sd": 2.64,
+            "min": 78.06,
+            "max": 84.52
+          },
+          "crossing_speed_p85_kmh": {
+            "mean": 87.47,
+            "sd": 2.65,
+            "min": 85.58,
+            "max": 92.14
+          },
+          "vehicles_measured": {
+            "mean": 59.6,
+            "sd": 11.8,
+            "min": 46.0,
+            "max": 72.0
+          },
+          "hard_braking_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "hard_braking_motorcycles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ttc_under_2s_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "short_headway_under_2s_vehicles": {
+            "mean": 21.2,
+            "sd": 9.01,
+            "min": 11.0,
+            "max": 29.0
+          }
+        }
+      },
+      "runs": {
+        "baseline": [
+          {
+            "seed": 1,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 78.06,
+            "upstream_speed_mean_kmh": 78.53,
+            "crossing_speed_p85_kmh": 86.22,
+            "vehicles_measured": 67,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 2,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 78.48,
+            "upstream_speed_mean_kmh": 78.62,
+            "crossing_speed_p85_kmh": 86.58,
+            "vehicles_measured": 65,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 3,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 79.29,
+            "upstream_speed_mean_kmh": 79.68,
+            "crossing_speed_p85_kmh": 85.58,
+            "vehicles_measured": 48,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 12
+          },
+          {
+            "seed": 4,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 81.11,
+            "upstream_speed_mean_kmh": 81.3,
+            "crossing_speed_p85_kmh": 86.84,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 25
+          },
+          {
+            "seed": 5,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 84.52,
+            "upstream_speed_mean_kmh": 84.78,
+            "crossing_speed_p85_kmh": 92.14,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 11
+          }
+        ],
+        "late_slowdown": [
+          {
+            "seed": 1,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 78.06,
+            "upstream_speed_mean_kmh": 78.53,
+            "crossing_speed_p85_kmh": 86.22,
+            "vehicles_measured": 67,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 2,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 78.48,
+            "upstream_speed_mean_kmh": 78.62,
+            "crossing_speed_p85_kmh": 86.58,
+            "vehicles_measured": 65,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 3,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 79.29,
+            "upstream_speed_mean_kmh": 79.68,
+            "crossing_speed_p85_kmh": 85.58,
+            "vehicles_measured": 48,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 12
+          },
+          {
+            "seed": 4,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 81.11,
+            "upstream_speed_mean_kmh": 81.3,
+            "crossing_speed_p85_kmh": 86.84,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 25
+          },
+          {
+            "seed": 5,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 84.52,
+            "upstream_speed_mean_kmh": 84.78,
+            "crossing_speed_p85_kmh": 92.14,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 11
+          }
+        ],
+        "gradual_slowdown": [
+          {
+            "seed": 1,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 78.06,
+            "upstream_speed_mean_kmh": 78.53,
+            "crossing_speed_p85_kmh": 86.22,
+            "vehicles_measured": 67,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 2,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 78.48,
+            "upstream_speed_mean_kmh": 78.62,
+            "crossing_speed_p85_kmh": 86.58,
+            "vehicles_measured": 65,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 3,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 79.29,
+            "upstream_speed_mean_kmh": 79.68,
+            "crossing_speed_p85_kmh": 85.58,
+            "vehicles_measured": 48,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 12
+          },
+          {
+            "seed": 4,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 81.11,
+            "upstream_speed_mean_kmh": 81.3,
+            "crossing_speed_p85_kmh": 86.84,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 25
+          },
+          {
+            "seed": 5,
+            "compliance": 0.0,
+            "crossing_speed_mean_kmh": 84.52,
+            "upstream_speed_mean_kmh": 84.78,
+            "crossing_speed_p85_kmh": 92.14,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 11
+          }
+        ]
+      }
+    },
+    "0.5": {
+      "compliance": 0.5,
+      "seeds": 5,
+      "summary": {
+        "baseline": {
+          "upstream_speed_mean_kmh": 80.58,
+          "crossing_speed_mean_kmh": 80.29,
+          "crossing_speed_p85_kmh": 87.47,
+          "vehicles_measured": 59.6,
+          "hard_braking_vehicles": 0.0,
+          "hard_braking_motorcycles": 0.0,
+          "ttc_under_2s_vehicles": 0.0,
+          "short_headway_under_2s_vehicles": 21.2
+        },
+        "late_slowdown": {
+          "upstream_speed_mean_kmh": 79.54,
+          "crossing_speed_mean_kmh": 52.9,
+          "crossing_speed_p85_kmh": 80.7,
+          "vehicles_measured": 59.6,
+          "hard_braking_vehicles": 35.4,
+          "hard_braking_motorcycles": 16.8,
+          "ttc_under_2s_vehicles": 0.0,
+          "short_headway_under_2s_vehicles": 26.4
+        },
+        "gradual_slowdown": {
+          "upstream_speed_mean_kmh": 73.56,
+          "crossing_speed_mean_kmh": 49.87,
+          "crossing_speed_p85_kmh": 79.34,
+          "vehicles_measured": 59.6,
+          "hard_braking_vehicles": 2.6,
+          "hard_braking_motorcycles": 1.6,
+          "ttc_under_2s_vehicles": 0.0,
+          "short_headway_under_2s_vehicles": 28.8
+        }
+      },
+      "stats": {
+        "baseline": {
+          "upstream_speed_mean_kmh": {
+            "mean": 80.58,
+            "sd": 2.6,
+            "min": 78.53,
+            "max": 84.78
+          },
+          "crossing_speed_mean_kmh": {
+            "mean": 80.29,
+            "sd": 2.64,
+            "min": 78.06,
+            "max": 84.52
+          },
+          "crossing_speed_p85_kmh": {
+            "mean": 87.47,
+            "sd": 2.65,
+            "min": 85.58,
+            "max": 92.14
+          },
+          "vehicles_measured": {
+            "mean": 59.6,
+            "sd": 11.8,
+            "min": 46.0,
+            "max": 72.0
+          },
+          "hard_braking_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "hard_braking_motorcycles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ttc_under_2s_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "short_headway_under_2s_vehicles": {
+            "mean": 21.2,
+            "sd": 9.01,
+            "min": 11.0,
+            "max": 29.0
+          }
+        },
+        "late_slowdown": {
+          "upstream_speed_mean_kmh": {
+            "mean": 79.54,
+            "sd": 2.98,
+            "min": 76.56,
+            "max": 84.37
+          },
+          "crossing_speed_mean_kmh": {
+            "mean": 52.9,
+            "sd": 5.07,
+            "min": 47.76,
+            "max": 60.15
+          },
+          "crossing_speed_p85_kmh": {
+            "mean": 80.7,
+            "sd": 4.25,
+            "min": 73.91,
+            "max": 85.18
+          },
+          "vehicles_measured": {
+            "mean": 59.6,
+            "sd": 11.8,
+            "min": 46.0,
+            "max": 72.0
+          },
+          "hard_braking_vehicles": {
+            "mean": 35.4,
+            "sd": 11.15,
+            "min": 22.0,
+            "max": 47.0
+          },
+          "hard_braking_motorcycles": {
+            "mean": 16.8,
+            "sd": 6.34,
+            "min": 9.0,
+            "max": 25.0
+          },
+          "ttc_under_2s_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "short_headway_under_2s_vehicles": {
+            "mean": 26.4,
+            "sd": 10.14,
+            "min": 14.0,
+            "max": 35.0
+          }
+        },
+        "gradual_slowdown": {
+          "upstream_speed_mean_kmh": {
+            "mean": 73.56,
+            "sd": 3.06,
+            "min": 70.18,
+            "max": 77.98
+          },
+          "crossing_speed_mean_kmh": {
+            "mean": 49.87,
+            "sd": 5.23,
+            "min": 45.26,
+            "max": 58.36
+          },
+          "crossing_speed_p85_kmh": {
+            "mean": 79.34,
+            "sd": 4.29,
+            "min": 73.79,
+            "max": 84.37
+          },
+          "vehicles_measured": {
+            "mean": 59.6,
+            "sd": 11.8,
+            "min": 46.0,
+            "max": 72.0
+          },
+          "hard_braking_vehicles": {
+            "mean": 2.6,
+            "sd": 2.41,
+            "min": 0.0,
+            "max": 6.0
+          },
+          "hard_braking_motorcycles": {
+            "mean": 1.6,
+            "sd": 1.34,
+            "min": 0.0,
+            "max": 3.0
+          },
+          "ttc_under_2s_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "short_headway_under_2s_vehicles": {
+            "mean": 28.8,
+            "sd": 10.57,
+            "min": 15.0,
+            "max": 38.0
+          }
+        }
+      },
+      "runs": {
+        "baseline": [
+          {
+            "seed": 1,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 78.06,
+            "upstream_speed_mean_kmh": 78.53,
+            "crossing_speed_p85_kmh": 86.22,
+            "vehicles_measured": 67,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 2,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 78.48,
+            "upstream_speed_mean_kmh": 78.62,
+            "crossing_speed_p85_kmh": 86.58,
+            "vehicles_measured": 65,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 3,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 79.29,
+            "upstream_speed_mean_kmh": 79.68,
+            "crossing_speed_p85_kmh": 85.58,
+            "vehicles_measured": 48,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 12
+          },
+          {
+            "seed": 4,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 81.11,
+            "upstream_speed_mean_kmh": 81.3,
+            "crossing_speed_p85_kmh": 86.84,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 25
+          },
+          {
+            "seed": 5,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 84.52,
+            "upstream_speed_mean_kmh": 84.78,
+            "crossing_speed_p85_kmh": 92.14,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 11
+          }
+        ],
+        "late_slowdown": [
+          {
+            "seed": 1,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 47.76,
+            "upstream_speed_mean_kmh": 77.75,
+            "crossing_speed_p85_kmh": 73.91,
+            "vehicles_measured": 67,
+            "hard_braking_vehicles": 46,
+            "hard_braking_motorcycles": 21,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 35
+          },
+          {
+            "seed": 2,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 50.27,
+            "upstream_speed_mean_kmh": 76.56,
+            "crossing_speed_p85_kmh": 81.86,
+            "vehicles_measured": 65,
+            "hard_braking_vehicles": 35,
+            "hard_braking_motorcycles": 13,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 35
+          },
+          {
+            "seed": 3,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 60.15,
+            "upstream_speed_mean_kmh": 79.42,
+            "crossing_speed_p85_kmh": 85.18,
+            "vehicles_measured": 48,
+            "hard_braking_vehicles": 22,
+            "hard_braking_motorcycles": 9,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 14
+          },
+          {
+            "seed": 4,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 50.24,
+            "upstream_speed_mean_kmh": 79.61,
+            "crossing_speed_p85_kmh": 79.86,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 47,
+            "hard_braking_motorcycles": 25,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 31
+          },
+          {
+            "seed": 5,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 56.06,
+            "upstream_speed_mean_kmh": 84.37,
+            "crossing_speed_p85_kmh": 82.71,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 27,
+            "hard_braking_motorcycles": 16,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 17
+          }
+        ],
+        "gradual_slowdown": [
+          {
+            "seed": 1,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 45.26,
+            "upstream_speed_mean_kmh": 70.18,
+            "crossing_speed_p85_kmh": 73.79,
+            "vehicles_measured": 67,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 38
+          },
+          {
+            "seed": 2,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 46.27,
+            "upstream_speed_mean_kmh": 71.2,
+            "crossing_speed_p85_kmh": 79.35,
+            "vehicles_measured": 65,
+            "hard_braking_vehicles": 1,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 37
+          },
+          {
+            "seed": 3,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 58.36,
+            "upstream_speed_mean_kmh": 74.28,
+            "crossing_speed_p85_kmh": 84.37,
+            "vehicles_measured": 48,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 15
+          },
+          {
+            "seed": 4,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 48.52,
+            "upstream_speed_mean_kmh": 74.15,
+            "crossing_speed_p85_kmh": 76.66,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 4,
+            "hard_braking_motorcycles": 3,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 34
+          },
+          {
+            "seed": 5,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 50.94,
+            "upstream_speed_mean_kmh": 77.98,
+            "crossing_speed_p85_kmh": 82.54,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 6,
+            "hard_braking_motorcycles": 3,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 20
+          }
+        ]
+      }
+    },
+    "1.0": {
+      "compliance": 1.0,
+      "seeds": 5,
+      "summary": {
+        "baseline": {
+          "upstream_speed_mean_kmh": 80.58,
+          "crossing_speed_mean_kmh": 80.29,
+          "crossing_speed_p85_kmh": 87.47,
+          "vehicles_measured": 59.6,
+          "hard_braking_vehicles": 0.0,
+          "hard_braking_motorcycles": 0.0,
+          "ttc_under_2s_vehicles": 0.0,
+          "short_headway_under_2s_vehicles": 21.2
+        },
+        "late_slowdown": {
+          "upstream_speed_mean_kmh": 78.91,
+          "crossing_speed_mean_kmh": 35.43,
+          "crossing_speed_p85_kmh": 45.16,
+          "vehicles_measured": 59.6,
+          "hard_braking_vehicles": 57.2,
+          "hard_braking_motorcycles": 26.4,
+          "ttc_under_2s_vehicles": 0.0,
+          "short_headway_under_2s_vehicles": 23.2
+        },
+        "gradual_slowdown": {
+          "upstream_speed_mean_kmh": 68.81,
+          "crossing_speed_mean_kmh": 34.25,
+          "crossing_speed_p85_kmh": 35.64,
+          "vehicles_measured": 59.6,
+          "hard_braking_vehicles": 0.8,
+          "hard_braking_motorcycles": 0.4,
+          "ttc_under_2s_vehicles": 0.0,
+          "short_headway_under_2s_vehicles": 24.0
+        }
+      },
+      "stats": {
+        "baseline": {
+          "upstream_speed_mean_kmh": {
+            "mean": 80.58,
+            "sd": 2.6,
+            "min": 78.53,
+            "max": 84.78
+          },
+          "crossing_speed_mean_kmh": {
+            "mean": 80.29,
+            "sd": 2.64,
+            "min": 78.06,
+            "max": 84.52
+          },
+          "crossing_speed_p85_kmh": {
+            "mean": 87.47,
+            "sd": 2.65,
+            "min": 85.58,
+            "max": 92.14
+          },
+          "vehicles_measured": {
+            "mean": 59.6,
+            "sd": 11.8,
+            "min": 46.0,
+            "max": 72.0
+          },
+          "hard_braking_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "hard_braking_motorcycles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "ttc_under_2s_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "short_headway_under_2s_vehicles": {
+            "mean": 21.2,
+            "sd": 9.01,
+            "min": 11.0,
+            "max": 29.0
+          }
+        },
+        "late_slowdown": {
+          "upstream_speed_mean_kmh": {
+            "mean": 78.91,
+            "sd": 2.93,
+            "min": 75.96,
+            "max": 83.63
+          },
+          "crossing_speed_mean_kmh": {
+            "mean": 35.43,
+            "sd": 1.26,
+            "min": 33.65,
+            "max": 36.9
+          },
+          "crossing_speed_p85_kmh": {
+            "mean": 45.16,
+            "sd": 3.16,
+            "min": 40.32,
+            "max": 49.12
+          },
+          "vehicles_measured": {
+            "mean": 59.6,
+            "sd": 11.8,
+            "min": 46.0,
+            "max": 72.0
+          },
+          "hard_braking_vehicles": {
+            "mean": 57.2,
+            "sd": 10.66,
+            "min": 46.0,
+            "max": 70.0
+          },
+          "hard_braking_motorcycles": {
+            "mean": 26.4,
+            "sd": 3.58,
+            "min": 22.0,
+            "max": 32.0
+          },
+          "ttc_under_2s_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "short_headway_under_2s_vehicles": {
+            "mean": 23.2,
+            "sd": 9.42,
+            "min": 12.0,
+            "max": 31.0
+          }
+        },
+        "gradual_slowdown": {
+          "upstream_speed_mean_kmh": {
+            "mean": 68.81,
+            "sd": 2.67,
+            "min": 66.28,
+            "max": 72.94
+          },
+          "crossing_speed_mean_kmh": {
+            "mean": 34.25,
+            "sd": 0.54,
+            "min": 33.72,
+            "max": 35.08
+          },
+          "crossing_speed_p85_kmh": {
+            "mean": 35.64,
+            "sd": 0.56,
+            "min": 35.21,
+            "max": 36.54
+          },
+          "vehicles_measured": {
+            "mean": 59.6,
+            "sd": 11.8,
+            "min": 46.0,
+            "max": 72.0
+          },
+          "hard_braking_vehicles": {
+            "mean": 0.8,
+            "sd": 0.45,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "hard_braking_motorcycles": {
+            "mean": 0.4,
+            "sd": 0.55,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "ttc_under_2s_vehicles": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "short_headway_under_2s_vehicles": {
+            "mean": 24.0,
+            "sd": 8.77,
+            "min": 13.0,
+            "max": 31.0
+          }
+        }
+      },
+      "runs": {
+        "baseline": [
+          {
+            "seed": 1,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 78.06,
+            "upstream_speed_mean_kmh": 78.53,
+            "crossing_speed_p85_kmh": 86.22,
+            "vehicles_measured": 67,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 2,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 78.48,
+            "upstream_speed_mean_kmh": 78.62,
+            "crossing_speed_p85_kmh": 86.58,
+            "vehicles_measured": 65,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 3,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 79.29,
+            "upstream_speed_mean_kmh": 79.68,
+            "crossing_speed_p85_kmh": 85.58,
+            "vehicles_measured": 48,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 12
+          },
+          {
+            "seed": 4,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 81.11,
+            "upstream_speed_mean_kmh": 81.3,
+            "crossing_speed_p85_kmh": 86.84,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 25
+          },
+          {
+            "seed": 5,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 84.52,
+            "upstream_speed_mean_kmh": 84.78,
+            "crossing_speed_p85_kmh": 92.14,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 11
+          }
+        ],
+        "late_slowdown": [
+          {
+            "seed": 1,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 33.65,
+            "upstream_speed_mean_kmh": 77.15,
+            "crossing_speed_p85_kmh": 40.32,
+            "vehicles_measured": 67,
+            "hard_braking_vehicles": 65,
+            "hard_braking_motorcycles": 26,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 31
+          },
+          {
+            "seed": 2,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 34.82,
+            "upstream_speed_mean_kmh": 75.96,
+            "crossing_speed_p85_kmh": 45.17,
+            "vehicles_measured": 65,
+            "hard_braking_vehicles": 58,
+            "hard_braking_motorcycles": 26,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 31
+          },
+          {
+            "seed": 3,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 36.25,
+            "upstream_speed_mean_kmh": 78.58,
+            "crossing_speed_p85_kmh": 46.07,
+            "vehicles_measured": 48,
+            "hard_braking_vehicles": 47,
+            "hard_braking_motorcycles": 22,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 14
+          },
+          {
+            "seed": 4,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 35.51,
+            "upstream_speed_mean_kmh": 79.21,
+            "crossing_speed_p85_kmh": 45.11,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 70,
+            "hard_braking_motorcycles": 32,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 28
+          },
+          {
+            "seed": 5,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 36.9,
+            "upstream_speed_mean_kmh": 83.63,
+            "crossing_speed_p85_kmh": 49.12,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 46,
+            "hard_braking_motorcycles": 26,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 12
+          }
+        ],
+        "gradual_slowdown": [
+          {
+            "seed": 1,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 33.72,
+            "upstream_speed_mean_kmh": 66.28,
+            "crossing_speed_p85_kmh": 35.26,
+            "vehicles_measured": 67,
+            "hard_braking_vehicles": 1,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 31
+          },
+          {
+            "seed": 2,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 33.82,
+            "upstream_speed_mean_kmh": 66.74,
+            "crossing_speed_p85_kmh": 35.21,
+            "vehicles_measured": 65,
+            "hard_braking_vehicles": 1,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 31
+          },
+          {
+            "seed": 3,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 34.37,
+            "upstream_speed_mean_kmh": 68.49,
+            "crossing_speed_p85_kmh": 35.81,
+            "vehicles_measured": 48,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 13
+          },
+          {
+            "seed": 4,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 34.26,
+            "upstream_speed_mean_kmh": 69.6,
+            "crossing_speed_p85_kmh": 35.38,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 1,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29
+          },
+          {
+            "seed": 5,
+            "compliance": 1.0,
+            "crossing_speed_mean_kmh": 35.08,
+            "upstream_speed_mean_kmh": 72.94,
+            "crossing_speed_p85_kmh": 36.54,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 1,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 16
+          }
+        ]
+      }
+    }
   }
 }
