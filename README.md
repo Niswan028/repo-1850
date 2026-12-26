@@ -12,6 +12,21 @@
 3. **Engineering Plots & Candidate Comparison:** Speed-vs-distance curves with min–max seed ribbons, abrupt-braking location histogram, per-seed spread plots, and a **candidate advisory start distance sweep** comparing trade-offs and letting you click any distance to apply it.
 4. **Engineer-Readable Report Export:** One-click **Export PDF / Report** opens a clean print/PDF-ready screening report containing inputs, kinematics, model label, treatment summary, embedded speed-vs-distance SVG chart, candidate sweep table, verified SUMO benchmark reference, trade-offs, failure modes, and a field-validation checklist. Raw **CSV** and **JSON** downloads are also included.
 5. **Verified Eclipse SUMO Benchmark (`village_lab.py` → `docs/results.json`):** Shown in a **separate, clearly labeled section** on the site with `0%`, `50%`, and `100%` compliance tabs — never mixed with browser exploratory calculations.
+6. **Your Site Data:** Import a local CSV of individual spot speeds from the approach and crossing. The browser fits its baseline approach setting on training observations and displays errors on held-out observations. A user can apply the fitted approach setting to the exploratory lab and export the baseline check. No file is uploaded.
+
+## Use measurements from your own crossing
+
+Download `docs/survey-template.csv` and enter one row per observed vehicle:
+
+```csv
+location,vehicle_class,speed_kmh
+approach,motorcycle,72
+crossing,car,64
+```
+
+The two rows above illustrate the **format only**; they are not field observations. Use `approach` or `crossing` for location, and `motorcycle`, `car`, or `truck` for class. Collect at least 30 observations at each point. The import accepts independent spot-speed observations, so vehicles do not need to be matched between points. Do not include names, registration plates or other personal information. The browser holds the CSV in memory and does not send it to a server.
+
+The tool uses 80% for training and 20% as a deterministic holdout. It fits the browser model's approach-speed setting to the training **approach mean only**. The holdout table shows differences for approach mean, crossing mean and crossing p85. The file does not establish traffic volume, road geometry, driver compliance, crash outcomes or treatment effectiveness. The resulting check is **baseline-only**; it is not approval to install an advisory. The current CSV parser models motorcycles, cars and trucks only and flags other classes as unsupported.
 
 ## Published field observations (separate from the model)
 
@@ -72,6 +87,7 @@ python village_lab.py --seeds 10 --compliance-sweep 0.0,0.5,1.0 --sweep-seeds 5 
 # 3. Run automated tests (Python + JavaScript)
 python -m pytest -v tests/test_village_lab.py
 node tests/test_sim_engine.js
+node tests/test_site_data.js
 
 # 4. Serve the interactive site locally
 python -m http.server 8000 --directory docs

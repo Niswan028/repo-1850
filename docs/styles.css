@@ -962,6 +962,14 @@ footer a {
   }
 }
 
+.site-data-section{border-color:#9ccbb6;background:linear-gradient(145deg,#ffffff,#f1faf5)}
+.site-upload-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0}
+.site-file-label{font-size:13px;font-weight:800}
+#siteCsv{max-width:100%;font:inherit;font-size:12px}
+.site-status{margin:15px 0;padding:12px 14px;background:#e9f3ec;border-radius:8px;font-size:13px}
+.site-result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin:15px 0}
+.site-result-head strong{font-size:18px}
+.site-warning{background:#fff0db;border-left:4px solid #ba6825;padding:12px;margin:12px 0}
 .field-takeaway{margin:16px 0;padding:15px 18px;border-left:4px solid #d78336;background:#fff4e8;border-radius:8px;line-height:1.55}
 .field-table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}
 .field-table th,.field-table td{padding:10px 12px;border-bottom:1px solid #dfe8df;text-align:right;white-space:nowrap}

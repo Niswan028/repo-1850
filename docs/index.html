@@ -18,6 +18,7 @@
     </div>
     <nav class="topnav" aria-label="Sections">
       <a href="#workbench">Lab</a>
+      <a href="#site-data">My Site Data</a>
       <a href="#analysis">Curves</a>
       <a href="#sweep">Compare Distances</a>
       <a href="#sumo">SUMO Benchmark</a>
@@ -187,6 +188,24 @@
           <div class="callout" style="margin-top:10px" id="dynamicInsight"></div>
         </div>
       </div>
+    </section>
+
+    <section id="site-data" class="panel section site-data-section">
+      <div class="section-head">
+        <div>
+          <h2>Check the model against your crossing</h2>
+          <p class="section-desc">Import measured spot speeds from an approach point and the crossing. The file stays in your browser. We fit the <strong>no-treatment baseline</strong> using training approach speeds, then compare predictions with held-out observations. This does not validate any advisory treatment.</p>
+        </div>
+        <span class="engine-pill">Your measurements · local only</span>
+      </div>
+      <div class="site-upload-row">
+        <label class="site-file-label" for="siteCsv">Choose field survey CSV</label>
+        <input id="siteCsv" type="file" accept=".csv,text/csv" aria-describedby="siteCsvHelp">
+        <a class="btn btn-sm" href="survey-template.csv" download>Download CSV template</a>
+      </div>
+      <p id="siteCsvHelp" class="tiny-note">One row per observed vehicle: <code>location,vehicle_class,speed_kmh</code>. Location = approach or crossing; class = motorcycle, car or truck. Minimum 30 observations at each point. Use independent spot-speed observations; matched vehicles are not required.</p>
+      <div id="siteDataStatus" class="site-status" role="status">No site file loaded. The simulator above still uses synthetic inputs.</div>
+      <div id="siteDataResults" hidden></div>
     </section>
 
     <!-- SPEED VS DISTANCE & BRAKING PROFILE -->
@@ -377,5 +396,7 @@
 
   <script src="sim-engine.js"></script>
   <script src="app.js"></script>
+  <script src="site-data.js"></script>
+  <script src="site-data-ui.js"></script>
 </body>
 </html>

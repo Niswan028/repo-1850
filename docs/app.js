@@ -1171,6 +1171,7 @@
 <table><thead><tr><th>Start Distance</th><th class="num">Ramp</th><th class="num">Req. Decel</th><th class="num">Mean Speed</th><th class="num">p85 Speed</th><th class="num">Abrupt Brake</th><th class="num">Moto Brake</th></tr></thead><tbody>${sweepRows}</tbody></table>
 
 ${sumoBlock}
+${window.VillageSiteDataReportHtml || ''}
 
 <h2>5. Published Indian Field Context (Not Model Validation)</h2>
 <p class="note">A PMGSY-hosted rural-road study reports before-and-after spot speeds at seven named Gujarat sites after signage and road-furniture improvements. Mean speeds fell at six sites, but Palsana Baleshwar rose from 24.2 to 30.8 km/h (p85: 30.6 to 36.8 km/h). Source: https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27 . These are different roads and treatments; the aggregate table does not provide the vehicle-level or placement data required to calibrate this model.</p>
