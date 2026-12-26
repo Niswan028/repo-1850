@@ -79,6 +79,7 @@
     approachLengthM: DEFAULT_APPROACH_LEN_M,
     trafficVolumeVph: 1000, // total two-way flow (vehicles/hour)
     motorcycleShare: 0.42,  // fraction [0..0.9]
+    speedVariationFactor: 1, // scales class-specific free-flow speed spread
     complianceRate: 0.80,   // fraction [0..1]
     seeds: 10,
     departureWindowS: DEPARTURE_WINDOW_S,
@@ -161,6 +162,7 @@
     );
     p.trafficVolumeVph = clamp(Number(p.trafficVolumeVph) || 1000, 200, 2600);
     p.motorcycleShare = clamp(Number(p.motorcycleShare) ?? 0.42, 0, 0.9);
+    p.speedVariationFactor = clamp(Number(p.speedVariationFactor) || 1, 0.5, 3);
     p.complianceRate = clamp(Number(p.complianceRate) ?? 0.80, 0, 1);
     p.seeds = clamp(Math.round(Number(p.seeds) || 10), 1, 30);
     p.departureWindowS = clamp(Number(p.departureWindowS) || DEPARTURE_WINDOW_S, 60, 300);
@@ -193,9 +195,9 @@
 
       const spec = VEHICLE_SPECS[kind];
       const speedFactor = clamp(
-        normalSample(rng, spec.speedMean, spec.speedSd),
-        spec.speedMin,
-        spec.speedMax
+        normalSample(rng, spec.speedMean, spec.speedSd * p.speedVariationFactor),
+        Math.max(0.5, spec.speedMean + (spec.speedMin - spec.speedMean) * p.speedVariationFactor),
+        Math.min(1.6, spec.speedMean + (spec.speedMax - spec.speedMean) * p.speedVariationFactor)
       );
       const direction = rng() < 0.5 ? 'east' : 'west';
       const complyRoll = rng();
@@ -524,6 +526,7 @@
     return {
       seed,
       upstream_speed_mean_kmh: round(mean(upstreamSpeeds), 2),
+      upstream_speed_p85_kmh: round(percentile(upstreamSpeeds, 85), 2),
       crossing_speed_mean_kmh: round(mean(crossingSpeeds), 2),
       crossing_speed_p85_kmh: round(percentile(crossingSpeeds, 85), 2),
       vehicles_measured: crossingSpeeds.length,
@@ -544,6 +547,7 @@
   function summarizeRuns(rows, approachLengthM) {
     const keys = [
       'upstream_speed_mean_kmh',
+      'upstream_speed_p85_kmh',
       'crossing_speed_mean_kmh',
       'crossing_speed_p85_kmh',
       'vehicles_measured',

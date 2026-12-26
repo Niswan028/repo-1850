@@ -49,26 +49,39 @@
       "speedChangeMeanKmh": 0
     }
   },
+  "meanOnlyModel": {
+    "fittedApproachSpeedKmh": 45,
+    "speedVariationFactor": 1,
+    "upstreamMeanKmh": 44.82,
+    "downstreamMeanKmh": 44.81,
+    "downstreamP85Kmh": 47.73,
+    "downstreamMeanErrorKmh": 1.06,
+    "downstreamP85ErrorKmh": -4.6
+  },
   "model": {
     "engine": "browser_exploratory_js_v1",
     "treatment": "baseline",
     "seeds": 10,
-    "fittedApproachSpeedKmh": 45,
+    "fittedApproachSpeedKmh": 48,
+    "fittedSpeedVariationFactor": 3,
+    "spreadAtBoundary": true,
+    "trainingMeanErrorKmh": 0.61,
+    "trainingP85ErrorKmh": -0.15,
     "assumedTrafficVolumeVph": 1000,
     "assumedTwoWaySingleLane": true,
     "motorcycleShareFromTraining": 0.6726,
     "carShareAssumed": 0.254,
     "truckShareAssumed": 0.0734,
-    "upstreamMeanKmh": 44.82,
-    "downstreamMeanKmh": 44.81,
-    "downstreamP85Kmh": 47.73,
-    "speedChangeMeanKmh": -0.01
+    "upstreamMeanKmh": 45.43,
+    "downstreamMeanKmh": 44.91,
+    "downstreamP85Kmh": 52.26,
+    "speedChangeMeanKmh": -0.52
   },
   "errorModelMinusHoldout": {
-    "upstreamMeanKmh": 1.07,
-    "downstreamMeanKmh": 1.06,
-    "downstreamP85Kmh": -4.6,
-    "speedChangeMeanKmh": -0.01
+    "upstreamMeanKmh": 1.68,
+    "downstreamMeanKmh": 1.16,
+    "downstreamP85Kmh": -0.07,
+    "speedChangeMeanKmh": -0.52
   },
   "limitations": [
     "Observed data are from a six-lane urban arterial, not a rural crossing.",

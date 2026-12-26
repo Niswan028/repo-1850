@@ -4,7 +4,7 @@
   const fmt = x => Number(x).toFixed(1);
   const signed = x => (x >= 0 ? '+' : '') + fmt(x);
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const labInputIds = ['approachSpeed', 'targetSpeed', 'innerZone', 'advisoryStart', 'trafficVolume', 'motoShare', 'complianceRate', 'seedCount'];
+  const labInputIds = ['approachSpeed', 'targetSpeed', 'innerZone', 'advisoryStart', 'trafficVolume', 'motoShare', 'speedVariation', 'complianceRate', 'seedCount'];
   let currentRows = null, currentFileName = '', currentValidation = null, currentVolume = null, currentAssumptions = null;
 
   function captureLabInputs() {
@@ -37,6 +37,7 @@
       advisoryStartM: Number(byId('advisoryStart').value),
       trafficVolumeVph: Number(byId('trafficVolume').value),
       motorcycleShare: Number(byId('motoShare').value) / 100,
+      speedVariationFactor: Number(byId('speedVariation').value),
       complianceRate: 0, seeds: 10,
     });
   }
@@ -45,31 +46,43 @@
     const v = currentValidation, m = metadata();
     return `<h2>Site survey baseline check (independent observations)</h2>
       <p>Site: ${esc(m.siteName || 'Unnamed site')} · Road/district: ${esc(m.road || 'Not recorded')} · Survey date: ${esc(m.surveyDate || 'Not recorded')} · Method: ${esc(m.method || 'Not recorded')} · Local source: ${esc(currentFileName)}.</p>
-      <p>Training approach observations: ${v.trainCount}; held-out approach: ${v.observed.approach.n}; untouched crossing: ${v.observed.crossing.n}. Fitted approach setting: ${v.fittedApproachKmh} km/h. Assumed traffic volume: ${currentVolume} veh/h. No advisory treatment response was measured or validated.</p>
+      <p>Training approach observations: ${v.trainCount}; held-out approach: ${v.observed.approach.n}; untouched crossing: ${v.observed.crossing.n}. Fitted approach setting: ${v.fittedApproachKmh} km/h; speed spread: ${v.fittedSpeedVariation.toFixed(2)}× (${v.spreadFitted ? 'fitted' : 'default; too few training observations'}). Assumed traffic volume: ${currentVolume} veh/h. No advisory treatment response was measured or validated.</p>
       <table><thead><tr><th>Measure</th><th>Observed</th><th>Baseline model</th><th>Model minus observed</th></tr></thead><tbody>
       <tr><td>Approach mean</td><td>${fmt(v.observed.approach.mean)}</td><td>${fmt(v.predicted.approach.mean)}</td><td>${signed(v.error.approachMean)}</td></tr>
+      <tr><td>Approach p85</td><td>${fmt(v.observed.approach.p85)}</td><td>${fmt(v.predicted.approach.p85)}</td><td>${signed(v.error.approachP85)}</td></tr>
       <tr><td>Crossing mean</td><td>${fmt(v.observed.crossing.mean)}</td><td>${fmt(v.predicted.crossing.mean)}</td><td>${signed(v.error.crossingMean)}</td></tr>
       <tr><td>Crossing p85</td><td>${fmt(v.observed.crossing.p85)}</td><td>${fmt(v.predicted.crossing.p85)}</td><td>${signed(v.error.crossingP85)}</td></tr></tbody></table>
       <p>This is a baseline-only aggregate check. Geometry, vehicle behavior, traffic volume and compliance need independent site measurements. Crossing p85 from fewer than 100 observations is especially uncertain. Fitted-range warning: ${v.outOfRange ? 'yes' : 'no'}.</p>`;
   }
   function refreshReport() { window.VillageSiteDataReportHtml = reportHtml(); }
+  function publishDecisionContext() {
+    const m = metadata();
+    window.VillageSiteDecisionContext = currentValidation ? {
+      siteName: m.siteName, surveyDate: m.surveyDate, method: m.method,
+      checkedTrafficVolumeVph: currentVolume, validation: currentValidation,
+    } : null;
+    window.dispatchEvent(new Event('village-site-check-updated'));
+  }
   function renderValidation(v) {
     const lowN = v.observed.crossing.n < 100;
     const warnings = [
       v.outOfRange ? 'The observed approach mean is outside this model’s fitted range. Do not apply the fitted setting.' : '',
       lowN ? `The crossing p85 uses only ${v.observed.crossing.n} observations. Collect more before relying on this tail-speed estimate.` : '',
-      !metadata().siteName || !metadata().surveyDate ? 'Add a site name and survey date for an auditable report.' : '',
+      !v.spreadFitted ? 'Fewer than 100 training approach speeds: driver speed spread remains at the default 1×.' : '',
+      v.spreadAtBoundary ? 'The fitted speed spread reached the model limit. Treat high-speed-tail predictions cautiously.' : '',
+      !metadata().siteName || !metadata().surveyDate || !metadata().method ? 'Add a site name, survey date and measurement method for an auditable report.' : '',
     ].filter(Boolean);
     const output = byId('siteDataResults');
     output.innerHTML = `
-      <div class="site-result-head"><div><strong>Baseline fit and independent check</strong><p class="tiny-note">Training approach: ${v.trainCount} · Held-out approach: ${v.observed.approach.n} · Untouched crossing: ${v.observed.crossing.n} · Fitted approach setting: ${v.fittedApproachKmh} km/h · Observed motorcycle share: ${fmt(v.motorcycleShare * 100)}%.</p></div><span class="engine-pill">Not treatment validation</span></div>
+      <div class="site-result-head"><div><strong>Baseline fit and independent check</strong><p class="tiny-note">Training approach: ${v.trainCount} · Held-out approach: ${v.observed.approach.n} · Untouched crossing: ${v.observed.crossing.n} · Fitted approach: ${v.fittedApproachKmh} km/h · Speed spread: ${v.fittedSpeedVariation.toFixed(2)}× · Motorcycle share: ${fmt(v.motorcycleShare * 100)}%.</p></div><span class="engine-pill">Not treatment validation</span></div>
       ${warnings.map(x => '<p class="site-warning">' + esc(x) + '</p>').join('')}
       <div class="table-wrap"><table class="field-table"><thead><tr><th>Independent measure</th><th>Observed</th><th>Baseline model</th><th>Model − observed</th></tr></thead><tbody>
       <tr><th>Approach mean speed</th><td>${fmt(v.observed.approach.mean)} km/h</td><td>${fmt(v.predicted.approach.mean)} km/h</td><td>${signed(v.error.approachMean)} km/h</td></tr>
+      <tr><th>Approach p85 speed</th><td>${fmt(v.observed.approach.p85)} km/h</td><td>${fmt(v.predicted.approach.p85)} km/h</td><td>${signed(v.error.approachP85)} km/h</td></tr>
       <tr><th>Crossing mean speed</th><td>${fmt(v.observed.crossing.mean)} km/h</td><td>${fmt(v.predicted.crossing.mean)} km/h</td><td>${signed(v.error.crossingMean)} km/h</td></tr>
       <tr><th>Crossing p85 speed</th><td>${fmt(v.observed.crossing.p85)} km/h</td><td>${fmt(v.predicted.crossing.p85)} km/h</td><td>${signed(v.error.crossingP85)} km/h</td></tr>
       </tbody></table></div>
-      <p class="tiny-note">Only the training approach mean selects the model setting. The simulator still generates traffic; it does not replay your vehicles. Traffic volume (${currentVolume} veh/h), geometry, driver behavior and sign compliance remain assumptions. A small baseline error does not verify the advisory treatment.</p>
+      <p class="tiny-note">Only training approach measurements select speed, speed spread (if enough observations), and motorcycle share. The simulator still generates traffic; it does not replay your vehicles. Traffic volume (${currentVolume} veh/h), geometry, driver behavior and sign compliance remain assumptions. A small baseline error does not verify the advisory treatment.</p>
       <div class="site-upload-row">
         <button type="button" class="btn btn-primary btn-sm" id="applySiteFit" ${v.outOfRange ? 'disabled' : ''}>Apply fitted baseline inputs to lab</button>
         <button type="button" class="btn btn-sm" id="recheckSite">Recheck with current lab assumptions</button>
@@ -80,8 +93,10 @@
     byId('applySiteFit').addEventListener('click', () => {
       byId('approachSpeed').value = String(v.fittedApproachKmh);
       byId('motoShare').value = String(Math.round(Math.min(.85, v.motorcycleShare) * 100));
+      byId('speedVariation').value = String(v.fittedSpeedVariation);
       byId('approachSpeed').dispatchEvent(new Event('input', { bubbles: true }));
       byId('motoShare').dispatchEvent(new Event('input', { bubbles: true }));
+      byId('speedVariation').dispatchEvent(new Event('input', { bubbles: true }));
       byId('runBtn').click();
       byId('workbench').scrollIntoView({ behavior: 'smooth' });
     });
@@ -97,6 +112,7 @@
       validation: v, caveat: 'Independent aggregate baseline check; not advisory-treatment or crash validation.',
     }));
     refreshReport();
+    publishDecisionContext();
   }
   function evaluate(rows, name) {
     const status = byId('siteDataStatus');
@@ -117,6 +133,7 @@
     } catch (error) {
       byId('siteDataStatus').textContent = `Cannot use this survey: ${error.message}`;
       byId('siteDataResults').hidden = true; currentValidation = null; refreshReport();
+      publishDecisionContext();
     }
   }
   async function loadProject() {

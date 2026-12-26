@@ -2,35 +2,52 @@
 const fs = require('fs');
 const path = require('path');
 const sim = require('../docs/sim-engine.js');
+const siteData = require('../docs/site-data.js');
 
 const file = path.join(__dirname, '..', 'docs', 'chennai-observed.json');
 const observed = JSON.parse(fs.readFileSync(file, 'utf8'));
 const motorcycleShare = observed.train.classCounts.motorcycle / observed.train.n;
 const assumedTrafficVolumeVph = 1000; // UI default; not measured from this trajectory export.
-let best = null;
-for (let approachSpeedKmh = 40; approachSpeedKmh <= 120; approachSpeedKmh++) {
-  const result = sim.runExperiment({ approachSpeedKmh, motorcycleShare,
-    trafficVolumeVph: assumedTrafficVolumeVph, complianceRate: 0, seeds: 10 });
-  const model = result.summary.baseline;
-  const trainingError = Math.abs(model.upstream_speed_mean_kmh - observed.train.upstream.meanKmh);
-  if (!best || trainingError < best.trainingError) best = { approachSpeedKmh, trainingError, result };
-}
-
-const model = best.result.summary.baseline;
+const fit = siteData.calibrateBaseline({ n: observed.train.n,
+  mean: observed.train.upstream.meanKmh, p85: observed.train.upstream.p85Kmh },
+  motorcycleShare, { trafficVolumeVph: assumedTrafficVolumeVph }, sim, 10);
+const result = sim.runExperiment({ approachSpeedKmh: fit.speed,
+  speedVariationFactor: fit.spread, motorcycleShare,
+  trafficVolumeVph: assumedTrafficVolumeVph, complianceRate: 0, seeds: 10 });
+const model = result.summary.baseline;
 const holdout = observed.holdout;
+const meanOnlyFit = siteData.calibrateBaseline({ n: 0,
+  mean: observed.train.upstream.meanKmh, p85: observed.train.upstream.p85Kmh },
+  motorcycleShare, { trafficVolumeVph: assumedTrafficVolumeVph }, sim, 10);
+const meanOnlyModel = sim.runExperiment({ approachSpeedKmh: meanOnlyFit.speed,
+  speedVariationFactor: 1, motorcycleShare,
+  trafficVolumeVph: assumedTrafficVolumeVph, complianceRate: 0, seeds: 10 }).summary.baseline;
 const comparison = {
   benchmark: 'Chennai urban arterial, untreated traffic; external baseline stress test',
   observed,
+  meanOnlyModel: {
+    fittedApproachSpeedKmh: meanOnlyFit.speed,
+    speedVariationFactor: 1,
+    upstreamMeanKmh: meanOnlyModel.upstream_speed_mean_kmh,
+    downstreamMeanKmh: meanOnlyModel.crossing_speed_mean_kmh,
+    downstreamP85Kmh: meanOnlyModel.crossing_speed_p85_kmh,
+    downstreamMeanErrorKmh: Number((meanOnlyModel.crossing_speed_mean_kmh - holdout.downstream.meanKmh).toFixed(2)),
+    downstreamP85ErrorKmh: Number((meanOnlyModel.crossing_speed_p85_kmh - holdout.downstream.p85Kmh).toFixed(2)),
+  },
   model: {
-    engine: best.result.engine,
+    engine: result.engine,
     treatment: 'baseline',
     seeds: 10,
-    fittedApproachSpeedKmh: best.approachSpeedKmh,
+    fittedApproachSpeedKmh: fit.speed,
+    fittedSpeedVariationFactor: fit.spread,
+    spreadAtBoundary: fit.spreadAtBoundary,
+    trainingMeanErrorKmh: Number(fit.trainingMeanErrorKmh.toFixed(2)),
+    trainingP85ErrorKmh: Number(fit.trainingP85ErrorKmh.toFixed(2)),
     assumedTrafficVolumeVph,
     assumedTwoWaySingleLane: true,
     motorcycleShareFromTraining: Number(motorcycleShare.toFixed(4)),
-    carShareAssumed: Number(best.result.params.carShare.toFixed(4)),
-    truckShareAssumed: Number(best.result.params.truckShare.toFixed(4)),
+    carShareAssumed: Number(result.params.carShare.toFixed(4)),
+    truckShareAssumed: Number(result.params.truckShare.toFixed(4)),
     upstreamMeanKmh: model.upstream_speed_mean_kmh,
     downstreamMeanKmh: model.crossing_speed_mean_kmh,
     downstreamP85Kmh: model.crossing_speed_p85_kmh,

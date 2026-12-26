@@ -96,6 +96,7 @@
     const advisoryStartM = Math.max(innerZoneM + 15, Number(el('advisoryStart').value));
     const trafficVolumeVph = Number(el('trafficVolume').value);
     const motorcycleShare = Number(el('motoShare').value) / 100;
+    const speedVariationFactor = Number(el('speedVariation').value);
     const complianceRate = Number(el('complianceRate').value) / 100;
     const seeds = Number(el('seedCount').value);
     return sim.normalizeParams({
@@ -105,6 +106,7 @@
       advisoryStartM,
       trafficVolumeVph,
       motorcycleShare,
+      speedVariationFactor,
       complianceRate,
       seeds,
     });
@@ -130,6 +132,7 @@
     el('advisoryStartVal').textContent = `${p.advisoryStartM} m`;
     el('trafficVolumeVal').textContent = `${p.trafficVolumeVph.toLocaleString()} veh/h`;
     el('motoShareVal').textContent = `${Math.round(p.motorcycleShare * 100)}%`;
+    el('speedVariationVal').textContent = `${p.speedVariationFactor.toFixed(2)}×`;
     el('mixBreakdown').textContent = `Cars ${Math.round(p.carShare * 100)}% · Trucks ${Math.round(p.truckShare * 100)}%`;
     el('complianceRateVal').textContent = `${Math.round(p.complianceRate * 100)}%`;
     el('seedCountVal').textContent = `${p.seeds} seed${p.seeds === 1 ? '' : 's'}`;
@@ -160,6 +163,7 @@
     el('advisoryStart').value = String(preset.advisoryStartM);
     el('trafficVolume').value = String(preset.trafficVolumeVph);
     el('motoShare').value = String(Math.round(preset.motorcycleShare * 100));
+    el('speedVariation').value = String(preset.speedVariationFactor || 1);
     el('complianceRate').value = String(Math.round(preset.complianceRate * 100));
     el('seedCount').value = String(preset.seeds);
     document.querySelectorAll('.preset-btn').forEach((b) => {
@@ -756,6 +760,33 @@
     state.sweepResults = rows;
     renderSweepCharts(rows, p);
     renderSweepTable(rows, p);
+    renderDecision();
+  }
+
+  function renderDecision() {
+    if (!state.currentResult) return;
+    const p = state.currentResult.params;
+    const d = window.VillageDecision.assess(p, state.sweepResults, window.VillageSiteDecisionContext);
+    const box = el('decisionPanel');
+    const candidate = d.candidate;
+    const label = d.status === 'engineer_review' ? 'Candidate for engineer review'
+      : d.status === 'screening_only' ? 'Site recommendation withheld' : 'No candidate passes screening';
+    const reasons = d.reasons.map(x => `<li>${escapeHtml(x)}</li>`).join('');
+    box.className = `decision-panel ${d.status}`;
+    box.innerHTML = `<div class="decision-top"><div><span class="decision-eyebrow">Decision support · browser model</span><h3>${label}</h3></div><span class="decision-status">${d.status === 'engineer_review' ? 'Review required' : 'Not site approved'}</span></div>
+      ${candidate ? `<div class="decision-main"><strong>${candidate.advisoryStartM} m</strong><div><b>Shortest tested distance meeting the prototype screening rule</b><p>p85 ${fmt(candidate.crossing_speed_p85_kmh, 1)} km/h · abrupt braking ${fmt(candidate.hard_braking_vehicles, 1)} vehicles/run · required decel ${fmt(candidate.requiredDecelMps2, 2)} m/s²</p></div><button type="button" class="btn btn-sm" id="useDecisionCandidate">Use in lab</button></div>` : '<p>No tested candidate satisfies the screening rule under these inputs.</p>'}
+      <p class="decision-rules">Rule: p85 ≤ target + ${d.rules.maxP85AboveTargetKmh} km/h · abrupt braking ≤ ${d.rules.maxAbruptBrakeVehiclesPerRun} vehicles/run · required decel ≤ ${d.rules.maxRequiredDecelMps2} m/s². These are prototype screening thresholds, not a road standard.</p>
+      ${reasons ? `<ul class="decision-reasons">${reasons}</ul>` : '<p class="decision-reasons">Measured baseline gate passed. An engineer must still review geometry, visibility, counts and pedestrian movements.</p>'}
+      <p class="tiny-note">${escapeHtml(d.caveat)}</p>`;
+    const use = el('useDecisionCandidate');
+    if (use) use.addEventListener('click', () => {
+      el('advisoryStart').value = String(candidate.advisoryStartM);
+      syncControlLabels(); runAll(false);
+      el('workbench').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    window.VillageDecisionReportHtml = `<h2>Prototype Candidate Screening (Not Design Approval)</h2>
+      <p>${escapeHtml(label)}. ${candidate ? `Shortest passing tested distance: ${candidate.advisoryStartM} m; p85 ${fmt(candidate.crossing_speed_p85_kmh, 1)} km/h; abrupt braking ${fmt(candidate.hard_braking_vehicles, 1)} vehicles/run; required decel ${fmt(candidate.requiredDecelMps2, 2)} m/s².` : 'No tested candidate passes.'}</p>
+      <p class="note">Rule: p85 ≤ target + ${d.rules.maxP85AboveTargetKmh} km/h, abrupt braking ≤ ${d.rules.maxAbruptBrakeVehiclesPerRun} vehicles/run, required decel ≤ ${d.rules.maxRequiredDecelMps2} m/s². ${d.reasons.join(' ')} ${escapeHtml(d.caveat)}</p>`;
   }
 
   function renderSweepCharts(rows, p) {
@@ -1033,12 +1064,16 @@
       'seed',
       'treatment',
       'approach_speed_kmh',
+      'speed_variation_factor',
       'target_speed_kmh',
       'inner_zone_m',
       'advisory_start_m',
       'compliance_rate',
+      'traffic_volume_veh_per_hour',
+      'motorcycle_share',
       'vehicles_measured',
       'upstream_speed_mean_kmh',
+      'upstream_speed_p85_kmh',
       'crossing_speed_mean_kmh',
       'crossing_speed_p85_kmh',
       'hard_braking_vehicles',
@@ -1054,12 +1089,16 @@
           r.seed,
           tr.key,
           res.params.approachSpeedKmh,
+          res.params.speedVariationFactor,
           res.params.targetSpeedKmh,
           res.params.innerZoneM,
           res.params.advisoryStartM,
           res.params.complianceRate,
+          res.params.trafficVolumeVph,
+          res.params.motorcycleShare,
           r.vehicles_measured,
           r.upstream_speed_mean_kmh,
+          r.upstream_speed_p85_kmh,
           r.crossing_speed_mean_kmh,
           r.crossing_speed_p85_kmh,
           r.hard_braking_vehicles,
@@ -1158,6 +1197,7 @@
   <div><label>Advisory start</label><b>${p.advisoryStartM} m</b></div>
   <div><label>Traffic volume</label><b>${p.trafficVolumeVph} veh/h</b></div>
   <div><label>Mix (2W / car / trk)</label><b>${Math.round(p.motorcycleShare * 100)}/${Math.round(p.carShare * 100)}/${Math.round(p.truckShare * 100)}%</b></div>
+  <div><label>Driver speed spread</label><b>${p.speedVariationFactor.toFixed(2)}×</b></div>
   <div><label>Compliance rate</label><b>${Math.round(p.complianceRate * 100)}%</b></div>
   <div><label>Req. uniform decel</label><b>${fmt(res.kinematics.requiredDecelMps2, 2)} m/s²</b></div>
 </div>
@@ -1173,6 +1213,7 @@
 ${sumoBlock}
 ${window.VillageSiteDataReportHtml || ''}
 ${window.VillageChennaiReportHtml || ''}
+${window.VillageDecisionReportHtml || ''}
 
 <h2>5. Published Indian Field Context (Not Model Validation)</h2>
 <p class="note">A PMGSY-hosted rural-road study reports before-and-after spot speeds at seven named Gujarat sites after signage and road-furniture improvements. Mean speeds fell at six sites, but Palsana Baleshwar rose from 24.2 to 30.8 km/h (p85: 30.6 to 36.8 km/h). Source: https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27 . These are different roads and treatments; the aggregate table does not provide the vehicle-level or placement data required to calibrate this model.</p>
@@ -1205,6 +1246,7 @@ ${window.VillageChennaiReportHtml || ''}
   /* ================= INIT & EVENTS ================= */
 
   function bindEvents() {
+    window.addEventListener('village-site-check-updated', renderDecision);
     const sliderIds = [
       'approachSpeed',
       'targetSpeed',
@@ -1212,6 +1254,7 @@ ${window.VillageChennaiReportHtml || ''}
       'advisoryStart',
       'trafficVolume',
       'motoShare',
+      'speedVariation',
       'complianceRate',
       'seedCount',
     ];

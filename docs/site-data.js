@@ -78,6 +78,48 @@
     return { train, holdout };
   }
 
+  function calibrateBaseline(target, motoShare, baseParams, sim, seedCount) {
+    const seeds = seedCount || 3;
+    const cache = new Map();
+    function predict(speed, spread) {
+      const key = `${speed}/${spread}`;
+      if (cache.has(key)) return cache.get(key);
+      const params = Object.assign({}, baseParams, { approachSpeedKmh: speed,
+        speedVariationFactor: spread, motorcycleShare: Math.min(.85, motoShare), complianceRate: 0 });
+      const runs = [];
+      for (let seed = 1; seed <= seeds; seed++) {
+        runs.push(sim.runOne('baseline', seed, params, null, { recordFrames: false }));
+      }
+      const result = {
+        mean: mean(runs.map(r => r.upstream_speed_mean_kmh)),
+        p85: mean(runs.map(r => r.upstream_speed_p85_kmh)),
+      };
+      cache.set(key, result);
+      return result;
+    }
+    let anchor = null;
+    for (let speed = 40; speed <= 120; speed += 5) {
+      const predicted = predict(speed, 1);
+      const error = Math.abs(predicted.mean - target.mean);
+      if (!anchor || error < anchor.error) anchor = { speed, error };
+    }
+    const fitSpread = target.n >= 100;
+    let best = null;
+    for (let speed = Math.max(40, anchor.speed - 8); speed <= Math.min(120, anchor.speed + 8); speed++) {
+      for (let i = 0; i <= (fitSpread ? 10 : 0); i++) {
+        const spread = fitSpread ? 0.5 + i * 0.25 : 1;
+        const predicted = predict(speed, spread);
+        const meanError = predicted.mean - target.mean;
+        const p85Error = predicted.p85 - target.p85;
+        const score = meanError * meanError + (fitSpread ? p85Error * p85Error : 0);
+        if (!best || score < best.score) best = { speed, spread, meanError, p85Error, score };
+      }
+    }
+    return { speed: best.speed, spread: best.spread, trainingMeanErrorKmh: best.meanError,
+      trainingP85ErrorKmh: best.p85Error, spreadFitted: fitSpread,
+      spreadAtBoundary: fitSpread && (best.spread === 0.5 || best.spread === 3) };
+  }
+
   function validateBaseline(rows, baseParams, sim) {
     const { train, holdout } = splitSurvey(rows);
     const trainApproach = train.filter(x => x.location === 'approach');
@@ -87,28 +129,26 @@
       approach: metrics(holdout.filter(x => x.location === 'approach')),
       crossing: metrics(holdout.filter(x => x.location === 'crossing')),
     };
-    let best = null;
-    for (let speed = 40; speed <= 120; speed += 5) {
-      const params = Object.assign({}, baseParams, { approachSpeedKmh: speed, motorcycleShare: Math.min(.85, motoShare), complianceRate: 0, seeds: 3 });
-      const predicted = sim.runExperiment(params).summary.baseline.upstream_speed_mean_kmh;
-      const error = Math.abs(predicted - observedTrain.mean);
-      if (!best || error < best.trainingError) best = { speed, trainingError: error };
-    }
-    const params = Object.assign({}, baseParams, { approachSpeedKmh: best.speed, motorcycleShare: Math.min(.85, motoShare), complianceRate: 0, seeds: 10 });
+    const fit = calibrateBaseline(observedTrain, motoShare, baseParams, sim, 3);
+    const params = Object.assign({}, baseParams, { approachSpeedKmh: fit.speed,
+      speedVariationFactor: fit.spread, motorcycleShare: Math.min(.85, motoShare), complianceRate: 0, seeds: 10 });
     const result = sim.runExperiment(params).summary.baseline;
     const predicted = {
-      approach: { mean: result.upstream_speed_mean_kmh },
+      approach: { mean: result.upstream_speed_mean_kmh, p85: result.upstream_speed_p85_kmh },
       crossing: { mean: result.crossing_speed_mean_kmh, p85: result.crossing_speed_p85_kmh },
     };
     return { trainCount: train.length, holdoutCount: holdout.length, motorcycleShare: motoShare,
-      fittedApproachKmh: best.speed, trainingErrorKmh: best.trainingError,
+      fittedApproachKmh: fit.speed, fittedSpeedVariation: fit.spread,
+      spreadFitted: fit.spreadFitted, spreadAtBoundary: fit.spreadAtBoundary,
+      trainingErrorKmh: fit.trainingMeanErrorKmh, trainingP85ErrorKmh: fit.trainingP85ErrorKmh,
       observed, predicted,
       error: { approachMean: predicted.approach.mean - observed.approach.mean,
+        approachP85: predicted.approach.p85 - observed.approach.p85,
         crossingMean: predicted.crossing.mean - observed.crossing.mean,
         crossingP85: predicted.crossing.p85 - observed.crossing.p85 },
       outOfRange: observedTrain.mean < 38 || observedTrain.mean > 125,
     };
   }
 
-  return { csvRows, parseSurvey, metrics, splitSurvey, validateBaseline };
+  return { csvRows, parseSurvey, metrics, splitSurvey, calibrateBaseline, validateBaseline };
 });

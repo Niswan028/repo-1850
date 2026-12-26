@@ -116,6 +116,15 @@
 
         <div class="control-group">
           <div class="control-label">
+            <label for="speedVariation">Driver speed spread</label>
+            <span class="control-val" id="speedVariationVal">1.00×</span>
+          </div>
+          <input id="speedVariation" type="range" min="0.5" max="3" step="0.25" value="1">
+          <div class="control-hint"><span>Wider spread raises the fast-speed tail</span><span>1× default</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
             <label for="complianceRate">Driver compliance</label>
             <span class="control-val" id="complianceRateVal">80%</span>
           </div>
@@ -195,7 +204,7 @@
       <div class="section-head">
         <div>
           <h2>Check the model against your crossing</h2>
-          <p class="section-desc">Create a local site assessment, then import measured spot speeds from an approach point and the crossing. We fit the <strong>no-treatment baseline</strong> using only training approach speeds, then compare predictions with held-out approach and all crossing observations. This does not validate any advisory treatment.</p>
+          <p class="section-desc">Create a local site assessment, then import measured spot speeds from an approach point and the crossing. We fit the <strong>no-treatment baseline</strong> using training approach speeds, including speed spread when the sample is large enough. We then compare predictions with held-out approach and all crossing observations. This does not validate any advisory treatment.</p>
         </div>
         <span class="engine-pill">Your measurements · local only</span>
       </div>
@@ -267,6 +276,7 @@
           <button id="sweepBtn" class="btn btn-primary btn-sm" type="button">Compare Candidates</button>
         </div>
       </div>
+      <div id="decisionPanel" class="decision-panel" aria-live="polite">Running screening rule…</div>
       <div class="charts-grid">
         <div class="chart-box">
           <h3>Abrupt Braking vs. Advisory Start Distance</h3>
@@ -319,7 +329,7 @@
       <div class="section-head">
         <div>
           <h2>Measured Indian traffic vs. our baseline model</h2>
-          <p class="section-desc">An independent check using vehicle trajectories recorded on a six-lane Chennai urban arterial. The model fits upstream mean speed and motorcycle share on training vehicles, then checks predictions against untouched vehicles. This is an <strong>untreated traffic baseline test</strong>, not evidence that our village advisory works.</p>
+          <p class="section-desc">An independent check using vehicle trajectories recorded on a six-lane Chennai urban arterial. The model fits upstream mean, p85 and motorcycle share on training vehicles, then checks predictions against untouched vehicles. This is an <strong>untreated traffic baseline test</strong>, not evidence that our village advisory works.</p>
         </div>
         <span class="engine-pill">Real observations · separate check</span>
       </div>
@@ -416,10 +426,11 @@
     </div>
   </footer>
 
-  <script src="sim-engine.js"></script>
-  <script src="app.js"></script>
-  <script src="site-data.js"></script>
-  <script src="site-data-ui.js"></script>
-  <script src="chennai-benchmark.js"></script>
+  <script src="sim-engine.js?v=spread-fit-1"></script>
+  <script src="decision.js?v=spread-fit-1"></script>
+  <script src="app.js?v=spread-fit-1"></script>
+  <script src="site-data.js?v=spread-fit-1"></script>
+  <script src="site-data-ui.js?v=spread-fit-1"></script>
+  <script src="chennai-benchmark.js?v=spread-fit-1"></script>
 </body>
 </html>

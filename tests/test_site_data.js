@@ -23,5 +23,8 @@ const report = field.validateBaseline(data, sim.DEFAULT_PARAMS, sim);
 assert.ok(report.fittedApproachKmh >= 40 && report.fittedApproachKmh <= 120);
 assert.ok(Number.isFinite(report.error.crossingMean));
 assert.ok(Number.isFinite(report.error.crossingP85));
+assert.ok(Number.isFinite(report.error.approachP85));
+assert.strictEqual(report.spreadFitted, false);
+assert.strictEqual(report.fittedSpeedVariation, 1);
 assert.strictEqual(report.holdoutCount, 60);
 console.log('Site-data import and held-out baseline tests passed.');
