@@ -976,6 +976,26 @@ footer a {
 @media(max-width:950px){.site-meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.site-meta-grid{grid-template-columns:1fr}}
 .field-takeaway{margin:16px 0;padding:15px 18px;border-left:4px solid #d78336;background:#fff4e8;border-radius:8px;line-height:1.55}
+.chennai-section{border-color:#c6d9e0;background:linear-gradient(145deg,#fff,#f3f8fa)}
+.chennai-section .engine-pill{color:#155248;background:#e7f5ee;border-color:#9ac9b2}
+.benchmark-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.benchmark-stats>div{display:flex;flex-direction:column;gap:3px;padding:15px 18px;background:#fff;border:1px solid #d4e2e5;border-radius:12px}
+.benchmark-stats span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#526c70}
+.benchmark-stats strong{font-size:27px;line-height:1.15;color:#183d42}
+.benchmark-stats small{font-size:11px;color:#557078}
+.benchmark-stats .benchmark-gap{background:#fff2e8;border-color:#efc7a7}
+.benchmark-stats .benchmark-gap strong{color:#a44d19}
+.benchmark-plot{display:grid;gap:10px;padding:15px 18px;background:#103630;color:#fff;border-radius:12px;margin:12px 0 18px}
+.benchmark-plot>div{display:grid;grid-template-columns:115px minmax(0,1fr) 86px;gap:10px;align-items:center;font-size:12px}
+.benchmark-plot b{text-align:right;font-family:var(--mono);font-size:12px}
+.benchmark-track{height:13px;border-radius:20px;background:#2d514b;overflow:hidden}
+.benchmark-track i{display:block;height:100%;border-radius:20px}
+.benchmark-track .measured{background:#f3af65}
+.benchmark-track .model{background:#63d3a7}
+.benchmark-verdict{padding:14px 17px;margin:16px 0;background:#fff0df;border-left:4px solid #cf742b;border-radius:7px;line-height:1.5}
+.benchmark-details{font-size:12px;line-height:1.5;color:#33505a}
+.benchmark-details summary{font-weight:800;cursor:pointer;color:#153c42}
+@media(max-width:700px){.benchmark-stats{grid-template-columns:1fr}.benchmark-plot>div{grid-template-columns:85px minmax(0,1fr) 72px}}
 .field-table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}
 .field-table th,.field-table td{padding:10px 12px;border-bottom:1px solid #dfe8df;text-align:right;white-space:nowrap}
 .field-table th:first-child{text-align:left}

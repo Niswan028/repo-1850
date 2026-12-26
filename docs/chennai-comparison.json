@@ -1,0 +1,80 @@
+{
+  "benchmark": "Chennai urban arterial, untreated traffic; external baseline stress test",
+  "observed": {
+    "source": "https://zenodo.org/records/18341896",
+    "sourceFile": "Reconstructed Chennai Trajectory Data Part 1 2.45-3.00 PM (updated).xlsx",
+    "sourceLicense": "CC BY 4.0",
+    "credit": "Md Shafiul Azam, Reconstructed Chennai vehicle trajectory data, Zenodo DOI 10.5281/zenodo.18341896",
+    "road": "Six-lane divided urban arterial, Chennai, India; not a village crossing",
+    "period": "13 February 2014, 2:45-3:00 PM",
+    "method": "One linearly interpolated speed per vehicle at 60 m and 155 m (95 m apart); only unadjusted Flag=0 endpoints, at most 1 s apart. Types 1 motorcycle, 2 car, 4 truck. Vehicle ID modulo 5 selects untouched holdout vehicles.",
+    "sourceRows": 57494,
+    "sourceVehicles": 1514,
+    "pairedVehicles": 1127,
+    "excludedClassesVehicleCounts": {
+      "3": 45,
+      "5": 17,
+      "6": 192
+    },
+    "train": {
+      "n": 898,
+      "classCounts": {
+        "motorcycle": 604,
+        "car": 290,
+        "truck": 4
+      },
+      "upstream": {
+        "n": 898,
+        "meanKmh": 44.82,
+        "p85Kmh": 53.32
+      }
+    },
+    "holdout": {
+      "n": 229,
+      "classCounts": {
+        "car": 76,
+        "motorcycle": 150,
+        "truck": 3
+      },
+      "upstream": {
+        "n": 229,
+        "meanKmh": 43.75,
+        "p85Kmh": 55.55
+      },
+      "downstream": {
+        "n": 229,
+        "meanKmh": 43.75,
+        "p85Kmh": 52.33
+      },
+      "speedChangeMeanKmh": 0
+    }
+  },
+  "model": {
+    "engine": "browser_exploratory_js_v1",
+    "treatment": "baseline",
+    "seeds": 10,
+    "fittedApproachSpeedKmh": 45,
+    "assumedTrafficVolumeVph": 1000,
+    "assumedTwoWaySingleLane": true,
+    "motorcycleShareFromTraining": 0.6726,
+    "carShareAssumed": 0.254,
+    "truckShareAssumed": 0.0734,
+    "upstreamMeanKmh": 44.82,
+    "downstreamMeanKmh": 44.81,
+    "downstreamP85Kmh": 47.73,
+    "speedChangeMeanKmh": -0.01
+  },
+  "errorModelMinusHoldout": {
+    "upstreamMeanKmh": 1.07,
+    "downstreamMeanKmh": 1.06,
+    "downstreamP85Kmh": -4.6,
+    "speedChangeMeanKmh": -0.01
+  },
+  "limitations": [
+    "Observed data are from a six-lane urban arterial, not a rural crossing.",
+    "The model is a two-way single-lane corridor; its 1,000 veh/h volume is assumed, not matched to this site.",
+    "Only motorcycle share and upstream mean speed were fitted; car/truck mix and behavior remain model assumptions.",
+    "Observed reference points are 95 m apart; model upstream and crossing-zone samples are also 95 m apart, but at different geometry.",
+    "This checks untreated baseline speeds only. It does not validate advisory placement, braking response, crashes or injury reduction."
+  ]
+}

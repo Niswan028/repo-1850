@@ -22,6 +22,7 @@
       <a href="#analysis">Curves</a>
       <a href="#sweep">Compare Distances</a>
       <a href="#sumo">SUMO Benchmark</a>
+      <a href="#chennai-benchmark">Real Data</a>
       <a href="#field-evidence">Field Evidence</a>
       <a href="#limits">Validation</a>
     </nav>
@@ -313,6 +314,19 @@
       </details>
     </section>
 
+    <!-- INDEPENDENT INDIAN URBAN TRAJECTORY CHECK: UNTREATED BASELINE ONLY -->
+    <section id="chennai-benchmark" class="panel section chennai-section">
+      <div class="section-head">
+        <div>
+          <h2>Measured Indian traffic vs. our baseline model</h2>
+          <p class="section-desc">An independent check using vehicle trajectories recorded on a six-lane Chennai urban arterial. The model fits upstream mean speed and motorcycle share on training vehicles, then checks predictions against untouched vehicles. This is an <strong>untreated traffic baseline test</strong>, not evidence that our village advisory works.</p>
+        </div>
+        <span class="engine-pill">Real observations · separate check</span>
+      </div>
+      <div id="chennaiBenchmark" role="status">Loading measured trajectory comparison…</div>
+      <p class="tiny-note">Source: <a href="https://zenodo.org/records/18341896" target="_blank" rel="noopener">Md Shafiul Azam, Reconstructed Chennai vehicle trajectory data, Zenodo, CC BY 4.0</a>. View the <a href="chennai-comparison.json" target="_blank" rel="noopener">derived comparison</a> and <a href="https://github.com/Niswan028/repo-1850/tree/main/scripts" target="_blank" rel="noopener">reproduction scripts</a>.</p>
+    </section>
+
     <!-- PUBLISHED INDIAN FIELD OBSERVATIONS: EXTERNAL CONTEXT, NOT CALIBRATION -->
     <section id="field-evidence" class="panel section">
       <div class="section-head">
@@ -406,5 +420,6 @@
   <script src="app.js"></script>
   <script src="site-data.js"></script>
   <script src="site-data-ui.js"></script>
+  <script src="chennai-benchmark.js"></script>
 </body>
 </html>

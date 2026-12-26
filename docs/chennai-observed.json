@@ -1,0 +1,49 @@
+{
+  "source": "https://zenodo.org/records/18341896",
+  "sourceFile": "Reconstructed Chennai Trajectory Data Part 1 2.45-3.00 PM (updated).xlsx",
+  "sourceLicense": "CC BY 4.0",
+  "credit": "Md Shafiul Azam, Reconstructed Chennai vehicle trajectory data, Zenodo DOI 10.5281/zenodo.18341896",
+  "road": "Six-lane divided urban arterial, Chennai, India; not a village crossing",
+  "period": "13 February 2014, 2:45-3:00 PM",
+  "method": "One linearly interpolated speed per vehicle at 60 m and 155 m (95 m apart); only unadjusted Flag=0 endpoints, at most 1 s apart. Types 1 motorcycle, 2 car, 4 truck. Vehicle ID modulo 5 selects untouched holdout vehicles.",
+  "sourceRows": 57494,
+  "sourceVehicles": 1514,
+  "pairedVehicles": 1127,
+  "excludedClassesVehicleCounts": {
+    "3": 45,
+    "6": 192,
+    "5": 17
+  },
+  "train": {
+    "n": 898,
+    "classCounts": {
+      "motorcycle": 604,
+      "car": 290,
+      "truck": 4
+    },
+    "upstream": {
+      "n": 898,
+      "meanKmh": 44.82,
+      "p85Kmh": 53.32
+    }
+  },
+  "holdout": {
+    "n": 229,
+    "classCounts": {
+      "car": 76,
+      "motorcycle": 150,
+      "truck": 3
+    },
+    "upstream": {
+      "n": 229,
+      "meanKmh": 43.75,
+      "p85Kmh": 55.55
+    },
+    "downstream": {
+      "n": 229,
+      "meanKmh": 43.75,
+      "p85Kmh": 52.33
+    },
+    "speedChangeMeanKmh": -0.0
+  }
+}

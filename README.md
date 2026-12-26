@@ -13,6 +13,7 @@
 4. **Engineer-Readable Report Export:** One-click **Export PDF / Report** opens a clean print/PDF-ready screening report containing inputs, kinematics, model label, treatment summary, embedded speed-vs-distance SVG chart, candidate sweep table, verified SUMO benchmark reference, trade-offs, failure modes, and a field-validation checklist. Raw **CSV** and **JSON** downloads are also included.
 5. **Verified Eclipse SUMO Benchmark (`village_lab.py` → `docs/results.json`):** Shown in a **separate, clearly labeled section** on the site with `0%`, `50%`, and `100%` compliance tabs — never mixed with browser exploratory calculations.
 6. **Your Site Data:** Name a crossing, record survey date and method, then import a local CSV of individual spot speeds from the approach and crossing. The browser fits its baseline approach setting on training observations and displays errors on independent observations. Apply the fitted inputs to the exploratory lab, save and reopen the site project with its lab settings, or export the baseline check. No file is uploaded.
+7. **Independent Indian Traffic Baseline Check:** A published Chennai vehicle-trajectory dataset supplies a reproducible, held-out comparison of measured and simulated untreated speeds. The prototype shows the model's **−4.6 km/h downstream p85 error** openly. This urban arterial check is separate from the rural-crossing advisory and does not validate treatment effectiveness.
 
 ## Use measurements from your own crossing
 
@@ -29,6 +30,17 @@ The two rows above illustrate the **format only**; they are not field observatio
 The tool uses 80% of **approach** observations for training and 20% as a deterministic holdout. All crossing observations remain independent because none are used to fit the model. It fits the browser model's approach-speed setting to the training approach mean only. The check shows differences for held-out approach mean, crossing mean and crossing p85. The file does not establish traffic volume, road geometry, driver compliance, crash outcomes or treatment effectiveness. The resulting check is **baseline-only**; it is not approval to install an advisory. The current CSV parser models motorcycles, cars and trucks only and flags other classes as unsupported. A crossing p85 estimated from fewer than 100 observations should be treated as especially uncertain.
 
 Use **Save site project** to download a local JSON containing site details, measurements and the lab settings used for the check. **Open saved project** restores those settings and reruns the baseline check and exploratory comparison. If you change lab assumptions later, use **Recheck with current lab assumptions** before exporting the check or report.
+
+## Reproduce the measured Indian traffic check
+
+Download **Part 1** of [Md Shafiul Azam's reconstructed Chennai trajectory dataset](https://zenodo.org/records/18341896) (CC BY 4.0). The source is a six-lane divided urban arterial recorded on 13 February 2014, 2:45–3:00 PM. Place its workbook outside this repository, then run:
+
+```powershell
+python scripts/build_chennai_observed.py path/to/part1.xlsx docs/chennai-observed.json
+node scripts/build_chennai_comparison.js
+```
+
+The extraction uses one interpolated speed per vehicle at 60 m and 155 m, accepting only intervals with unadjusted `Flag=0` endpoints. It excludes vehicle classes unsupported by the current simulator and vehicles missing either valid measurement. Vehicle ID modulo 5 puts 229 of 1,127 paired motorcycles/cars/trucks in a holdout set. The other 898 vehicles select the model approach speed and motorcycle share; the holdout contributes no fitting data. The comparison runs the **no-treatment** browser model for 10 seeds at an assumed 1,000 veh/h. Model and measured downstream means differ by +1.06 km/h, while the model's downstream p85 is **4.60 km/h too low**. The model's lane count, class mix and traffic volume do not match the Chennai road; this is a stress test of baseline speed behavior, not a calibration for a rural crossing or a test of advisory performance. Derived numbers and provenance are in `docs/chennai-comparison.json`; the raw workbook stays at its original source.
 
 ## Published field observations (separate from the model)
 
