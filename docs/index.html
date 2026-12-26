@@ -194,14 +194,22 @@
       <div class="section-head">
         <div>
           <h2>Check the model against your crossing</h2>
-          <p class="section-desc">Import measured spot speeds from an approach point and the crossing. The file stays in your browser. We fit the <strong>no-treatment baseline</strong> using training approach speeds, then compare predictions with held-out observations. This does not validate any advisory treatment.</p>
+          <p class="section-desc">Create a local site assessment, then import measured spot speeds from an approach point and the crossing. We fit the <strong>no-treatment baseline</strong> using only training approach speeds, then compare predictions with held-out approach and all crossing observations. This does not validate any advisory treatment.</p>
         </div>
         <span class="engine-pill">Your measurements · local only</span>
+      </div>
+      <div class="site-meta-grid">
+        <label>Site / crossing name<input id="siteName" type="text" maxlength="100" placeholder="e.g. Village main-road crossing"></label>
+        <label>Road / district<input id="siteRoad" type="text" maxlength="100" placeholder="Road and district"></label>
+        <label>Survey date<input id="siteDate" type="date"></label>
+        <label>Measurement method<select id="siteMethod"><option value="">Select method</option><option>Radar gun</option><option>Video timing</option><option>Measured distance and stopwatch</option><option>Other</option></select></label>
       </div>
       <div class="site-upload-row">
         <label class="site-file-label" for="siteCsv">Choose field survey CSV</label>
         <input id="siteCsv" type="file" accept=".csv,text/csv" aria-describedby="siteCsvHelp">
         <a class="btn btn-sm" href="survey-template.csv" download>Download CSV template</a>
+        <button class="btn btn-sm" id="openSiteProjectBtn" type="button">Open saved project</button>
+        <input id="siteProjectFile" type="file" accept=".json,application/json" hidden>
       </div>
       <p id="siteCsvHelp" class="tiny-note">One row per observed vehicle: <code>location,vehicle_class,speed_kmh</code>. Location = approach or crossing; class = motorcycle, car or truck. Minimum 30 observations at each point. Use independent spot-speed observations; matched vehicles are not required.</p>
       <div id="siteDataStatus" class="site-status" role="status">No site file loaded. The simulator above still uses synthetic inputs.</div>

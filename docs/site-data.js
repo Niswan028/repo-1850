@@ -68,13 +68,13 @@
     let seed = 0x31415926;
     const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     const train = [], holdout = [];
-    for (const location of ['approach', 'crossing']) {
-      const group = rows.filter(x => x.location === location).slice();
-      for (let i = group.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [group[i], group[j]] = [group[j], group[i]]; }
-      const nHoldout = Math.max(6, Math.floor(group.length * 0.2));
-      holdout.push(...group.slice(0, nHoldout));
-      train.push(...group.slice(nHoldout));
-    }
+    const group = rows.filter(x => x.location === 'approach').slice();
+    for (let i = group.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [group[i], group[j]] = [group[j], group[i]]; }
+    const nHoldout = Math.max(6, Math.floor(group.length * 0.2));
+    holdout.push(...group.slice(0, nHoldout));
+    train.push(...group.slice(nHoldout));
+    // Crossing observations are never used to fit the model, so all remain independent validation data.
+    holdout.push(...rows.filter(x => x.location === 'crossing'));
     return { train, holdout };
   }
 
