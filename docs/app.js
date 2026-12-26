@@ -889,9 +889,17 @@
     let activeLabel = `${data.seeds} seeded runs · 100% advisory compliance`;
 
     if (sweep && sweep[state.sumoCompKey]) {
-      activeSummary = sweep[state.sumoCompKey].summary;
-      activeRuns = sweep[state.sumoCompKey].runs;
-      activeLabel = `${sweep[state.sumoCompKey].seeds || data.seeds} seeded runs · ${Math.round(Number(state.sumoCompKey) * 100)}% compliance`;
+      const isMainFullCompliance =
+        state.sumoCompKey === '1.0' && data.runs && data.runs.baseline && data.runs.baseline.length > (sweep[state.sumoCompKey].seeds || 0);
+      if (isMainFullCompliance) {
+        activeSummary = data.summary;
+        activeRuns = data.runs;
+        activeLabel = `${data.seeds} seeded runs · 100% advisory compliance`;
+      } else {
+        activeSummary = sweep[state.sumoCompKey].summary;
+        activeRuns = sweep[state.sumoCompKey].runs;
+        activeLabel = `${sweep[state.sumoCompKey].seeds || data.seeds} seeded runs · ${Math.round(Number(state.sumoCompKey) * 100)}% compliance`;
+      }
       const tabsHtml = Object.keys(sweep)
         .sort((a, b) => Number(a) - Number(b))
         .map(
