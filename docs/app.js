@@ -82,6 +82,8 @@
   const state = {
     currentResult: null,
     sweepResults: [],
+    sweepBaseline: null,
+    walkers: [],
     sumoData: null,
     sumoCompKey: '1.0',
     playing: true,
@@ -109,6 +111,11 @@
       motorcycleShare: Number(el('motoShare').value) / 100,
       speedVariationFactor: Number(el('speedVariation').value),
       complianceRate: Number(el('complianceRate').value) / 100,
+      pedestrianVolumePph: Number(el('pedestrianVolume').value),
+      crossingWidthM: Number(el('crossingWidth').value),
+      sightDistanceM: Number(el('sightDistance').value),
+      signCostInr: Number(el('signCost').value),
+      surveyCostPer100MInr: Number(el('surveyCost').value),
       seeds: Number(el('seedCount').value),
     });
   }
@@ -136,6 +143,11 @@
     el('speedVariationVal').textContent = `${p.speedVariationFactor.toFixed(2)}×`;
     el('mixBreakdown').textContent = `Cars ${Math.round(p.carShare * 100)}% · Trucks ${Math.round(p.truckShare * 100)}%`;
     el('complianceRateVal').textContent = `${Math.round(p.complianceRate * 100)}%`;
+    el('pedestrianVolumeVal').textContent = `${p.pedestrianVolumePph} ped/h`;
+    el('crossingWidthVal').textContent = `${p.crossingWidthM} m`;
+    el('sightDistanceVal').textContent = `${p.sightDistanceM} m`;
+    el('signCostVal').textContent = `₹${p.signCostInr.toLocaleString()}`;
+    el('surveyCostVal').textContent = `₹${p.surveyCostPer100MInr.toLocaleString()}`;
     el('seedCountVal').textContent = `${p.seeds} seed${p.seeds === 1 ? '' : 's'}`;
 
     const vA = p.approachSpeedKmh / 3.6;
@@ -165,6 +177,11 @@
     el('speedVariation').value = String(preset.speedVariationFactor || 1);
     el('complianceRate').value = String(Math.round(preset.complianceRate * 100));
     el('seedCount').value = String(preset.seeds);
+    el('pedestrianVolume').value = String(preset.pedestrianVolumePph ?? 120);
+    el('crossingWidth').value = '7.5';
+    el('sightDistance').value = '160';
+    el('signCost').value = '5000';
+    el('surveyCost').value = '1000';
     document.querySelectorAll('.preset-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.preset === presetKey);
     });
@@ -178,6 +195,7 @@
     const result = sim.runExperiment(params, { recordFramesForSeed: 1 });
     const elapsedMs = Math.round(performance.now() - t0);
     state.currentResult = result;
+    state.walkers = sim.generatePedestrians(1, params);
 
     const frames = result.animationFrames.baseline || [];
     state.maxAnimTime = frames.length ? frames[frames.length - 1].t : 180;
@@ -197,6 +215,8 @@
     el('brakeLocationChart').innerHTML = charts.buildBrakeLocationSvg(result);
     el('seedSpreadChart').innerHTML = charts.buildSeedSpreadSvgs(result, TREATMENTS);
     renderPerSeedTable(result);
+    renderPedestrianResults(result);
+    renderComplianceResults(params);
     drawRoadCanvas(state.animTime, result.params);
 
     runCandidateSweep();
@@ -242,6 +262,7 @@
               <label>TTC &lt; 2 s / HW &lt; 2 s</label>
               <b>${fmt(s.ttc_under_2s_vehicles, 1)} <small>/ ${fmt(s.short_headway_under_2s_vehicles, 1)}</small></b>
             </div>
+            <div class="t-stat"><label>Pedestrian encounters / high-speed</label><b>${fmt(s.pedestrian_conflict_pairs, 1)} <small>/ ${fmt(s.high_speed_pedestrian_pairs, 1)}</small></b></div>
           </div>
         </div>
       `;
@@ -392,6 +413,16 @@
       ctx.lineTo(xCross, roadY + roadH + 4);
       ctx.stroke();
 
+      for (const walker of state.walkers) {
+        const progress = (t - walker.startTime) * walker.walkSpeedMps / p.crossingWidthM;
+        if (progress < 0 || progress > 1) continue;
+        const yPed = roadY + (walker.startsEastLane ? progress : 1 - progress) * roadH;
+        ctx.fillStyle = '#f7d65e';
+        ctx.beginPath();
+        ctx.arc(xCross, yPed, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       if (tr.key === 'late_slowdown') {
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 2;
@@ -518,6 +549,28 @@
       </tr></thead><tbody>${rows.join('')}</tbody></table>`;
   }
 
+  function renderPedestrianResults(res) {
+    const rows = TREATMENTS.map(t => {
+      const s = res.summary[t.key], st = res.stats[t.key].pedestrian_conflict_pairs;
+      return `<tr><th>${escapeHtml(t.label)}</th><td>${fmt(s.pedestrians_generated, 1)}</td><td>${fmt(s.pedestrian_conflict_pairs, 1)} (${fmt(st.min, 0)}–${fmt(st.max, 0)})</td><td>${fmt(s.high_speed_pedestrian_pairs, 1)}</td><td>${fmt(s.crossing_speed_p85_kmh, 1)} km/h</td></tr>`;
+    }).join('');
+    el('pedestrianResults').innerHTML = `<table><thead><tr><th>Treatment</th><th>Pedestrians/run</th><th>Encounters/run (range)</th><th>Above 30 km/h</th><th>Crossing p85</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function renderComplianceResults(p) {
+    const rates = [0.25, 0.5, 0.75];
+    const rows = rates.map(rate => {
+      const x = sim.runExperiment({ ...p, complianceRate: rate, seeds: Math.min(p.seeds, 8) }, { recordFramesForSeed: -1 });
+      const b = x.summary.baseline, e = x.summary.gradual_slowdown;
+      const range = x.stats.gradual_slowdown.pedestrian_conflict_pairs;
+      const passes = e.crossing_speed_p85_kmh <= p.targetSpeedKmh + 5
+        && e.pedestrian_conflict_pairs <= b.pedestrian_conflict_pairs
+        && e.high_speed_pedestrian_pairs <= b.high_speed_pedestrian_pairs;
+      return `<tr><th>${Math.round(rate * 100)}%</th><td>${fmt(b.crossing_speed_p85_kmh, 1)} → ${fmt(e.crossing_speed_p85_kmh, 1)} km/h</td><td>${fmt(e.hard_braking_vehicles, 1)}</td><td>${fmt(e.pedestrian_conflict_pairs, 1)} (${fmt(range.min, 0)}–${fmt(range.max, 0)})</td><td>${fmt(b.high_speed_pedestrian_pairs, 1)} → ${fmt(e.high_speed_pedestrian_pairs, 1)}</td><td>${passes ? 'Passes exposure/speed screen' : 'Fails exposure/speed screen'}</td></tr>`;
+    }).join('');
+    el('complianceResults').innerHTML = `<table><thead><tr><th>Compliance</th><th>Baseline → early p85</th><th>Braking/run</th><th>Early encounters/run (range)</th><th>Baseline → early high-speed encounters</th><th>Reading</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
   function runCandidateSweep() {
     const p = readParamsFromUI();
     const parsed = utils.parseCandidateDistances(el('candidateInput').value, p);
@@ -541,6 +594,7 @@
 
     const rows = sim.sweepCandidateDistances(p, candidates, Math.min(p.seeds, 8));
     state.sweepResults = rows;
+    state.sweepBaseline = sim.runExperiment({ ...p, seeds: Math.min(p.seeds, 8) }, { recordFramesForSeed: -1 }).summary.baseline;
     el('sweepChart').innerHTML = charts.buildSweepBrakingSvg(rows, p);
     el('sweepSpeedChart').innerHTML = charts.buildSweepSpeedSvg(rows, p);
     renderSweepTable(rows, p);
@@ -550,7 +604,7 @@
   function renderDecision() {
     if (!state.currentResult) return;
     const p = state.currentResult.params;
-    const d = window.VillageDecision.assess(p, state.sweepResults, window.VillageSiteDecisionContext);
+    const d = window.VillageDecision.assess(p, state.sweepResults, window.VillageSiteDecisionContext, state.sweepBaseline);
     const box = el('decisionPanel');
     const candidate = d.candidate;
     const label = d.status === 'engineer_review'
@@ -562,8 +616,8 @@
 
     box.className = `decision-panel ${d.status}`;
     box.innerHTML = `<div class="decision-top"><div><span class="decision-eyebrow">Decision support · browser model</span><h3>${escapeHtml(label)}</h3></div><span class="decision-status">${d.status === 'engineer_review' ? 'Review required' : 'Not site approved'}</span></div>
-      ${candidate ? `<div class="decision-main"><strong>${escapeHtml(candidate.advisoryStartM)} m</strong><div><b>Shortest tested distance meeting the prototype screening rule</b><p>p85 ${fmt(candidate.crossing_speed_p85_kmh, 1)} km/h · abrupt braking ${fmt(candidate.hard_braking_vehicles, 1)} vehicles/run · required decel ${fmt(candidate.requiredDecelMps2, 2)} m/s²</p></div><button type="button" class="btn btn-sm" id="useDecisionCandidate">Use in lab</button></div>` : '<p>No tested candidate satisfies the screening rule under these inputs.</p>'}
-      <p class="decision-rules">Rule: p85 ≤ target + ${d.rules.maxP85AboveTargetKmh} km/h · abrupt braking ≤ ${d.rules.maxAbruptBrakeVehiclesPerRun} vehicles/run · required decel ≤ ${d.rules.maxRequiredDecelMps2} m/s². These are prototype screening thresholds, not IRC standards.</p>
+      ${candidate ? `<div class="decision-main"><strong>${escapeHtml(candidate.advisoryStartM)} m</strong><div><b>Lowest scenario-cost tested distance meeting the screening rule</b><p>p85 ${fmt(candidate.crossing_speed_p85_kmh, 1)} km/h · abrupt braking ${fmt(candidate.hard_braking_vehicles, 1)}/run · pedestrian encounters ${fmt(candidate.pedestrian_conflict_pairs, 1)}/run · scenario cost ₹${fmt(candidate.scenario_cost_inr, 0)}</p></div><button type="button" class="btn btn-sm" id="useDecisionCandidate">Use in lab</button></div>` : '<p>No tested candidate satisfies the screening rule under these inputs.</p>'}
+      <p class="decision-rules">Rule: p85 ≤ target + ${d.rules.maxP85AboveTargetKmh} km/h · abrupt braking ≤ ${d.rules.maxAbruptBrakeVehiclesPerRun}/run · required decel ≤ ${d.rules.maxRequiredDecelMps2} m/s² · adequate sign sight distance · pedestrian encounters and high-speed encounters ≤ matched baseline. Prototype thresholds, not IRC standards.</p>
       ${reasonsHtml ? `<ul class="decision-reasons">${reasonsHtml}</ul>` : '<p class="decision-reasons">Measured baseline gate passed. An engineer must still review geometry, visibility, counts and pedestrian movements.</p>'}
       <p class="tiny-note">${escapeHtml(d.caveat)}</p>`;
 
@@ -579,7 +633,7 @@
 
     const escapedReasons = d.reasons.map(escapeHtml).join(' ');
     window.VillageDecisionReportHtml = `<h2>Prototype Candidate Screening (Not Design Approval)</h2>
-      <p>${escapeHtml(label)}. ${candidate ? `Shortest passing tested distance: ${escapeHtml(candidate.advisoryStartM)} m; p85 ${fmt(candidate.crossing_speed_p85_kmh, 1)} km/h; abrupt braking ${fmt(candidate.hard_braking_vehicles, 1)} vehicles/run; required decel ${fmt(candidate.requiredDecelMps2, 2)} m/s².` : 'No tested candidate passes.'}</p>
+      <p>${escapeHtml(label)}. ${candidate ? `Lowest scenario-cost passing distance: ${escapeHtml(candidate.advisoryStartM)} m; p85 ${fmt(candidate.crossing_speed_p85_kmh, 1)} km/h; abrupt braking ${fmt(candidate.hard_braking_vehicles, 1)} vehicles/run; pedestrian encounters ${fmt(candidate.pedestrian_conflict_pairs, 1)} /run; scenario cost ₹${fmt(candidate.scenario_cost_inr, 0)}.` : 'No tested candidate passes.'}</p>
       <p class="note">Rule: p85 ≤ target + ${d.rules.maxP85AboveTargetKmh} km/h, abrupt braking ≤ ${d.rules.maxAbruptBrakeVehiclesPerRun} vehicles/run, required decel ≤ ${d.rules.maxRequiredDecelMps2} m/s². ${escapedReasons} ${escapeHtml(d.caveat)}</p>`;
   }
 
@@ -596,6 +650,10 @@
           <td class="num-col">${fmt(r.crossing_speed_p85_kmh, 1)} km/h</td>
           <td class="num-col">${fmt(r.hard_braking_vehicles, 1)} ±${fmt(r.hard_braking_sd, 1)}</td>
           <td class="num-col">${fmt(r.hard_braking_motorcycles, 1)}</td>
+          <td class="num-col">${fmt(r.pedestrian_conflict_pairs, 1)} (${fmt(r.pedestrian_conflict_min, 0)}–${fmt(r.pedestrian_conflict_max, 0)})</td>
+          <td class="num-col">${fmt(r.high_speed_pedestrian_pairs, 1)}</td>
+          <td class="num-col">${r.sign_visible ? 'Yes' : 'No'}</td>
+          <td class="num-col">₹${fmt(r.scenario_cost_inr, 0)}</td>
           <td><button type="button" class="btn btn-sm use-cand-btn" data-dist="${escapeHtml(r.advisoryStartM)}">Use ${escapeHtml(r.advisoryStartM)} m</button></td>
         </tr>`;
       })
@@ -604,7 +662,7 @@
       <thead><tr>
         <th>Start Distance</th><th class="num-col">Ramp</th><th class="num-col">Req. Decel</th>
         <th class="num-col">Mean Speed</th><th class="num-col">p85 Speed</th>
-        <th class="num-col">Abrupt Braking</th><th class="num-col">Moto Braking</th><th>Apply</th>
+        <th class="num-col">Abrupt Braking</th><th class="num-col">Moto Braking</th><th class="num-col">Ped encounters (range)</th><th class="num-col">High-speed encounters</th><th>Sign visible</th><th>Scenario cost</th><th>Apply</th>
       </tr></thead><tbody>${body}</tbody></table>`;
 
     el('sweepTableWrap').querySelectorAll('.use-cand-btn').forEach((btn) => {
@@ -793,6 +851,11 @@
       'motoShare',
       'speedVariation',
       'complianceRate',
+      'pedestrianVolume',
+      'crossingWidth',
+      'sightDistance',
+      'signCost',
+      'surveyCost',
       'seedCount',
     ].forEach((id) => {
       el(id).addEventListener('input', () => {
@@ -808,6 +871,12 @@
     el('runBtn').addEventListener('click', () => runAll(true));
     el('resetBtn').addEventListener('click', () => applyPreset('sample'));
     el('sweepBtn').addEventListener('click', runCandidateSweep);
+    el('loadPublishedCase').addEventListener('click', () => {
+      el('pedestrianVolume').value = '51';
+      el('pedestrianVolume').dispatchEvent(new Event('input', { bubbles: true }));
+      runAll(true);
+      el('pedestrians').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     el('playPauseBtn').addEventListener('click', () => {
       state.playing = !state.playing;

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Village Speed Lab — Interactive Rural Speed Advisory Prototype</title>
   <meta name="description" content="Interactive road-safety engineering tool to test where a rural village speed advisory should begin under mixed traffic, paired with a reproducible Eclipse SUMO benchmark.">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=ped-1">
 </head>
 <body>
   <header class="topbar">
@@ -18,6 +18,8 @@
     </div>
     <nav class="topnav" aria-label="Sections">
       <a href="#workbench">Lab</a>
+      <a href="#pedestrians">Pedestrians</a>
+      <a href="#public-case">Crossing Case</a>
       <a href="#site-data">My Site Data</a>
       <a href="#analysis">Curves</a>
       <a href="#sweep">Compare Distances</a>
@@ -128,11 +130,17 @@
             <label for="complianceRate">Driver compliance</label>
             <span class="control-val" id="complianceRateVal">80%</span>
           </div>
-          <input id="complianceRate" type="range" min="0" max="100" step="5" value="80">
+          <input id="complianceRate" type="range" min="0" max="100" step="1" value="80">
           <div class="control-hint">
             <span>0% ignores control · 100% obeys</span>
           </div>
         </div>
+
+        <div class="control-group"><div class="control-label"><label for="pedestrianVolume">Pedestrians crossing (hourly)</label><span class="control-val" id="pedestrianVolumeVal">120 ped/h</span></div><input id="pedestrianVolume" type="range" min="0" max="600" step="1" value="120"></div>
+        <div class="control-group"><div class="control-label"><label for="crossingWidth">Carriageway width</label><span class="control-val" id="crossingWidthVal">7.5 m</span></div><input id="crossingWidth" type="range" min="4" max="24" step="0.1" value="7.5"></div>
+        <div class="control-group"><div class="control-label"><label for="sightDistance">Available sign sight distance</label><span class="control-val" id="sightDistanceVal">160 m</span></div><input id="sightDistance" type="range" min="20" max="500" step="1" value="160"></div>
+        <div class="control-group"><div class="control-label"><label for="signCost">Installed sign allowance</label><span class="control-val" id="signCostVal">₹5,000</span></div><input id="signCost" type="number" min="0" max="100000" step="500" value="5000"></div>
+        <div class="control-group"><div class="control-label"><label for="surveyCost">Survey allowance per 100 m</label><span class="control-val" id="surveyCostVal">₹1,000</span></div><input id="surveyCost" type="number" min="0" max="100000" step="500" value="1000"></div>
 
         <div class="control-group">
           <div class="control-label">
@@ -148,7 +156,7 @@
         </div>
 
         <p class="tiny-note">
-          Identical vehicle arrivals, classes, and compliance rolls are fed to all 3 treatments per seed. Abrupt braking = accel &lt; −3.0 m/s².
+          Identical vehicle and pedestrian arrivals are fed to all 3 treatments per seed. Pedestrians cross without modeled gap choice or yielding. Encounter counts are temporal overlap proxies, not crash predictions. Costs are editable scenario allowances.
         </p>
       </aside>
 
@@ -182,6 +190,7 @@
             <span class="legend-item"><span class="swatch" style="background:#56c4e8"></span>Motorcycle</span>
             <span class="legend-item"><span class="swatch" style="background:#eef3f0;border:1px solid #8ca297"></span>Car</span>
             <span class="legend-item"><span class="swatch" style="background:#e6a947"></span>Truck</span>
+            <span class="legend-item"><span class="swatch circle" style="background:#f7d65e"></span>Pedestrian crossing</span>
             <span class="legend-item"><span class="swatch circle" style="background:#ff4b3b;box-shadow:0 0 6px #ff4b3b"></span>Abrupt brake (&lt; −3.0 m/s²)</span>
             <span class="legend-item"><span class="swatch circle" style="background:#26c485"></span>Early advisory start</span>
             <span class="legend-item"><span class="swatch circle" style="background:#f59e0b"></span>Late zone start</span>
@@ -200,6 +209,18 @@
       </div>
     </section>
 
+    <section id="pedestrians" class="panel section">
+      <div class="section-head"><div><h2>Pedestrians, compliance &amp; failure cases</h2><p class="section-desc">An encounter means a vehicle crosses a pedestrian-occupied lane within a 1.5 s clearance window. The model does not simulate yielding, pedestrian gap choice or injuries. Compare the same seeded arrivals at 25%, 50% and 75% compliance.</p></div><span class="engine-pill browser">Synthetic exposure proxy</span></div>
+      <div id="pedestrianResults" class="table-wrap"></div>
+      <div id="complianceResults" class="table-wrap" style="margin-top:14px"></div>
+      <p class="tiny-note">Ranges are minimum–maximum across independent random seeds, not confidence intervals. A sign that does not improve the p85 tail or high-speed encounters should not be described as a safe design.</p>
+    </section>
+
+    <section id="public-case" class="panel section">
+      <div class="section-head"><div><h2>Published crossing case: NH-234 near Abirami College</h2><p class="section-desc">The Ministry of Road Transport and Highways DPR reports an eight-hour pedestrian crossing survey at km 31/0 on 21 December 2016. It counted 51 crossings from 16:00–17:00. Use this observed peak hour only to set pedestrian demand; the controls above otherwise remain scenario assumptions.</p></div><button class="btn btn-primary btn-sm" id="loadPublishedCase" type="button">Load pedestrian count</button></div>
+      <p class="tiny-note">Observed: location, date and hourly crossing count. Missing at this exact crossing: measured approach speeds, vehicle mix, carriageway width, sight distance and compliance. No site-specific sign placement can be issued from this published record alone. <a href="https://ofbcipher.s3.amazonaws.com/tendersDataFiles/eprocure.gov.in/2018_IHQ_329793_1/DPRMainReportpartI.pdf#page=87" target="_blank" rel="noopener">MoRTH DPR, Section 5.3.4, Table 5.9</a>.</p>
+    </section>
+
     <section id="site-data" class="panel section site-data-section">
       <div class="section-head">
         <div>
@@ -214,6 +235,13 @@
         <label>Survey date<input id="siteDate" type="date"></label>
         <label>Measurement method<select id="siteMethod"><option value="">Select method</option><option>Radar gun</option><option>Video timing</option><option>Measured distance and stopwatch</option><option>Other</option></select></label>
       </div>
+      <div class="site-meta-grid">
+        <label>Measured carriageway width (m)<input id="siteWidth" type="number" min="4" max="24" step="0.1" placeholder="Field measurement"></label>
+        <label>Measured available sight distance (m)<input id="siteSight" type="number" min="20" max="500" step="1" placeholder="Field measurement"></label>
+        <label>Observed crossings per hour<input id="sitePedestrians" type="number" min="0" max="600" step="1" placeholder="Count on site"></label>
+        <label>Observed driver compliance (%)<input id="siteCompliance" type="number" min="0" max="100" step="1" placeholder="Observed, not assumed"></label>
+      </div>
+      <p class="tiny-note">These four fields are required before a site-specific candidate can be shown for engineer review. Record the measurement method and date above. Enter values from this crossing, not nearby roads or published corridor averages.</p>
       <div class="site-upload-row">
         <label class="site-file-label" for="siteCsv">Choose field survey CSV</label>
         <input id="siteCsv" type="file" accept=".csv,text/csv" aria-describedby="siteCsvHelp">
@@ -268,7 +296,7 @@
         <div>
           <h2>Compare Candidate Advisory Start Distances</h2>
           <p class="section-desc">
-            Sweep multiple upstream start distances under the same current road, traffic mix, and compliance rate to inspect the trade-off between crossing speed and abrupt braking.
+            Sweep multiple upstream start distances under the same current road, traffic mix, pedestrian demand and compliance rate. Compare speed, braking, pedestrian exposure, visibility and editable scenario cost.
           </p>
         </div>
         <div class="sweep-controls">
@@ -291,6 +319,7 @@
         </div>
       </div>
       <div class="table-wrap" id="sweepTableWrap"></div>
+      <p class="tiny-note">Sight screen assumes the entered visibility is available at every candidate sign location. It requires 2 seconds of perception distance plus deceleration from approach speed to target at 2 m/s². Verify each location in the field. Scenario cost is an allowance for an installed sign plus survey length, not a supplier quote.</p>
     </section>
 
     <!-- VERIFIED ECLIPSE SUMO BENCHMARK (SEPARATE SECTION) -->
@@ -400,7 +429,7 @@
         </div>
         <div class="limit-card">
           <h4>No Pedestrian Injury Model</h4>
-          <p>Pedestrian crossing demand and collision mechanics are not simulated. Reaching 30 km/h near a crossing is a speed-management proxy, not a quantified injury or fatality prediction.</p>
+          Pedestrian crossing attempts and temporal vehicle encounters are simulated. Gap selection, yielding, collision mechanics and injuries are not. Reaching 30 km/h is not a quantified injury or fatality prediction.</p>
         </div>
       </div>
 
@@ -427,14 +456,14 @@
     </div>
   </footer>
 
-  <script src="utils.js?v=audit-1"></script>
-  <script src="sim-engine.js?v=audit-1"></script>
-  <script src="decision.js?v=audit-1"></script>
-  <script src="charts.js?v=audit-1"></script>
-  <script src="report-export.js?v=audit-1"></script>
-  <script src="app.js?v=audit-1"></script>
-  <script src="site-data.js?v=audit-1"></script>
-  <script src="site-data-ui.js?v=audit-1"></script>
-  <script src="chennai-benchmark.js?v=audit-1"></script>
+  <script src="utils.js?v=ped-1"></script>
+  <script src="sim-engine.js?v=ped-1"></script>
+  <script src="decision.js?v=ped-1"></script>
+  <script src="charts.js?v=ped-1"></script>
+  <script src="report-export.js?v=ped-1"></script>
+  <script src="app.js?v=ped-1"></script>
+  <script src="site-data.js?v=ped-1"></script>
+  <script src="site-data-ui.js?v=ped-1"></script>
+  <script src="chennai-benchmark.js?v=ped-1"></script>
 </body>
 </html>

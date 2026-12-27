@@ -93,6 +93,11 @@
     motorcycleShare: 0.42,  // fraction [0..0.9]
     speedVariationFactor: 1, // scales class-specific free-flow speed spread
     complianceRate: 0.80,   // fraction [0..1]
+    pedestrianVolumePph: 120, // synthetic crossing attempts per hour
+    crossingWidthM: 7.5,     // total carriageway width, two equal lanes
+    sightDistanceM: 160,     // visible approach; screening only
+    signCostInr: 5000,       // editable scenario allowance, not a supplier quote
+    surveyCostPer100MInr: 1000,
     seeds: 10,
     departureWindowS: DEPARTURE_WINDOW_S,
   };
@@ -186,6 +191,11 @@
     p.motorcycleShare = clamp(finiteOr(p.motorcycleShare, 0.42), 0, 0.9);
     p.speedVariationFactor = clamp(finiteOr(p.speedVariationFactor, 1), 0.5, 3);
     p.complianceRate = clamp(finiteOr(p.complianceRate, 0.80), 0, 1);
+    p.pedestrianVolumePph = clamp(finiteOr(p.pedestrianVolumePph, 120), 0, 600);
+    p.crossingWidthM = clamp(finiteOr(p.crossingWidthM, 7.5), 4, 24);
+    p.sightDistanceM = clamp(finiteOr(p.sightDistanceM, 160), 20, 500);
+    p.signCostInr = clamp(finiteOr(p.signCostInr, 5000), 0, 100000);
+    p.surveyCostPer100MInr = clamp(finiteOr(p.surveyCostPer100MInr, 1000), 0, 100000);
     p.seeds = clamp(Math.round(finiteOr(p.seeds, 10)), 1, 30);
     p.departureWindowS = clamp(finiteOr(p.departureWindowS, DEPARTURE_WINDOW_S), 60, 300);
 
@@ -237,6 +247,48 @@
       id++;
     }
     return arrivals;
+  }
+
+  // Crossing attempts are held fixed across treatments and placement options.
+  // Pedestrians walk without gap selection or vehicle yielding; conflict output
+  // is therefore an exposure proxy, never a predicted collision count.
+  function generatePedestrians(seed, rawParams) {
+    const p = normalizeParams(rawParams);
+    const rng = createRng(seed * 104729 + 170141);
+    const people = [];
+    if (p.pedestrianVolumePph === 0) return people;
+    let t = 0;
+    while (t < p.departureWindowS) {
+      t += -Math.log(Math.max(1e-7, rng())) / (p.pedestrianVolumePph / 3600);
+      if (t >= p.departureWindowS) break;
+      people.push({ id: 'p' + people.length, startTime: t,
+        walkSpeedMps: clamp(normalSample(rng, 1.2, 0.15), 0.8, 1.7),
+        startsEastLane: rng() < 0.5 });
+    }
+    return people;
+  }
+
+  function pedestrianExposure(passages, people, crossingWidthM) {
+    let conflictPairs = 0;
+    let highSpeedPairs = 0;
+    const peopleExposed = new Set();
+    for (const ped of people) {
+      const laneSeconds = crossingWidthM / (2 * ped.walkSpeedMps);
+      for (const vehicle of passages) {
+        const firstLane = vehicle.direction === 'east' ? ped.startsEastLane : !ped.startsEastLane;
+        const laneStart = ped.startTime + (firstLane ? 0 : laneSeconds);
+        const laneEnd = laneStart + laneSeconds;
+        // A 1.5 s buffer on either side represents a short temporal clearance.
+        if (vehicle.time >= laneStart - 1.5 && vehicle.time <= laneEnd + 1.5) {
+          conflictPairs++;
+          peopleExposed.add(ped.id);
+          if (vehicle.speedKmh > 30) highSpeedPairs++;
+        }
+      }
+    }
+    return { pedestrian_conflict_pairs: conflictPairs,
+      pedestrians_exposed: peopleExposed.size,
+      high_speed_pedestrian_pairs: highSpeedPairs };
   }
 
   /**
@@ -358,6 +410,7 @@
     const hardBrakeDistances = [];
     const ttcIds = new Set();
     const shortHeadwayIds = new Set();
+    const crossingPassages = [];
 
     const frames = recordFrames ? [] : null;
 
@@ -397,6 +450,7 @@
               reactionOffsetM: item.reactionOffsetM,
               measuredUpstream: false,
               measuredCrossing: false,
+              passedCrossing: false,
               hardBraked: false,
             };
             lane.push(veh);
@@ -489,6 +543,12 @@
             crossingSpeeds.push(veh.v * 3.6);
             veh.measuredCrossing = true;
           }
+          if (!veh.passedCrossing && dToCross <= 0) {
+            const fraction = clamp((p.approachLengthM - prevPos) / Math.max(0.001, nextPos - prevPos), 0, 1);
+            crossingPassages.push({ direction: veh.direction, time: t + fraction * DT_SEC,
+              speedKmh: veh.v * 3.6 });
+            veh.passedCrossing = true;
+          }
 
           // Abrupt braking event across the approach (excluding initial 10 m entry artifact)
           if (dToCross >= 0 && dToCross <= p.approachLengthM - 10 && a < HARD_BRAKE_THRESHOLD_MPS2) {
@@ -543,6 +603,7 @@
       samples: binCounts[idx],
     }));
 
+    const exposure = pedestrianExposure(crossingPassages, opts.pedestrians || generatePedestrians(seed, p), p.crossingWidthM);
     return {
       seed,
       upstream_speed_mean_kmh: round(mean(upstreamSpeeds), 2),
@@ -558,6 +619,10 @@
         : 0,
       ttc_under_2s_vehicles: ttcIds.size,
       short_headway_under_2s_vehicles: shortHeadwayIds.size,
+      pedestrian_conflict_pairs: exposure.pedestrian_conflict_pairs,
+      pedestrians_exposed: exposure.pedestrians_exposed,
+      high_speed_pedestrian_pairs: exposure.high_speed_pedestrian_pairs,
+      pedestrians_generated: (opts.pedestrians || generatePedestrians(seed, p)).length,
       hard_brake_distances_m: hardBrakeDistances,
       profile,
       frames,
@@ -576,6 +641,10 @@
       'hard_braking_pct',
       'ttc_under_2s_vehicles',
       'short_headway_under_2s_vehicles',
+      'pedestrian_conflict_pairs',
+      'pedestrians_exposed',
+      'high_speed_pedestrian_pairs',
+      'pedestrians_generated',
     ];
     const summary = {};
     const stats = {};
@@ -639,11 +708,13 @@
 
     for (let seed = 1; seed <= p.seeds; seed++) {
       const demand = generateDemand(seed, p);
+      const pedestrians = generatePedestrians(seed, p);
       for (let t = 0; t < treatments.length; t++) {
         const name = treatments[t];
         const res = runOne(name, seed, p, demand, {
           recordFrames: seed === recordFramesForSeed,
           frameEvery: 2,
+          pedestrians,
         });
         if (seed === recordFramesForSeed && res.frames) {
           animationFrames[name] = res.frames;
@@ -717,8 +788,10 @@
       .sort((a, b) => a - b);
 
     const demands = [];
+    const pedestrianDemands = [];
     for (let s = 1; s <= nSeeds; s++) {
       demands.push(generateDemand(s, base));
+      pedestrianDemands.push(generatePedestrians(s, base));
     }
 
     const vA = base.approachSpeedKmh / 3.6;
@@ -729,7 +802,7 @@
       const p = normalizeParams(Object.assign({}, base, { advisoryStartM: distM, seeds: nSeeds }));
       const rows = [];
       for (let s = 1; s <= nSeeds; s++) {
-        rows.push(runOne('gradual_slowdown', s, p, demands[s - 1], { recordFrames: false }));
+        rows.push(runOne('gradual_slowdown', s, p, demands[s - 1], { recordFrames: false, pedestrians: pedestrianDemands[s - 1] }));
       }
       const agg = summarizeRuns(rows, p.approachLengthM);
       const rampM = Math.max(1, distM - holdDist);
@@ -747,6 +820,15 @@
         hard_braking_pct: agg.summary.hard_braking_pct,
         ttc_under_2s_vehicles: agg.summary.ttc_under_2s_vehicles,
         short_headway_under_2s_vehicles: agg.summary.short_headway_under_2s_vehicles,
+        pedestrian_conflict_pairs: agg.summary.pedestrian_conflict_pairs,
+        pedestrian_conflict_min: agg.stats.pedestrian_conflict_pairs.min,
+        pedestrian_conflict_max: agg.stats.pedestrian_conflict_pairs.max,
+        high_speed_pedestrian_pairs: agg.summary.high_speed_pedestrian_pairs,
+        // Screening assumption: sign must be visible for 2 s perception plus
+        // a 2 m/s² deceleration from approach speed to target speed.
+        sight_required_m: round(vA * 2 + (vA * vA - vT * vT) / 4, 1),
+        sign_visible: p.sightDistanceM >= vA * 2 + (vA * vA - vT * vT) / 4,
+        scenario_cost_inr: round(p.signCostInr + p.surveyCostPer100MInr * distM / 100, 0),
       };
     });
   }
@@ -761,6 +843,8 @@
     stdDev,
     normalizeParams,
     generateDemand,
+    generatePedestrians,
+    pedestrianExposure,
     runOne,
     runExperiment,
     sweepCandidateDistances,

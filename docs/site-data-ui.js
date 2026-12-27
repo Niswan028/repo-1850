@@ -2,7 +2,7 @@
   'use strict';
   const byId = id => document.getElementById(id);
   const { fmt, signed, escapeHtml: esc, downloadBlob } = window.VillageUtils;
-  const labInputIds = ['approachSpeed', 'targetSpeed', 'innerZone', 'advisoryStart', 'trafficVolume', 'motoShare', 'speedVariation', 'complianceRate', 'seedCount'];
+  const labInputIds = ['approachSpeed', 'targetSpeed', 'innerZone', 'advisoryStart', 'trafficVolume', 'motoShare', 'speedVariation', 'complianceRate', 'pedestrianVolume', 'crossingWidth', 'sightDistance', 'signCost', 'surveyCost', 'seedCount'];
   let currentRows = null, currentFileName = '', currentValidation = null, currentVolume = null, currentAssumptions = null;
 
   function captureLabInputs() {
@@ -20,7 +20,9 @@
 
   function metadata() {
     return { siteName: byId('siteName').value.trim(), road: byId('siteRoad').value.trim(),
-      surveyDate: byId('siteDate').value, method: byId('siteMethod').value };
+      surveyDate: byId('siteDate').value, method: byId('siteMethod').value,
+      crossingWidthM: byId('siteWidth').value, sightDistanceM: byId('siteSight').value,
+      pedestrianVolumePph: byId('sitePedestrians').value, compliancePct: byId('siteCompliance').value };
   }
   function download(name, data) {
     downloadBlob(name, JSON.stringify(data, null, 2), 'application/json');
@@ -43,6 +45,7 @@
     return `<h2>Site survey baseline check (independent observations)</h2>
       <p>Site: ${esc(m.siteName || 'Unnamed site')} · Road/district: ${esc(m.road || 'Not recorded')} · Survey date: ${esc(m.surveyDate || 'Not recorded')} · Method: ${esc(m.method || 'Not recorded')} · Local source: ${esc(currentFileName)}.</p>
       <p>Training approach observations: ${v.trainCount}; held-out approach: ${v.observed.approach.n}; untouched crossing: ${v.observed.crossing.n}. Fitted approach setting: ${v.fittedApproachKmh} km/h; speed spread: ${v.fittedSpeedVariation.toFixed(2)}× (${v.spreadFitted ? 'fitted' : 'default; too few training observations'}). Assumed traffic volume: ${currentVolume} veh/h. No advisory treatment response was measured or validated.</p>
+      <p>Entered site measurements: width ${esc(m.crossingWidthM === '' ? 'missing' : m.crossingWidthM)} m; sign sight distance ${esc(m.sightDistanceM === '' ? 'missing' : m.sightDistanceM)} m; pedestrian crossings ${esc(m.pedestrianVolumePph === '' ? 'missing' : m.pedestrianVolumePph)}/h; compliance ${esc(m.compliancePct === '' ? 'missing' : m.compliancePct)}%. These require independent field records; entering them does not validate the treatment.</p>
       <table><thead><tr><th>Measure</th><th>Observed</th><th>Baseline model</th><th>Model minus observed</th></tr></thead><tbody>
       <tr><td>Approach mean</td><td>${fmt(v.observed.approach.mean)}</td><td>${fmt(v.predicted.approach.mean)}</td><td>${signed(v.error.approachMean)}</td></tr>
       <tr><td>Approach p85</td><td>${fmt(v.observed.approach.p85)}</td><td>${fmt(v.predicted.approach.p85)}</td><td>${signed(v.error.approachP85)}</td></tr>
@@ -53,9 +56,15 @@
   function refreshReport() { window.VillageSiteDataReportHtml = reportHtml(); }
   function publishDecisionContext() {
     const m = metadata();
+    const width = Number(m.crossingWidthM), sight = Number(m.sightDistanceM);
+    const peds = Number(m.pedestrianVolumePph), compliance = Number(m.compliancePct);
     window.VillageSiteDecisionContext = currentValidation ? {
       siteName: m.siteName, surveyDate: m.surveyDate, method: m.method,
       checkedTrafficVolumeVph: currentVolume, validation: currentValidation,
+      geometryMeasured: m.crossingWidthM !== '' && m.sightDistanceM !== '' && width >= 4 && width <= 24 && sight >= 20 && sight <= 500,
+      pedestrianCountMeasured: m.pedestrianVolumePph !== '' && peds >= 0 && peds <= 600,
+      complianceMeasured: m.compliancePct !== '' && compliance >= 0 && compliance <= 100,
+      crossingWidthM: width, sightDistanceM: sight, pedestrianVolumePph: peds, complianceRate: compliance / 100,
     } : null;
     window.dispatchEvent(new Event('village-site-check-updated'));
   }
@@ -81,6 +90,7 @@
       <p class="tiny-note">Only training approach measurements select speed, speed spread (if enough observations), and motorcycle share. The simulator still generates traffic; it does not replay your vehicles. Traffic volume (${currentVolume} veh/h), geometry, driver behavior and sign compliance remain assumptions. A small baseline error does not verify the advisory treatment.</p>
       <div class="site-upload-row">
         <button type="button" class="btn btn-primary btn-sm" id="applySiteFit" ${v.outOfRange ? 'disabled' : ''}>Apply fitted baseline inputs to lab</button>
+        <button type="button" class="btn btn-sm" id="applySiteMeasurements">Apply measured crossing inputs</button>
         <button type="button" class="btn btn-sm" id="recheckSite">Recheck with current lab assumptions</button>
         <button type="button" class="btn btn-sm" id="saveSiteProject">Save site project</button>
         <button type="button" class="btn btn-sm" id="downloadSiteCheck">Download baseline check</button>
@@ -95,6 +105,18 @@
       byId('speedVariation').dispatchEvent(new Event('input', { bubbles: true }));
       byId('runBtn').click();
       byId('workbench').scrollIntoView({ behavior: 'smooth' });
+    });
+    byId('applySiteMeasurements').addEventListener('click', () => {
+      const pairs = [['siteWidth', 'crossingWidth'], ['siteSight', 'sightDistance'],
+        ['sitePedestrians', 'pedestrianVolume'], ['siteCompliance', 'complianceRate']];
+      for (const [source, target] of pairs) {
+        const raw = byId(source).value, value = Number(raw), input = byId(target);
+        if (raw !== '' && Number.isFinite(value) && value >= Number(input.min) && value <= Number(input.max)) {
+          input.value = String(value);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+      byId('runBtn').click();
     });
     byId('recheckSite').addEventListener('click', () => evaluate(currentRows, currentFileName));
     byId('saveSiteProject').addEventListener('click', () => download('village-site-project.json', {
@@ -142,6 +164,10 @@
       byId('siteRoad').value = project.metadata.road;
       byId('siteDate').value = project.metadata.surveyDate;
       byId('siteMethod').value = project.metadata.method;
+      byId('siteWidth').value = project.metadata.crossingWidthM || '';
+      byId('siteSight').value = project.metadata.sightDistanceM || '';
+      byId('sitePedestrians').value = project.metadata.pedestrianVolumePph || '';
+      byId('siteCompliance').value = project.metadata.compliancePct || '';
       restoreLabInputs(project.labInputs);
       evaluate(project.observations, project.sourceName || String(file.name).slice(0, 120));
       if (project.warnings.length) {
@@ -158,7 +184,7 @@
     byId('siteCsv').addEventListener('change', loadCsv);
     byId('openSiteProjectBtn').addEventListener('click', () => byId('siteProjectFile').click());
     byId('siteProjectFile').addEventListener('change', loadProject);
-    for (const id of ['siteName', 'siteRoad', 'siteDate', 'siteMethod']) {
+    for (const id of ['siteName', 'siteRoad', 'siteDate', 'siteMethod', 'siteWidth', 'siteSight', 'sitePedestrians', 'siteCompliance']) {
       byId(id).addEventListener('input', () => { if (currentValidation) { renderValidation(currentValidation); refreshReport(); } });
     }
   }

@@ -26,6 +26,9 @@ const site = {
   surveyDate: '2026-12-26',
   method: 'Radar gun',
   checkedTrafficVolumeVph: 1000,
+  geometryMeasured: true,
+  pedestrianCountMeasured: true,
+  complianceMeasured: true,
   validation: {
     trainCount: 120,
     observed: { approach: { n: 30 }, crossing: { n: 120 } },
@@ -52,5 +55,11 @@ assert.strictEqual(decision.assess(params, rows, { ...site, validation: { ...sit
 // No candidate passing thresholds -> withheld
 assert.strictEqual(decision.assess(params, rows.slice(0, 2), site).status, 'withheld');
 assert.strictEqual(decision.assess(params, [], site).status, 'withheld');
+const exposureRows = [{ ...rows[2], pedestrian_conflict_pairs: 4,
+  high_speed_pedestrian_pairs: 2, sign_visible: true, scenario_cost_inr: 8500 }];
+const baseline = { pedestrian_conflict_pairs: 5, high_speed_pedestrian_pairs: 3 };
+assert.strictEqual(decision.assess(params, exposureRows, site, baseline).status, 'engineer_review');
+assert.strictEqual(decision.assess(params, [{ ...exposureRows[0], sign_visible: false }], site, baseline).status, 'withheld');
+assert.strictEqual(decision.assess(params, [{ ...exposureRows[0], pedestrian_conflict_pairs: 6 }], site, baseline).status, 'withheld');
 
 console.log('Decision screening gates passed.');

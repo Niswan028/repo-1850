@@ -38,6 +38,9 @@
     'hard_braking_motorcycles',
     'ttc_under_2s_vehicles',
     'short_headway_under_2s_vehicles',
+    'pedestrians_generated',
+    'pedestrian_conflict_pairs',
+    'high_speed_pedestrian_pairs',
   ];
 
   function buildReportJsonPayload(res, sweepResults, sumoData, exportedAtIso) {
@@ -81,6 +84,9 @@
             r.hard_braking_motorcycles,
             r.ttc_under_2s_vehicles,
             r.short_headway_under_2s_vehicles,
+            r.pedestrians_generated,
+            r.pedestrian_conflict_pairs,
+            r.high_speed_pedestrian_pairs,
           ].join(',')
         );
       });
@@ -113,6 +119,8 @@
         <td class="num">${fmt(s.hard_braking_vehicles, 1)} ±${fmt(st.hard_braking_vehicles.sd, 1)} (${fmt(s.hard_braking_pct, 0)}%)</td>
         <td class="num">${fmt(s.hard_braking_motorcycles, 1)}</td>
         <td class="num">${fmt(s.ttc_under_2s_vehicles, 1)} / ${fmt(s.short_headway_under_2s_vehicles, 1)}</td>
+        <td class="num">${fmt(s.pedestrian_conflict_pairs, 1)} (${fmt(st.pedestrian_conflict_pairs.min, 0)}–${fmt(st.pedestrian_conflict_pairs.max, 0)})</td>
+        <td class="num">${fmt(s.high_speed_pedestrian_pairs, 1)}</td>
       </tr>`;
       })
       .join('');
@@ -127,6 +135,10 @@
           <td class="num">${fmt(r.crossing_speed_p85_kmh, 1)} km/h</td>
           <td class="num">${fmt(r.hard_braking_vehicles, 1)} ±${fmt(r.hard_braking_sd, 1)}</td>
           <td class="num">${fmt(r.hard_braking_motorcycles, 1)}</td>
+          <td class="num">${fmt(r.pedestrian_conflict_pairs, 1)} (${fmt(r.pedestrian_conflict_min, 0)}–${fmt(r.pedestrian_conflict_max, 0)})</td>
+          <td class="num">${fmt(r.high_speed_pedestrian_pairs, 1)}</td>
+          <td class="num">${r.sign_visible ? 'Pass' : 'Fail'}</td>
+          <td class="num">₹${fmt(r.scenario_cost_inr, 0)}</td>
         </tr>`
       )
       .join('');
@@ -182,16 +194,21 @@
   <div><label>Mix (2W / car / trk)</label><b>${Math.round(p.motorcycleShare * 100)}/${Math.round(p.carShare * 100)}/${Math.round(p.truckShare * 100)}%</b></div>
   <div><label>Driver speed spread</label><b>${p.speedVariationFactor.toFixed(2)}×</b></div>
   <div><label>Compliance rate</label><b>${Math.round(p.complianceRate * 100)}%</b></div>
+  <div><label>Pedestrians</label><b>${esc(p.pedestrianVolumePph)} / h</b></div>
+  <div><label>Carriageway width</label><b>${esc(p.crossingWidthM)} m</b></div>
+  <div><label>Available sight distance</label><b>${esc(p.sightDistanceM)} m</b></div>
   <div><label>Req. uniform decel</label><b>${fmt(res.kinematics.requiredDecelMps2, 2)} m/s²</b></div>
 </div>
 <p class="note">Seeds evaluated: ${esc(res.seeds)} independent arrival schedules (identical vehicle demand fed to all 3 treatments per seed). Abrupt-braking proxy threshold: deceleration &lt; −3.0 m/s². Effective ramp length to holding zone: ${esc(res.kinematics.effectiveRampM)} m (late zone uniform decel: ${esc(res.kinematics.lateRequiredDecelMps2)} m/s²).</p>
 
 <h2>2. Three-Treatment Comparison (Browser Exploratory Model)</h2>
-<table><thead><tr><th>Treatment</th><th class="num">Upstream</th><th class="num">Crossing Mean ± SD</th><th class="num">p85</th><th class="num">Abrupt Brake (&lt;−3 m/s²)</th><th class="num">Moto Brake</th><th class="num">TTC&lt;2s / HW&lt;2s</th></tr></thead><tbody>${trRows}</tbody></table>
+<table><thead><tr><th>Treatment</th><th class="num">Upstream</th><th class="num">Crossing Mean ± SD</th><th class="num">p85</th><th class="num">Abrupt Brake (&lt;−3 m/s²)</th><th class="num">Moto Brake</th><th class="num">TTC&lt;2s / HW&lt;2s</th><th class="num">Ped encounters (range)</th><th class="num">High-speed ped encounters</th></tr></thead><tbody>${trRows}</tbody></table>
+<p class="note">Pedestrians cross at a synthetic walking speed without gap selection or vehicle yielding. An encounter is vehicle passage through the same lane during pedestrian occupancy, with a 1.5 s temporal buffer. This is exposure only, not a collision or injury prediction.</p>
 <div style="margin:10px 0">${speedSvg}</div>
 
 <h2>3. Candidate Advisory Start Distance Trade-Offs</h2>
-<table><thead><tr><th>Start Distance</th><th class="num">Ramp</th><th class="num">Req. Decel</th><th class="num">Mean Speed</th><th class="num">p85 Speed</th><th class="num">Abrupt Brake</th><th class="num">Moto Brake</th></tr></thead><tbody>${sweepRows}</tbody></table>
+<table><thead><tr><th>Start Distance</th><th class="num">Ramp</th><th class="num">Req. Decel</th><th class="num">Mean Speed</th><th class="num">p85 Speed</th><th class="num">Abrupt Brake</th><th class="num">Moto Brake</th><th class="num">Ped encounters</th><th class="num">High-speed ped encounters</th><th>Sight check</th><th>Scenario cost</th></tr></thead><tbody>${sweepRows}</tbody></table>
+<p class="note">Scenario cost = editable installed-sign allowance (₹${esc(p.signCostInr)}) + survey allowance (₹${esc(p.surveyCostPer100MInr)} per 100 m). It is not a contractor quote. Sight check assumes the entered visibility applies at each candidate sign location and requires 2 s perception plus 2 m/s² deceleration to target speed.</p>
 
 ${sumoBlock}
 ${siteReportHtml}
@@ -207,7 +224,7 @@ ${decisionReportHtml}
   <li><strong>Low compliance:</strong> Non-compliant fast vehicles keep p85 crossing speeds elevated even with long upstream advisories.</li>
   <li><strong>Night, rain &amp; visibility:</strong> Dry-road friction (3.5–4.5 m/s² max decel) and clear daytime visibility are assumed.</li>
   <li><strong>Geometry &amp; roadside friction:</strong> Straight, flat, two-way single-lane road; no grades, curves, crests, sightline obstructions, overtaking, or wrong-way riding.</li>
-  <li><strong>Uncalibrated demand:</strong> Assumed vehicle mix and arrival rate; no buses, 3-wheelers, tractors, livestock, or pedestrian crossing demand.</li>
+  <li><strong>Uncalibrated demand:</strong> Vehicle mix, arrivals and pedestrian crossing attempts are assumed unless measured at the site; no buses, 3-wheelers, tractors or livestock.</li>
 </ul>
 
 <h2>7. Field-Validation Checklist (Required Before Any Site Trial)</h2>

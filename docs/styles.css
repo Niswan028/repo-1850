@@ -270,6 +270,16 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
+.controls-panel input[type="number"] {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--brand);
+  font: 600 12px var(--mono);
+}
+
 input[type="range"] {
   width: 100%;
   accent-color: var(--emerald);

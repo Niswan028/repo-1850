@@ -51,13 +51,17 @@ assert.ok(largeReport.fittedSpeedVariation >= 0.5 && largeReport.fittedSpeedVari
 // Saved project validation (direct object validation, no CSV string round-trip)
 const proj = field.validateProject({
   schema: field.PROJECT_SCHEMA,
-  metadata: { siteName: 'Test <Site>', road: 'SH-1', surveyDate: '2026-12-26', method: 'Radar gun' },
-  labInputs: { approachSpeed: 75, complianceRate: 80, seedCount: 999 },
+  metadata: { siteName: 'Test <Site>', road: 'SH-1', surveyDate: '2026-12-26', method: 'Radar gun',
+    crossingWidthM: '7.5', sightDistanceM: '150', pedestrianVolumePph: '0', compliancePct: '0' },
+  labInputs: { approachSpeed: 75, complianceRate: 80, pedestrianVolume: 51, crossingWidth: 7.5, seedCount: 999 },
   observations: data,
   sourceName: 'survey.csv',
 });
 assert.strictEqual(proj.observations.length, 100);
 assert.strictEqual(proj.labInputs.approachSpeed, 75);
+assert.strictEqual(proj.labInputs.pedestrianVolume, 51);
+assert.strictEqual(proj.metadata.pedestrianVolumePph, '0');
+assert.strictEqual(proj.metadata.compliancePct, '0');
 assert.strictEqual(proj.labInputs.seedCount, undefined, 'Out-of-range labInput must be dropped');
 assert.strictEqual(proj.warnings.length, 1);
 

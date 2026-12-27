@@ -1,10 +1,10 @@
 # Village Speed Lab
 
-**Where should a village slowdown begin?** Village Speed Lab lets a road engineer test advisory placement before installing signs: compare crossing speeds, motorcycle braking, driver compliance, and candidate distances under the same traffic demand.
+**Where should a village slowdown begin?** Village Speed Lab lets a road engineer test advisory placement before installing signs: compare crossing speeds, braking, pedestrian encounter exposure, driver compliance, and cost across candidate distances under matched demand.
 
 **Road Safety Innovation Challenge 2027 · Theme: Safer Speeds on Rural Roads and Highways**
 
-[**Open the working prototype**](https://niswan028.github.io/repo-1850/) · [**Watch the demo**](https://drive.google.com/file/d/1xacbRRtZ4_Ze35t1xSg3s2SY0x-Psl1D/view?usp=sharing)
+[**Open the working prototype**](https://niswan028.github.io/repo-1850/)
 
 ![Live Village Speed Lab showing road inputs, the synchronized three-treatment animation, and crossing-speed results](docs/assets/lab-overview.png)
 
@@ -12,10 +12,10 @@
 
 ## Judge it in two minutes
 
-1. **Watch the [demo](https://drive.google.com/file/d/1xacbRRtZ4_Ze35t1xSg3s2SY0x-Psl1D/view?usp=sharing).** It records the live product, including a clearly labeled synthetic survey example.
-2. **Open the [lab](https://niswan028.github.io/repo-1850/#workbench).** Three treatments animate side by side on identical seeded arrivals. Change the advisory start distance or driver compliance, then select **Run Simulation**.
-3. **Inspect [Compare Distances](https://niswan028.github.io/repo-1850/#sweep).** The candidate panel shows its screening rule and withholds a site recommendation when local evidence is missing or fails its checks.
-4. **Inspect [Real Data](https://niswan028.github.io/repo-1850/#chennai-benchmark).** This is a held-out check of the **untreated speed baseline** on Chennai trajectories, presented separately from the advisory simulation.
+1. **Open the [lab](https://niswan028.github.io/repo-1850/#workbench).** Three treatments animate side by side on identical seeded vehicle and pedestrian arrivals. Change the advisory distance or compliance, then select **Run Simulation**.
+2. **Inspect [pedestrian exposure and the 25/50/75% compliance sweep](https://niswan028.github.io/repo-1850/#pedestrians).** Read the mean and per-seed range, including cases where the advisory fails the screen.
+3. **Inspect [Compare Distances](https://niswan028.github.io/repo-1850/#sweep).** The candidate panel compares speed, braking, encounter exposure, visibility and editable scenario cost; it withholds a site recommendation when evidence is missing.
+4. **Inspect the [published NH-234 crossing case](https://niswan028.github.io/repo-1850/#public-case).** Its observed pedestrian count is usable, while site speeds, width, sight distance and compliance remain unknown. The separate Chennai dataset checks only the untreated baseline.
 
 No account, installation, or API key is needed to use the hosted app.
 
@@ -23,17 +23,17 @@ No account, installation, or API key is needed to use the hosted app.
 
 A high-speed rural approach can reach a village crossing before drivers have enough distance to slow smoothly. An advisory that starts close to the crossing may produce a lower crossing speed **and** abrupt braking upstream. That trade-off matters in mixed traffic, especially for motorcycle riders.
 
-Village Speed Lab tests **the start and shape of the slowdown**. It presents three treatments on the same vehicle arrivals: **no treatment**, a **late zone**, and an **early staged advisory**. Engineers can then sweep candidate start distances, inspect p85 speed and braking, and take a documented candidate into field review. Pedestrian safety is the intended road-safety outcome; the current model does **not** simulate pedestrian injury or claim measured crash reduction.
+Village Speed Lab tests **the start and shape of the slowdown**. It presents three treatments on the same vehicle and pedestrian arrival schedules: **no treatment**, a **late zone**, and an **early staged advisory**. Engineers can sweep candidate start distances and inspect p85 speed, braking and modeled pedestrian encounters. The model does **not** simulate yielding, gap choice, injury or measured crash reduction.
 
 ## What is working now
 
 | Capability | What you can inspect or do |
 | --- | --- |
-| Interactive browser lab | Adjust approach and target speeds, inner zone, advisory start, two-way volume, motorcycle share, driver speed spread, compliance, and random seeds. |
-| Synchronized road animation | See motorcycles, cars, and trucks across all three treatments with matched arrivals, abrupt-braking markers, replay, speed control, and scrubbing. |
-| Engineering comparison | Explore crossing mean and p85, abrupt braking by location, seed variation, and a distance sweep; apply any tested distance to the lab. |
+| Interactive browser lab | Adjust approach and target speeds, advisory start, vehicle and pedestrian demand, road width, sight distance, compliance, scenario cost, and random seeds. |
+| Synchronized road animation | See motorcycles, cars, trucks and pedestrians across three treatments with matched arrivals, braking markers, replay and scrubbing. |
+| Engineering comparison | Explore crossing mean and p85, abrupt braking, pedestrian encounter exposure with seed ranges, a 25/50/75% compliance sweep, and candidate placement costs. |
 | Your site data | Import a local spot-speed CSV, fit an untreated baseline on training approach observations, and display errors on untouched observations. Save and reopen the site project. The survey stays in the browser. |
-| Decision gate | Show the shortest tested distance passing explicit **prototype** thresholds, or explain why a site recommendation is withheld. Passing the gate means **candidate for engineer review**, never permission to install. |
+| Decision gate | Show the lowest scenario-cost tested distance passing explicit **prototype** thresholds, or explain why a site recommendation is withheld. Passing means **candidate for engineer review**, never permission to install. |
 | Evidence and exports | View a separately labeled Eclipse SUMO snapshot, a held-out Chennai baseline check, published rural-road context, a printable engineer report, and CSV/JSON exports. |
 
 ![Live candidate-distance comparison showing the explicit decision panel and speed-versus-braking charts](docs/assets/candidate-sweep.png)
@@ -76,7 +76,13 @@ Those two rows illustrate the format only; they are **not field data**. The pars
 
 The app reserves **20% of approach observations** as a deterministic holdout and keeps **all crossing observations** out of fitting. It fits approach speed and motorcycle share from training data; with at least **100 training approach observations**, it also fits speed spread against training p85. The independent check displays approach mean/p85 and crossing mean/p85 errors. Survey import does **not** establish traffic volume, geometry, sign compliance, or treatment response.
 
-The [screening rule](docs/decision.js) tests candidate distances for **p85 ≤ target + 5 km/h**, **at most 2 abrupt-braking vehicles/run**, and **required deceleration ≤ 2 m/s²**. These are **prototype settings, not IRC standards**. A site candidate reaches *engineer review* only when site name, date and measurement method are recorded; the fitted inputs are applied; traffic volume is rechecked; there are at least **100 training approach, 20 held-out approach, and 100 crossing speeds**; all four independent baseline errors are within **5 km/h**; and no model-boundary warning remains. The panel states each failed gate. A passing screen still requires geometry, visibility, pedestrian demand, treatment response, and road-authority review.
+The [screening rule](docs/decision.js) tests candidate distances for **p85 ≤ target + 5 km/h**, **at most 2 abrupt-braking vehicles/run**, **required deceleration ≤ 2 m/s²**, adequate assumed sign visibility, and pedestrian encounter counts no higher than the matched baseline. These are **prototype settings, not IRC standards**. Candidates are sorted by editable scenario cost. A site candidate reaches *engineer review* only when site name, date and method are recorded; measured width, sight distance, pedestrian count and compliance are applied; the fitted baseline inputs are applied; traffic volume is checked; the speed sample sizes and held-out errors pass; and no model-boundary warning remains. A passing screen still requires a road-authority engineer's field review.
+
+### Published crossing anchor and its missing inputs
+
+The [MoRTH DPR for NH-234, km 31/0 near Abirami College](https://ofbcipher.s3.amazonaws.com/tendersDataFiles/eprocure.gov.in/2018_IHQ_329793_1/DPRMainReportpartI.pdf#page=87) records an eight-hour pedestrian survey on 21 December 2016. Its busiest listed hour, 16:00–17:00, has **51 crossings**. The app's “Load pedestrian count” button applies 51 ped/h. The DPR does **not** provide exact-crossing spot speeds, vehicle mix, width, sight distance or driver compliance, so every other control remains a scenario assumption. This is a real demand anchor, not a calibrated site or an engineer-approved placement.
+
+The pedestrian model samples independent crossing attempts and walking speeds, then counts vehicle passages through the occupied lane within a 1.5-second buffer. It does not model pedestrian gap choice or driver yielding. Encounter counts are exposure proxies; they cannot establish collision probability. Seed ranges show variability across simulated arrival schedules, not confidence intervals. The cost formula is an editable installed-sign allowance plus a per-100-m survey allowance, not a market quotation.
 
 ## Run and verify locally
 
@@ -128,7 +134,7 @@ The live site deploys from **`main` → `/docs`** through GitHub Pages. The sour
 
 ## Limits and next field step
 
-The browser model assumes a straight, flat two-way single-lane corridor and simplified motorcycles, cars and trucks. It omits three-wheelers, buses, tractors, overtaking, wrong-way riding, pedestrian crossing interactions, curves, grades, low visibility, and wet or loose-surface grip. Simulated speed and braking proxies **cannot** be converted into lives saved, crash reduction, or pedestrian injury estimates. Actual compliance can be much lower than the 100% SUMO reference case.
+The browser model assumes a straight, flat two-way single-lane corridor and simplified motorcycles, cars, trucks and independently crossing pedestrians. It omits three-wheelers, buses, tractors, overtaking, wrong-way riding, pedestrian gap selection, yielding, curves, grades, fog and wet or loose-surface grip. Simulated speed, braking and temporal encounter proxies **cannot** be converted into lives saved, crash reduction, or injury estimates. The older SUMO snapshot has no pedestrian model and remains separate from browser results.
 
 The next test is **one instrumented village crossing**: survey geometry, sight distance, classified counts, day/night speeds, braking, compliance, and pedestrian movements; calibrate the model; then have a road-authority engineer review the treatment under applicable IRC requirements. If approved, run a documented before/after field pilot.
 

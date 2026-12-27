@@ -28,6 +28,13 @@ const d1 = sim.generateDemand(7, sim.DEFAULT_PARAMS);
 const d2 = sim.generateDemand(7, sim.DEFAULT_PARAMS);
 assert.deepStrictEqual(d1, d2, 'Demand schedule must be deterministic per seed');
 assert.ok(d1.length > 20, 'Should generate realistic vehicle count');
+const ped1 = sim.generatePedestrians(7, sim.DEFAULT_PARAMS);
+assert.deepStrictEqual(ped1, sim.generatePedestrians(7, sim.DEFAULT_PARAMS), 'Pedestrian demand must be reproducible');
+assert.ok(ped1.length > 0, 'Default scenario must include pedestrians');
+assert.deepStrictEqual(sim.generatePedestrians(7, { pedestrianVolumePph: 0 }), [], 'Zero demand gives no pedestrians');
+assert.deepStrictEqual(sim.pedestrianExposure([{ direction: 'east', time: 2, speedKmh: 40 }],
+  [{ id: 'p1', startTime: 0, walkSpeedMps: 1, startsEastLane: true }], 4),
+{ pedestrian_conflict_pairs: 1, pedestrians_exposed: 1, high_speed_pedestrian_pairs: 1 });
 
 // 5. Full experiment at 100% compliance (SUMO parity parameters)
 const parity = sim.runExperiment({
@@ -84,6 +91,8 @@ assert.strictEqual(
   zeroComp.summary.baseline.crossing_speed_mean_kmh,
   '0% compliance early advisory must equal baseline'
 );
+assert.strictEqual(zeroComp.summary.gradual_slowdown.pedestrian_conflict_pairs,
+  zeroComp.summary.baseline.pedestrian_conflict_pairs, 'No compliance gives baseline pedestrian exposure');
 
 // 7. Partial compliance sits between 0% and 100%
 const partial = sim.runExperiment({
@@ -117,6 +126,8 @@ const sweep = sim.sweepCandidateDistances(
 );
 console.log('Sweep:', sweep.map((r) => ({ d: r.advisoryStartM, decel: r.requiredDecelMps2, cross: r.crossing_speed_mean_kmh, brake: r.hard_braking_vehicles, moto: r.hard_braking_motorcycles })));
 assert.strictEqual(sweep.length, 5);
+assert.ok(sweep.every(row => Number.isFinite(row.pedestrian_conflict_pairs)
+  && row.pedestrian_conflict_min <= row.pedestrian_conflict_max && row.scenario_cost_inr >= 0));
 assert.ok(
   sweep[0].hard_braking_vehicles >= sweep[sweep.length - 1].hard_braking_vehicles,
   'Longer advisory distance should have <= abrupt braking than very short advisory distance'

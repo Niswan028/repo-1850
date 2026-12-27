@@ -44,6 +44,11 @@
     motoShare: [0, 85],
     speedVariation: [0.5, 3],
     complianceRate: [0, 100],
+    pedestrianVolume: [0, 600],
+    crossingWidth: [4, 24],
+    sightDistance: [20, 500],
+    signCost: [0, 100000],
+    surveyCost: [0, 100000],
     seedCount: [3, 20],
   };
 
@@ -139,6 +144,10 @@
       road: String(rawMeta.road || '').trim().slice(0, 100),
       surveyDate: /^\d{4}-\d{2}-\d{2}$/.test(String(rawMeta.surveyDate || '')) ? String(rawMeta.surveyDate) : '',
       method: ALLOWED_METHODS.includes(rawMeta.method) ? rawMeta.method : '',
+      crossingWidthM: String(rawMeta.crossingWidthM || '').slice(0, 10),
+      sightDistanceM: String(rawMeta.sightDistanceM || '').slice(0, 10),
+      pedestrianVolumePph: String(rawMeta.pedestrianVolumePph ?? '').slice(0, 10),
+      compliancePct: String(rawMeta.compliancePct ?? '').slice(0, 10),
     };
 
     const warnings = [];
