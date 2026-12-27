@@ -40,17 +40,19 @@ Village Speed Lab tests **the start and shape of the slowdown**. It presents thr
 
 ## Evidence, with the boundaries visible
 
-### 1. Audited Eclipse SUMO experiment — synthetic treatment comparison
+### 1. Eclipse SUMO experiment — pedestrians and placement
 
-The checked-in [SUMO 1.29.0 output](docs/results.json) comes from [the Python/TraCI experiment](village_lab.py), not from the browser slider model. The reference scenario uses an **80 km/h approach**, a **30 km/h target**, a **45 m late zone**, a **160 m early advisory**, and **42% motorcycles / 45% cars / 13% trucks**. These figures average **10 seeds at 100% advisory compliance**:
+The checked-in [SUMO 1.29.0 output](docs/results.json) comes from [the Python/TraCI experiment](village_lab.py), separately from the browser slider model. Its reference scenario uses an **80 km/h approach**, **30 km/h target**, **120 synthetic pedestrians per hour**, and **50% driver compliance**. Each seed reuses the same vehicle and pedestrian departures across no treatment, late slowdown, and early advisory. Pedestrians use explicit crossings and may wait for traffic gaps. The output reports crossing speed, braking, pedestrian near-encounters, and pedestrian wait time, plus **25%, 50%, and 75% compliance** sensitivity and a multi-distance placement sweep.
 
-| Treatment | Crossing mean | Crossing p85 | Abrupt braking vehicles/run | Motorcycles abruptly braking/run |
+SUMO's pedestrian near-encounter is a **vehicle within two seconds of the crossing while a pedestrian occupies a crossing edge**, counted once per vehicle–pedestrian pair. It is not a collision or injury prediction. The placement screen also compares p85 speed, braking, encounters, and an editable scenario cost. A lower vehicle speed can coincide with worse pedestrian waiting or encounter exposure; the checked-in per-seed runs show that trade-off directly.
+
+| 10-seed SUMO treatment, 50% compliance | Crossing p85 | Abrupt braking/run | Pedestrian near-encounters/run | Mean pedestrian wait |
 | --- | ---: | ---: | ---: | ---: |
-| No treatment | 80.33 km/h | 88.47 km/h | 0.0 | 0.0 |
-| Late slowdown, 45 m | 35.72 km/h | 45.54 km/h | **56.4** | **24.5** |
-| Early staged advisory, 160 m | 34.22 km/h | 35.76 km/h | **0.6** | **0.4** |
+| No treatment | 88.25 km/h | 0.5 | 1.1 | 11.75 s |
+| Late slowdown at 45 m | 78.91 km/h | 35.7 | 1.8 | 17.95 s |
+| Early advisory at 160 m | 75.96 km/h | 2.8 | 1.9 | 24.86 s |
 
-Abrupt braking means deceleration below **−3.0 m/s²**. No-treatment braking is zero because that treatment asks drivers to make no slowdown; it is **not** a safety score. At **50% compliance**, the early-advisory p85 remains **79.34 km/h** in the separate five-seed SUMO sensitivity run. Slower platooning also raises short-headway events slightly in the 100% scenario (21.2 to 24.4 vehicles/run). The [raw summary and per-seed results](docs/results.json) preserve those trade-offs.
+**The early advisory fails the pedestrian exposure screen in this run.** All four tested placements (100, 160, 260, 320 m) fail the prototype screen at 50% compliance. This is an engineering result, not a claim that signage alone makes the crossing safe. The smaller placement sweep uses three matched seeds, so its encounter averages are especially uncertain; see [all runs and ranges](docs/results.json).
 
 ### 2. Held-out Chennai trajectories — untreated baseline check only
 
@@ -82,7 +84,7 @@ The [screening rule](docs/decision.js) tests candidate distances for **p85 ≤ t
 
 The [MoRTH DPR for NH-234, km 31/0 near Abirami College](https://ofbcipher.s3.amazonaws.com/tendersDataFiles/eprocure.gov.in/2018_IHQ_329793_1/DPRMainReportpartI.pdf#page=87) records an eight-hour pedestrian survey on 21 December 2016. Its busiest listed hour, 16:00–17:00, has **51 crossings**. The app's “Load pedestrian count” button applies 51 ped/h. The DPR does **not** provide exact-crossing spot speeds, vehicle mix, width, sight distance or driver compliance, so every other control remains a scenario assumption. This is a real demand anchor, not a calibrated site or an engineer-approved placement.
 
-The pedestrian model samples independent crossing attempts and walking speeds, then counts vehicle passages through the occupied lane within a 1.5-second buffer. It does not model pedestrian gap choice or driver yielding. Encounter counts are exposure proxies; they cannot establish collision probability. Seed ranges show variability across simulated arrival schedules, not confidence intervals. The cost formula is an editable installed-sign allowance plus a per-100-m survey allowance, not a market quotation.
+The **browser model** samples independent crossing attempts and walking speeds, then counts vehicle passages through the occupied lane within a 1.5-second buffer. It does not model pedestrian gap choice or driver yielding. **SUMO** runs pedestrian trips through explicit crossing edges and models waiting for gaps. Neither encounter definition establishes collision probability. Seed ranges show variability across simulated arrivals, not confidence intervals. The cost formula is an editable installed-sign allowance plus a per-100-m survey allowance, not a market quotation.
 
 ## Run and verify locally
 
@@ -98,7 +100,7 @@ Open **http://localhost:8000**. The browser model runs without Python packages. 
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-python village_lab.py --seeds 10 --compliance-sweep 0.0,0.5,1.0 --sweep-seeds 5 --output docs/results.json
+python village_lab.py --seeds 10 --sweep-seeds 3 --placement-seeds 3 --compliance-sweep 0.25,0.5,0.75,1.0 --candidate-distances 100,160,260,320 --output docs/results.json
 python -m pytest -v
 ruff check village_lab.py scripts/ tests/
 node tests/test_sim_engine.js
@@ -123,7 +125,7 @@ The extractor interpolates one speed per vehicle at **60 m and 155 m**, accepts 
 | Path | Purpose |
 | --- | --- |
 | [`docs/`](docs/) | Static GitHub Pages app (`index.html`, `styles.css`, `app.js`), modular JS engines (`sim-engine.js`, `decision.js`, `site-data.js`, `utils.js`, `charts.js`, `report-export.js`, `site-data-ui.js`, `chennai-benchmark.js`), screenshots (`docs/assets/`), template CSV, and checked-in evidence snapshots. |
-| [`village_lab.py`](village_lab.py) | Reproducible Eclipse SUMO/TraCI three-treatment experiment, parameter validation, and compliance sweep. |
+| [`village_lab.py`](village_lab.py) | Reproducible Eclipse SUMO/TraCI pedestrian and vehicle experiment, compliance sensitivity, and placement sweep. |
 | [`scripts/`](scripts/) | Chennai trajectory extraction (`build_chennai_observed.py`) and held-out baseline comparison (`build_chennai_comparison.js`). |
 | [`tests/`](tests/) | Python and JavaScript checks for simulation invariants, parameter bounds, survey splitting, calibration, decision abstention, charts, and safe exports. |
 | [`submission/`](submission/) | Concise reviewer summaries (`IDEA.md`, `PITCH.md`). |
@@ -134,7 +136,7 @@ The live site deploys from **`main` → `/docs`** through GitHub Pages. The sour
 
 ## Limits and next field step
 
-The browser model assumes a straight, flat two-way single-lane corridor and simplified motorcycles, cars, trucks and independently crossing pedestrians. It omits three-wheelers, buses, tractors, overtaking, wrong-way riding, pedestrian gap selection, yielding, curves, grades, fog and wet or loose-surface grip. Simulated speed, braking and temporal encounter proxies **cannot** be converted into lives saved, crash reduction, or injury estimates. The older SUMO snapshot has no pedestrian model and remains separate from browser results.
+The browser model assumes a straight, flat two-way single-lane corridor and simplified motorcycles, cars, trucks and independently crossing pedestrians. It omits three-wheelers, buses, tractors, overtaking, wrong-way riding, pedestrian gap selection, yielding, curves, grades, fog and wet or loose-surface grip. SUMO adds modeled pedestrian trips and gap waiting but still uses synthetic demand and simple geometry. Simulated speed, braking and encounter proxies **cannot** be converted into lives saved, crash reduction, or injury estimates.
 
 The next test is **one instrumented village crossing**: survey geometry, sight distance, classified counts, day/night speeds, braking, compliance, and pedestrian movements; calibrate the model; then have a road-authority engineer review the treatment under applicable IRC requirements. If approved, run a documented before/after field pilot.
 

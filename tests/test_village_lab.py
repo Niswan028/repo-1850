@@ -54,6 +54,18 @@ def test_demand_deterministic_per_seed():
     assert all(0.0 <= v["comply_roll"] < 1.0 for v in d1)
 
 
+def test_pedestrian_demand_and_route_are_reproducible(tmp_path):
+    people = vl.generate_pedestrian_demand(5, 120 / 3600)
+    assert people == vl.generate_pedestrian_demand(5, 120 / 3600)
+    assert people != vl.generate_pedestrian_demand(6, 120 / 3600)
+    assert vl.generate_pedestrian_demand(5, 0) == []
+    vehicles = vl.generate_demand(5, 0.28, 0.42, 0.45, 0.13)
+    route = vl.write_routes(5, vehicles, people, tmp_path)
+    xml = route.read_text(encoding="utf-8")
+    assert xml.count("<person ") == len(people)
+    assert '<walk edges="n_j j_s"' in xml or '<walk edges="s_j j_n"' in xml
+
+
 def test_summarize_rows_computes_mean_sd_min_max():
     rows = [
         {
@@ -89,6 +101,7 @@ def test_results_json_schema_and_invariants():
     assert RESULTS_PATH.exists(), "docs/results.json must exist"
     data = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
     assert "seeds" in data and data["seeds"] >= 1
+    assert data["metadata"]["parameters"]["pedestrians_per_hour"] > 0
     assert set(data["summary"].keys()) == set(vl.TREATMENTS)
     assert set(data["runs"].keys()) == set(vl.TREATMENTS)
 
@@ -99,6 +112,8 @@ def test_results_json_schema_and_invariants():
             assert r["vehicles_measured"] > 0
             assert r["hard_braking_motorcycles"] <= r["hard_braking_vehicles"]
             assert r["crossing_speed_p85_kmh"] >= r["crossing_speed_mean_kmh"] - 1e-6
+            assert r["pedestrians_observed_crossing"] <= r["pedestrians_generated"]
+            assert r["high_speed_pedestrian_pairs"] <= r["pedestrian_encounter_pairs"]
 
     # Identical demand measured across treatments for each seed
     for i in range(data["seeds"]):
@@ -112,9 +127,8 @@ def test_results_json_schema_and_invariants():
         expected = round(sum(vals) / len(vals), 2)
         assert abs(data["summary"][tr]["crossing_speed_mean_kmh"] - expected) <= 0.02
 
-    # Key directionality: baseline stays near 80 km/h and has 0 hard braking
+    # Baseline stays fast; pedestrians may induce some braking at the crossing.
     assert data["summary"]["baseline"]["crossing_speed_mean_kmh"] > 75
-    assert data["summary"]["baseline"]["hard_braking_vehicles"] == 0
     assert data["summary"]["late_slowdown"]["hard_braking_vehicles"] > data["summary"]["gradual_slowdown"]["hard_braking_vehicles"]
 
     # Compliance sensitivity invariants when present
@@ -127,6 +141,11 @@ def test_results_json_schema_and_invariants():
         p50 = sweep["0.5"]["summary"]["gradual_slowdown"]["crossing_speed_mean_kmh"]
         p100 = sweep["1.0"]["summary"]["gradual_slowdown"]["crossing_speed_mean_kmh"]
         assert p50 > p100
+    for key in ("0.25", "0.5", "0.75"):
+        assert key in sweep
+    placement = data["placement_sweep"]
+    assert len(placement["candidates"]) >= 3
+    assert all(row["summary"]["pedestrian_encounter_pairs"] is not None for row in placement["candidates"])
 
 
 def test_validate_config_accepts_defaults():
@@ -143,6 +162,8 @@ def test_validate_config_accepts_defaults():
         truck_share=0.13,
         compliance=1.0,
         sweep_seeds=5,
+        pedestrians_per_hour=120.0,
+        placement_seeds=3,
     )
 
 
@@ -158,6 +179,8 @@ def test_validate_config_accepts_defaults():
         {"traffic_rate_vps": 0.0},
         {"motorcycle_share": 0.9, "car_share": 0.45, "truck_share": 0.13},
         {"compliance": 1.2},
+        {"pedestrians_per_hour": -1.0},
+        {"placement_seeds": 0},
     ],
 )
 def test_validate_config_rejects_invalid_inputs(overrides):
@@ -174,6 +197,8 @@ def test_validate_config_rejects_invalid_inputs(overrides):
         "truck_share": 0.13,
         "compliance": 1.0,
         "sweep_seeds": 5,
+        "pedestrians_per_hour": 120.0,
+        "placement_seeds": 3,
     }
     cfg.update(overrides)
     with pytest.raises(ValueError):

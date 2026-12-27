@@ -48,6 +48,11 @@ METRIC_KEYS = (
     "hard_braking_motorcycles",
     "ttc_under_2s_vehicles",
     "short_headway_under_2s_vehicles",
+    "pedestrians_generated",
+    "pedestrians_observed_crossing",
+    "pedestrian_encounter_pairs",
+    "high_speed_pedestrian_pairs",
+    "pedestrian_wait_mean_s",
 )
 
 
@@ -183,11 +188,20 @@ def build_network(
     edg_path = work / f"{treatment}.edg.xml"
     edg_path.write_text("\n".join(edges), encoding="utf-8")
 
+    crossing_path = work / f"{treatment}.con.xml"
+    crossing_path.write_text(
+        '<connections>\n'
+        '<crossing node="j" edges="b_j j_b" priority="false" width="4"/>\n'
+        '<crossing node="j" edges="c_j j_c" priority="false" width="4"/>\n'
+        '</connections>\n', encoding="utf-8"
+    )
+
     net = work / f"{treatment}.net.xml"
     cmd = [
         binary("netconvert"),
         "--node-files", str(nod_path),
         "--edge-files", str(edg_path),
+        "--connection-files", str(crossing_path),
         "--output-file", str(net),
         "--no-turnarounds", "true",
         "--crossings.guess", "true",
@@ -231,7 +245,29 @@ def generate_demand(
     return vehicles
 
 
-def write_routes(seed: int, demand: list[dict], work: Path) -> Path:
+def generate_pedestrian_demand(
+    seed: int, pedestrian_rate_pps: float, departure_window_s: float = 210.0
+) -> list[dict]:
+    """Independent seeded pedestrian arrivals, identical across treatments."""
+    if pedestrian_rate_pps <= 0:
+        return []
+    rng = random.Random(seed + 100_000)
+    people = []
+    t = 0.0
+    while t < departure_window_s:
+        t += rng.expovariate(pedestrian_rate_pps)
+        if t >= departure_window_s:
+            break
+        people.append({
+            "id": f"p{len(people)}",
+            "depart": round(t, 2),
+            "direction": rng.choice(("north", "south")),
+            "speed_mps": round(max(0.8, min(1.7, rng.gauss(1.2, 0.15))), 2),
+        })
+    return people
+
+
+def write_routes(seed: int, demand: list[dict], pedestrians: list[dict], work: Path) -> Path:
     lines = [
         "<routes>",
         '<vType id="motorcycle" vClass="motorcycle" length="2.1" width="0.8" accel="2.6" decel="4.5" sigma="0.35" speedFactor="1.08"/>',
@@ -240,11 +276,21 @@ def write_routes(seed: int, demand: list[dict], work: Path) -> Path:
         '<route id="east" edges="w_a a_b b_j j_c c_d d_e"/>',
         '<route id="west" edges="e_d d_c c_j j_b b_a a_w"/>',
     ]
-    for v in demand:
-        lines.append(
-            f'<vehicle id="{v["id"]}" type="{v["kind"]}" route="{v["direction"]}" '
-            f'depart="{v["depart"]:.2f}" departSpeed="max"/>'
-        )
+    departures = [(v["depart"], "vehicle", v) for v in demand]
+    departures.extend((p["depart"], "person", p) for p in pedestrians)
+    for _, kind, item in sorted(departures, key=lambda row: (row[0], row[1], row[2]["id"])):
+        if kind == "vehicle":
+            lines.append(
+                f'<vehicle id="{item["id"]}" type="{item["kind"]}" route="{item["direction"]}" '
+                f'depart="{item["depart"]:.2f}" departSpeed="max"/>'
+            )
+        else:
+            edges = "n_j j_s" if item["direction"] == "south" else "s_j j_n"
+            lines.append(
+                f'<person id="{item["id"]}" depart="{item["depart"]:.2f}">'
+                f'<walk edges="{edges}" speed="{item["speed_mps"]:.2f}"/>'
+                '</person>'
+            )
     lines.append("</routes>")
     route = work / f"traffic_seed_{seed}.rou.xml"
     route.write_text("\n".join(lines), encoding="utf-8")
@@ -281,6 +327,7 @@ def run_one(
     inner_zone_m: float,
     advisory_start_m: float,
     compliance: float,
+    pedestrians: list[dict] | None = None,
 ) -> dict:
     v_app = kmh_to_mps(approach_speed_kmh)
     v_tgt = kmh_to_mps(target_speed_kmh)
@@ -312,6 +359,11 @@ def run_one(
     released_speed: set[str] = set()
     veh_entry_speed: dict[str, float] = {}
     late_sight_m = 25.0
+    pedestrian_ids = {person["id"] for person in (pedestrians or [])}
+    pedestrians_crossing: set[str] = set()
+    encounter_pairs: set[tuple[str, str]] = set()
+    high_speed_pairs: set[tuple[str, str]] = set()
+    pedestrian_wait_max: dict[str, float] = {}
 
     try:
         # Read actual compiled SUMO lane lengths so distance-to-crossing is exact
@@ -333,6 +385,18 @@ def run_one(
         while traci.simulation.getMinExpectedNumber() > 0 and step < 1200:
             traci.simulationStep()
             step += 1
+            people_in_crossing = []
+            for pid in traci.person.getIDList():
+                if pid not in pedestrian_ids:
+                    continue
+                pedestrian_wait_max[pid] = max(
+                    pedestrian_wait_max.get(pid, 0.0), traci.person.getWaitingTime(pid)
+                )
+                # SUMO normalizes network coordinates; the explicit crossing
+                # edge ID is more reliable than absolute x/y coordinates.
+                if traci.person.getRoadID(pid).startswith(":j_c"):
+                    pedestrians_crossing.add(pid)
+                    people_in_crossing.append(pid)
             for vid in traci.vehicle.getIDList():
                 edge = traci.vehicle.getRoadID(vid)
                 kind = traci.vehicle.getTypeID(vid)
@@ -341,6 +405,12 @@ def run_one(
 
                 if edge in offset_to_j:
                     dist_to_j = max(0.0, offset_to_j[edge] + (edge_len[edge] - position))
+                    if speed > 0.5 and dist_to_j / speed <= 2.0:
+                        for pid in people_in_crossing:
+                            pair = (vid, pid)
+                            encounter_pairs.add(pair)
+                            if speed * 3.6 > 30.0:
+                                high_speed_pairs.add(pair)
 
                     # Upstream measurement (~115 m before crossing)
                     if dist_to_j <= 115.0 and vid not in upstream_seen:
@@ -407,6 +477,12 @@ def run_one(
             "hard_braking_motorcycles": sum(kind == "motorcycle" for _, kind in hard_brakes),
             "ttc_under_2s_vehicles": len(ttc_events),
             "short_headway_under_2s_vehicles": len(headway_events),
+            "pedestrians_generated": len(pedestrian_ids),
+            "pedestrians_observed_crossing": len(pedestrians_crossing),
+            "pedestrian_encounter_pairs": len(encounter_pairs),
+            "high_speed_pedestrian_pairs": len(high_speed_pairs),
+            "pedestrian_wait_mean_s": round(mean(pedestrian_wait_max.values()), 2)
+            if pedestrian_wait_max else 0.0,
         }
     finally:
         traci.close()
@@ -425,12 +501,18 @@ def validate_config(
     truck_share: float,
     compliance: float,
     sweep_seeds: int,
+    pedestrians_per_hour: float = 120.0,
+    placement_seeds: int = 3,
 ) -> None:
     """Validate CLI parameters with explicit engineering bounds and clear errors."""
     if seeds < 1:
         raise ValueError(f"--seeds must be >= 1; got {seeds}.")
     if sweep_seeds < 1:
         raise ValueError(f"--sweep-seeds must be >= 1; got {sweep_seeds}.")
+    if placement_seeds < 1:
+        raise ValueError(f"--placement-seeds must be >= 1; got {placement_seeds}.")
+    if not (0.0 <= pedestrians_per_hour <= 600.0):
+        raise ValueError(f"--pedestrians-per-hour must be 0–600; got {pedestrians_per_hour}.")
     if not (20.0 <= approach_speed_kmh <= 140.0):
         raise ValueError(f"--approach-speed-kmh must be 20–140; got {approach_speed_kmh}.")
     if not (10.0 <= target_speed_kmh < approach_speed_kmh):
@@ -469,14 +551,19 @@ def main() -> None:
     parser.add_argument("--motorcycle-share", type=float, default=0.42)
     parser.add_argument("--car-share", type=float, default=0.45)
     parser.add_argument("--truck-share", type=float, default=0.13)
-    parser.add_argument("--compliance", type=float, default=1.0)
+    parser.add_argument("--compliance", type=float, default=0.5)
+    parser.add_argument("--pedestrians-per-hour", type=float, default=120.0)
     parser.add_argument(
         "--compliance-sweep",
         type=str,
-        default="0.0,0.5,1.0",
+        default="0.25,0.5,0.75,1.0",
         help="Comma-separated compliance levels for sensitivity block (empty to skip)",
     )
     parser.add_argument("--sweep-seeds", type=int, default=5)
+    parser.add_argument("--placement-seeds", type=int, default=3)
+    parser.add_argument("--candidate-distances", type=str, default="100,160,260,320")
+    parser.add_argument("--sign-cost-inr", type=float, default=5000.0)
+    parser.add_argument("--survey-cost-per-100m-inr", type=float, default=1000.0)
     parser.add_argument("--output", type=Path, default=SITE / "results.json")
     args = parser.parse_args()
 
@@ -493,7 +580,15 @@ def main() -> None:
         truck_share=args.truck_share,
         compliance=args.compliance,
         sweep_seeds=args.sweep_seeds,
+        pedestrians_per_hour=args.pedestrians_per_hour,
+        placement_seeds=args.placement_seeds,
     )
+    if args.sign_cost_inr < 0 or args.survey_cost_per_100m_inr < 0:
+        raise ValueError("Cost allowances must be non-negative.")
+    candidate_distances = sorted({float(x.strip()) for x in args.candidate_distances.split(",") if x.strip()})
+    for distance in candidate_distances:
+        if not args.inner_zone_m + 10 < distance < args.approach_length_m - 10:
+            raise ValueError(f"Candidate distance {distance} m is outside the modelled approach.")
     sweep_levels = [float(x.strip()) for x in args.compliance_sweep.split(",") if x.strip()]
     for comp in sweep_levels:
         if not (0.0 <= comp <= 1.0):
@@ -523,7 +618,11 @@ def main() -> None:
         )
         for seed in range(1, args.seeds + 1)
     }
-    routes = {seed: write_routes(seed, demands[seed], BUILD) for seed in range(1, args.seeds + 1)}
+    pedestrians = {
+        seed: generate_pedestrian_demand(seed, args.pedestrians_per_hour / 3600.0)
+        for seed in range(1, args.seeds + 1)
+    }
+    routes = {seed: write_routes(seed, demands[seed], pedestrians[seed], BUILD) for seed in range(1, args.seeds + 1)}
 
     raw = {
         name: [
@@ -538,6 +637,7 @@ def main() -> None:
                 args.inner_zone_m,
                 args.advisory_start_m,
                 args.compliance,
+                pedestrians[seed],
             )
             for seed in range(1, args.seeds + 1)
         ]
@@ -553,7 +653,7 @@ def main() -> None:
     compliance_sensitivity = {}
     n_sweep = min(args.sweep_seeds, args.seeds)
     for comp in sweep_levels:
-        key = f"{comp:.1f}"
+        key = str(comp)
         if abs(comp - args.compliance) < 1e-6:
             c_runs = {name: raw[name][:n_sweep] for name in TREATMENTS}
         else:
@@ -571,6 +671,7 @@ def main() -> None:
                         args.inner_zone_m,
                         args.advisory_start_m,
                         comp,
+                        pedestrians[seed],
                     )
                     for seed in range(1, n_sweep + 1)
                 ],
@@ -586,6 +687,7 @@ def main() -> None:
                         args.inner_zone_m,
                         args.advisory_start_m,
                         comp,
+                        pedestrians[seed],
                     )
                     for seed in range(1, n_sweep + 1)
                 ],
@@ -602,6 +704,51 @@ def main() -> None:
             "runs": c_runs,
         }
 
+    placement_rows = []
+    n_placement = min(args.placement_seeds, args.seeds)
+    baseline_for_placement, _ = summarize_rows(raw["baseline"][:n_placement])
+    for distance in candidate_distances:
+        if math.isclose(distance, args.advisory_start_m):
+            candidate_runs = raw["gradual_slowdown"][:n_placement]
+        else:
+            candidate_net = build_network(
+                f"advisory_{int(distance)}", args.approach_length_m, distance,
+                args.inner_zone_m, args.approach_speed_kmh, args.target_speed_kmh, BUILD,
+            )
+            candidate_runs = [
+                run_one(
+                    "gradual_slowdown", seed, candidate_net, routes[seed], demands[seed],
+                    args.approach_speed_kmh, args.target_speed_kmh,
+                    args.inner_zone_m, distance, args.compliance, pedestrians[seed],
+                )
+                for seed in range(1, n_placement + 1)
+            ]
+        candidate_summary, candidate_stats = summarize_rows(candidate_runs)
+        v_app = kmh_to_mps(args.approach_speed_kmh)
+        v_tgt = kmh_to_mps(args.target_speed_kmh)
+        hold_dist = max(10.0, min(20.0, args.inner_zone_m * 0.45))
+        required_decel = round((v_app * v_app - v_tgt * v_tgt) / (2 * (distance - hold_dist)), 2)
+        passes = (
+            candidate_summary["crossing_speed_p85_kmh"] is not None
+            and candidate_summary["crossing_speed_p85_kmh"] <= args.target_speed_kmh + 5
+            and candidate_summary["hard_braking_vehicles"] <= 2
+            and required_decel <= 2
+            and candidate_summary["pedestrian_encounter_pairs"] <= baseline_for_placement["pedestrian_encounter_pairs"]
+            and candidate_summary["high_speed_pedestrian_pairs"] <= baseline_for_placement["high_speed_pedestrian_pairs"]
+        )
+        placement_rows.append({
+            "advisory_start_m": distance,
+            "seeds": n_placement,
+            "required_decel_mps2": required_decel,
+            "scenario_cost_inr": round(args.sign_cost_inr + args.survey_cost_per_100m_inr * distance / 100),
+            "passes_prototype_screen": passes,
+            "summary": candidate_summary,
+            "stats": candidate_stats,
+            "runs": candidate_runs,
+        })
+    passing = [row for row in placement_rows if row["passes_prototype_screen"]]
+    chosen = min(passing, key=lambda row: row["scenario_cost_inr"]) if passing else None
+
     payload = {
         "metadata": {
             "engine": "eclipse_sumo",
@@ -616,6 +763,8 @@ def main() -> None:
                 "Abrupt braking (< -3.0 m/s^2) monitored across entire approach including outer edges",
                 "Separated TTC < 2.0 s from time headway < 2.0 s",
                 "Linear-interpolation 85th percentile (R type 7)",
+                "Identical seeded pedestrian trips across treatments and placement candidates",
+                "Explicit pedestrian crossings at the village intersection",
             ],
             "parameters": {
                 "approach_speed_kmh": args.approach_speed_kmh,
@@ -628,6 +777,7 @@ def main() -> None:
                 "car_share": args.car_share,
                 "truck_share": args.truck_share,
                 "compliance": args.compliance,
+                "pedestrians_per_hour": args.pedestrians_per_hour,
             },
         },
         "seeds": args.seeds,
@@ -635,6 +785,18 @@ def main() -> None:
         "stats": stats,
         "runs": raw,
         "compliance_sensitivity": compliance_sensitivity,
+        "placement_sweep": {
+            "compliance": args.compliance,
+            "pedestrians_per_hour": args.pedestrians_per_hour,
+            "baseline_summary": baseline_for_placement,
+            "candidates": placement_rows,
+            "screening_candidate_m": chosen["advisory_start_m"] if chosen else None,
+            "cost_assumptions_inr": {
+                "installed_sign": args.sign_cost_inr,
+                "survey_per_100m": args.survey_cost_per_100m_inr,
+            },
+            "caveat": "Synthetic SUMO pedestrian crossing and near-encounter proxies; no injury model or site approval.",
+        },
     }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

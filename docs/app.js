@@ -34,7 +34,7 @@
       seeds: 10,
     },
     sumo_parity: {
-      label: 'SUMO Parity (100%)',
+      label: 'Full Compliance (100%)',
       approachSpeedKmh: 80,
       targetSpeedKmh: 30,
       innerZoneM: 45,
@@ -678,7 +678,7 @@
   /* ================= VERIFIED SUMO BENCHMARK ================= */
 
   function loadSumoBenchmark() {
-    fetch('results.json')
+    fetch('results.json?v=sumo-ped-1')
       .then((r) => {
         if (!r.ok) throw new Error('HTTP ' + r.status + ' loading results.json');
         return r.json();
@@ -686,9 +686,7 @@
       .then((data) => {
         state.sumoData = data;
         const hasSweep = data.compliance_sensitivity && Object.keys(data.compliance_sensitivity).length > 0;
-        if (hasSweep) {
-          state.sumoCompKey = data.compliance_sensitivity['1.0'] ? '1.0' : Object.keys(data.compliance_sensitivity)[0];
-        }
+        if (hasSweep) state.sumoCompKey = String(data.metadata?.parameters?.compliance ?? Object.keys(data.compliance_sensitivity)[0]);
         renderSumoSection();
       })
       .catch((err) => {
@@ -705,15 +703,15 @@
     const sweep = data.compliance_sensitivity || null;
     let activeSummary = data.summary;
     let activeRuns = data.runs;
-    let activeLabel = `${data.seeds} seeded runs · 100% advisory compliance`;
+    let activeLabel = `${data.seeds} seeded runs · ${Math.round(Number(meta.parameters?.compliance ?? 1) * 100)}% advisory compliance`;
 
     if (sweep && sweep[state.sumoCompKey]) {
-      const isMainFullCompliance =
-        state.sumoCompKey === '1.0' && data.runs && data.runs.baseline && data.runs.baseline.length > (sweep[state.sumoCompKey].seeds || 0);
-      if (isMainFullCompliance) {
+      const isMainRun = state.sumoCompKey === String(meta.parameters?.compliance)
+        && data.runs && data.runs.baseline && data.runs.baseline.length > (sweep[state.sumoCompKey].seeds || 0);
+      if (isMainRun) {
         activeSummary = data.summary;
         activeRuns = data.runs;
-        activeLabel = `${data.seeds} seeded runs · 100% advisory compliance`;
+        activeLabel = `${data.seeds} seeded runs · ${Math.round(Number(state.sumoCompKey) * 100)}% advisory compliance`;
       } else {
         activeSummary = sweep[state.sumoCompKey].summary;
         activeRuns = sweep[state.sumoCompKey].runs;
@@ -732,12 +730,12 @@
         });
       });
     } else {
-      el('sumoCompTabs').innerHTML = '<span class="comp-tab active">100% compliance</span>';
+      el('sumoCompTabs').innerHTML = `<span class="comp-tab active">${Math.round(Number(meta.parameters?.compliance ?? 1) * 100)}% compliance</span>`;
     }
 
     el('sumoMetaTitle').textContent = `Eclipse SUMO ${meta.sumo_version || '1.29.0'} · ${activeLabel}`;
     el('sumoMetaSub').textContent = meta.parameters
-      ? `Approach ${meta.parameters.approach_speed_kmh} km/h → Target ${meta.parameters.target_speed_kmh} km/h · Late ${meta.parameters.inner_zone_m} m · Advisory ${meta.parameters.advisory_start_m} m · Mix ${Math.round(meta.parameters.motorcycle_share * 100)}% 2W / ${Math.round(meta.parameters.car_share * 100)}% car / ${Math.round(meta.parameters.truck_share * 100)}% truck`
+      ? `Approach ${meta.parameters.approach_speed_kmh} km/h → Target ${meta.parameters.target_speed_kmh} km/h · Advisory ${meta.parameters.advisory_start_m} m · ${meta.parameters.pedestrians_per_hour ?? 0} pedestrians/h · Mix ${Math.round(meta.parameters.motorcycle_share * 100)}% 2W / ${Math.round(meta.parameters.car_share * 100)}% car / ${Math.round(meta.parameters.truck_share * 100)}% truck`
       : '80 km/h → 30 km/h · Late 45 m · Upstream advisory · 42% motorcycles / 45% cars / 13% trucks';
 
     el('sumoCards').innerHTML = TREATMENTS.map((tr) => {
@@ -763,6 +761,9 @@
             <div class="t-stat"><label>Abrupt Braking</label><b class="${s.hard_braking_vehicles >= 15 ? 'bad' : s.hard_braking_vehicles <= 3 ? 'good' : ''}">${fmt(s.hard_braking_vehicles, 1)} <small>±${fmt(brakeSd, 1)}</small></b></div>
             <div class="t-stat"><label>Moto Braking</label><b>${fmt(s.hard_braking_motorcycles, 1)} <small>veh/run</small></b></div>
             <div class="t-stat"><label>${hwVal !== undefined ? 'TTC<2s / HW<2s' : 'TTC < 2 s'}</label><b>${fmt(ttcVal, 1)}${hwVal !== undefined ? ` <small>/ ${fmt(hwVal, 1)}</small>` : ''}</b></div>
+            <div class="t-stat"><label>Ped crossings / encounters</label><b>${fmt(s.pedestrians_observed_crossing, 1)} <small>/ ${fmt(s.pedestrian_encounter_pairs, 1)}</small></b></div>
+            <div class="t-stat"><label>Pedestrian wait</label><b>${fmt(s.pedestrian_wait_mean_s, 1)} <small>s mean</small></b></div>
+            <div class="t-stat"><label>Fast pedestrian encounters</label><b>${fmt(s.high_speed_pedestrian_pairs, 1)} <small>pairs/run</small></b></div>
           </div>
         </div>
       `;
@@ -786,6 +787,8 @@
           <td class="num-col">${escapeHtml(r.hard_braking_vehicles)}</td>
           <td class="num-col">${escapeHtml(r.hard_braking_motorcycles)}</td>
           <td class="num-col">${escapeHtml(ttcVal)}${hwVal}</td>
+          <td class="num-col">${fmt(r.pedestrians_observed_crossing, 0)} / ${fmt(r.pedestrian_encounter_pairs, 0)}</td>
+          <td class="num-col">${fmt(r.pedestrian_wait_mean_s, 1)} s</td>
         </tr>`);
       });
     }
@@ -794,8 +797,23 @@
         <th>Seed</th><th>Treatment</th><th class="num-col">Measured</th>
         <th class="num-col">Upstream (km/h)</th><th class="num-col">Crossing (km/h)</th>
         <th class="num-col">p85 (km/h)</th><th class="num-col">Abrupt Brake</th>
-        <th class="num-col">Moto Brake</th><th class="num-col">TTC&lt;2s / HW&lt;2s</th>
+        <th class="num-col">Moto Brake</th><th class="num-col">TTC&lt;2s / HW&lt;2s</th><th class="num-col">Ped crossings / encounters</th><th class="num-col">Ped wait</th>
       </tr></thead><tbody>${pRows.join('')}</tbody></table>`;
+
+    const placement = data.placement_sweep;
+    if (placement && placement.candidates) {
+      const rows = placement.candidates.map((r) => `<tr>
+        <th>${fmt(r.advisory_start_m, 0)} m</th>
+        <td>${fmt(r.summary.crossing_speed_p85_kmh, 1)} km/h</td>
+        <td>${fmt(r.summary.hard_braking_vehicles, 1)}</td>
+        <td>${fmt(r.summary.pedestrian_encounter_pairs, 1)} (${fmt(r.stats.pedestrian_encounter_pairs.min, 0)}–${fmt(r.stats.pedestrian_encounter_pairs.max, 0)})</td>
+        <td>${fmt(r.summary.pedestrian_wait_mean_s, 1)} s</td>
+        <td>₹${fmt(r.scenario_cost_inr, 0)}</td>
+        <td>${r.passes_prototype_screen ? 'Pass' : 'Fail'}</td></tr>`).join('');
+      el('sumoPlacement').innerHTML = `<h3>SUMO placement comparison · ${Math.round(Number(placement.compliance) * 100)}% compliance</h3>
+        <p class="tiny-note">${placement.candidates[0]?.seeds || 0} matched seeds per distance. Baseline near-encounters: ${fmt(placement.baseline_summary.pedestrian_encounter_pairs, 1)}/run. ${placement.screening_candidate_m === null ? 'No tested distance passes this prototype screen.' : `Lowest cost passing distance: ${fmt(placement.screening_candidate_m, 0)} m.`} Costs are scenario allowances, not quotations.</p>
+        <table><thead><tr><th>Start</th><th>p85</th><th>Braking/run</th><th>Ped encounters (range)</th><th>Ped wait</th><th>Cost</th><th>Screen</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
   }
 
   /* ================= EXPORTS ================= */

@@ -55,7 +55,7 @@
 
         <div class="preset-row" role="group" aria-label="Sample presets">
           <button type="button" class="preset-btn active" data-preset="sample">Sample Village</button>
-          <button type="button" class="preset-btn" data-preset="sumo_parity">SUMO Parity (100%)</button>
+          <button type="button" class="preset-btn" data-preset="sumo_parity">Full Compliance (100%)</button>
           <button type="button" class="preset-btn" data-preset="nh_fast">NH High-Speed</button>
           <button type="button" class="preset-btn" data-preset="market">Market Crossing</button>
         </div>
@@ -345,8 +345,10 @@
       <div class="treatment-cards" id="sumoCards"></div>
 
       <div class="callout sumo-note">
-        <strong>Why browser numbers differ slightly from SUMO:</strong> The browser tool uses a fast IDM-like JavaScript longitudinal model with continuous reaction offsets so judges can drag sliders instantaneously on any phone. SUMO uses TraCI + Krauss car-following with intersection geometry and 0.5 s discrete steps. Both models show the same qualitative placement trade-off, while exact counts depend on car-following assumptions and compliance.
+        <strong>Why browser and SUMO numbers differ:</strong> The browser counts temporal overlap from independent pedestrian crossing attempts. SUMO routes pedestrians through explicit crossing edges and lets them wait for traffic gaps. It uses TraCI, Krauss car-following and 0.5 s steps. Compare the failure cases; do not treat the two outputs as interchangeable or as measured crashes.
       </div>
+
+      <div id="sumoPlacement" class="table-wrap" style="margin-top:14px"></div>
 
       <details>
         <summary>Inspect verified SUMO per-seed runs &amp; metadata (docs/results.json)</summary>
@@ -409,7 +411,7 @@
       <div class="limits-grid">
         <div class="limit-card">
           <h4>Low Driver Compliance</h4>
-          <p>The legacy SUMO early-advisory baseline assumes 100% compliance. On real highways, signage alone may be ignored by fast vehicles; try setting compliance to 30%–50% above to inspect the p85 spike.</p>
+          <p>The current SUMO snapshot starts at 50% compliance and includes 25%, 50%, 75%, and 100% sensitivity cases. Fast non-compliant vehicles keep the crossing p85 elevated even when average speed falls.</p>
         </div>
         <div class="limit-card">
           <h4>Night, Glare &amp; Visibility</h4>
@@ -461,7 +463,7 @@
   <script src="decision.js?v=ped-1"></script>
   <script src="charts.js?v=ped-1"></script>
   <script src="report-export.js?v=ped-1"></script>
-  <script src="app.js?v=ped-1"></script>
+  <script src="app.js?v=sumo-ped-1"></script>
   <script src="site-data.js?v=ped-1"></script>
   <script src="site-data-ui.js?v=ped-1"></script>
   <script src="chennai-benchmark.js?v=ped-1"></script>
