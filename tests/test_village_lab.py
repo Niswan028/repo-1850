@@ -40,7 +40,7 @@ def test_advisory_target_profile_continuous_and_bounded():
     assert math.isclose(vl.compute_advisory_target_mps(5, v_app, v_tgt, 160, 20), v_tgt)
     # Monotonically decreasing across ramp
     vals = [vl.compute_advisory_target_mps(d, v_app, v_tgt, 160, 20) for d in range(160, 19, -10)]
-    for a, b in zip(vals, vals[1:]):
+    for a, b in zip(vals, vals[1:], strict=False):
         assert a >= b
 
 

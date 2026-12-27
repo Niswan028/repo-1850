@@ -130,7 +130,6 @@ def build_network(
     work: Path,
 ) -> Path:
     v_app = kmh_to_mps(approach_speed_kmh)
-    v_tgt = kmh_to_mps(target_speed_kmh)
     # Place node a/d at advisory_start_m (or at least inner_zone_m + 15)
     outer_split = max(inner_zone_m + 15.0, min(approach_length_m - 20.0, advisory_start_m))
 

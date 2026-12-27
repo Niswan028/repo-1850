@@ -13,7 +13,6 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-
 SOURCE = "https://zenodo.org/records/18341896"
 UPSTREAM_M = 60.0
 DOWNSTREAM_M = 155.0
@@ -33,7 +32,7 @@ def metrics(values):
 
 
 def speed_at(samples, target):
-    for first, second in zip(samples, samples[1:]):
+    for first, second in zip(samples, samples[1:], strict=False):
         t1, x1, v1, flag1 = first
         t2, x2, v2, flag2 = second
         if flag1 == flag2 == 0 and x1 <= target <= x2 and x2 > x1 and 0 < t2 - t1 <= 1:
@@ -51,7 +50,7 @@ def main(source: Path, destination: Path) -> None:
     source_rows = 0
     for row in sheet.iter_rows(min_row=2, values_only=True):
         vehicle_id, vehicle_type, time_s, _, _, x_m, speed_mps, _, _, _, _, flag = row
-        if not isinstance(vehicle_id, int) or not all(isinstance(v, (int, float)) for v in (time_s, x_m, speed_mps)):
+        if not isinstance(vehicle_id, int) or not all(isinstance(v, int | float) for v in (time_s, x_m, speed_mps)):
             continue
         source_rows += 1
         types[vehicle_id] = vehicle_type
