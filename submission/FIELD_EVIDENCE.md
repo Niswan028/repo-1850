@@ -1,0 +1,14 @@
+# Public Field Evidence Register
+
+This register separates **observed road data** from Village Speed Lab's simulated inputs. No public source below is a validation trial of our staged sign design.
+
+| Source and location | Published observations usable as context | Missing for a site-specific model run |
+| --- | --- | --- |
+| [CRRI NH-8 village study, Vav, Gujarat](https://onlinepubs.trb.org/onlinepubs/conferences/2011/RSS/3/Advani%2CM.pdf#page=8) | Four-lane crossing; radar spot-speed *class means* at four points. Car/jeep/van means: 82, 81.5, 83, 84 km/h. Published day crossing total: 760 people. | Raw individual speeds and p85, exact approach/crossing alignment, sign compliance, measured sight distance and full model geometry. |
+| [CRRI NH-8 village study, Pipodara, Gujarat](https://onlinepubs.trb.org/onlinepubs/conferences/2011/RSS/3/Advani%2CM.pdf#page=8) | Six-lane crossing; radar spot-speed *class means* at four points. Car/jeep/van means: 82, 80, 78.2, 81 km/h. Published day crossing total: 769 people. | Raw individual speeds and p85, exact approach/crossing alignment, sign compliance, measured sight distance and full model geometry. |
+| [MoRTH NH-234 DPR, km 31/0 near Abirami College](https://ofbcipher.s3.amazonaws.com/tendersDataFiles/eprocure.gov.in/2018_IHQ_329793_1/DPRMainReportpartI.pdf#page=87) | 51 pedestrians crossed from 16:00 to 17:00 on 21 December 2016. The app can load **only** this hourly demand value. | Exact-crossing speeds, sign compliance, vehicle mix, road width and sight distance. |
+| [Chennai trajectories](https://zenodo.org/records/18341896) | Individual vehicle trajectories for a six-lane urban arterial; used for a held-out **untreated baseline** check. | Village crossing demand and geometry; sign response; pedestrian behavior. |
+
+The CRRI paper's Table 4 contains the speed class means (PDF page 8); Table 7 contains the day crossing totals (PDF page 10). Table 7 notes that some counts are estimated from school closing and evening milk-deposit trips. It is a published **2011** study, not a current traffic survey. Its four-/six-lane NH-8 locations should not be treated as the prototype's single-lane village road. The 760 and 769 totals must not be converted to the prototype's peak pedestrian rate without an hourly profile; the paper provides one, but no model calibration has been performed from it.
+
+**Decision:** These sources establish a real crossing problem and provide transparent demand and speed context. They do not provide a common, recent, raw, site-specific dataset for fitting speed distributions and compliance. The 50% compliance and 80 km/h approach in the SUMO scenario remain **synthetic assumptions**. No placement recommendation or field effectiveness claim follows from these records. The [one-crossing survey plan](FIELD_SURVEY.md) lists the remaining measurements.

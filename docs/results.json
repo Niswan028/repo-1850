@@ -2,7 +2,7 @@
   "metadata": {
     "engine": "eclipse_sumo",
     "sumo_version": "1.29.0",
-    "generated_at_utc": "2026-12-27T08:24:53Z",
+    "generated_at_utc": "2026-12-27T08:57:27Z",
     "disclaimer": "Synthetic scenario proxies only. Not measured crash reduction or real-world effectiveness.",
     "audit_fixes": [
       "Exact km/h to m/s conversion (speed / 3.6)",
@@ -2659,78 +2659,85 @@
     "compliance": 0.5,
     "pedestrians_per_hour": 120.0,
     "baseline_summary": {
-      "upstream_speed_mean_kmh": 79.86,
-      "crossing_speed_mean_kmh": 79.22,
-      "crossing_speed_p85_kmh": 87.64,
-      "vehicles_measured": 60.0,
-      "hard_braking_vehicles": 0.67,
-      "hard_braking_motorcycles": 0.0,
+      "upstream_speed_mean_kmh": 80.72,
+      "crossing_speed_mean_kmh": 80.31,
+      "crossing_speed_p85_kmh": 88.25,
+      "vehicles_measured": 58.8,
+      "hard_braking_vehicles": 0.5,
+      "hard_braking_motorcycles": 0.2,
       "ttc_under_2s_vehicles": 0.0,
-      "short_headway_under_2s_vehicles": 24.67,
-      "pedestrians_generated": 7.33,
-      "pedestrians_observed_crossing": 7.33,
-      "pedestrian_encounter_pairs": 1.33,
-      "high_speed_pedestrian_pairs": 1.33,
-      "pedestrian_wait_mean_s": 18.66
+      "short_headway_under_2s_vehicles": 22.1,
+      "pedestrians_generated": 8.3,
+      "pedestrians_observed_crossing": 8.3,
+      "pedestrian_encounter_pairs": 1.1,
+      "high_speed_pedestrian_pairs": 1.1,
+      "pedestrian_wait_mean_s": 11.75
     },
     "candidates": [
       {
         "advisory_start_m": 100.0,
-        "seeds": 3,
+        "seeds": 10,
         "required_decel_mps2": 2.65,
         "scenario_cost_inr": 6000,
         "passes_prototype_screen": false,
+        "failure_reasons": [
+          "p85 exceeds target + 5 km/h",
+          "more than 2 abrupt-braking vehicles per run",
+          "required deceleration exceeds 2 m/s\u00b2",
+          "pedestrian near-encounters exceed matched baseline",
+          "high-speed pedestrian near-encounters exceed matched baseline"
+        ],
         "summary": {
-          "upstream_speed_mean_kmh": 78.55,
-          "crossing_speed_mean_kmh": 52.31,
-          "crossing_speed_p85_kmh": 76.25,
-          "vehicles_measured": 60.0,
-          "hard_braking_vehicles": 16.67,
-          "hard_braking_motorcycles": 7.67,
+          "upstream_speed_mean_kmh": 79.73,
+          "crossing_speed_mean_kmh": 52.49,
+          "crossing_speed_p85_kmh": 77.7,
+          "vehicles_measured": 58.8,
+          "hard_braking_vehicles": 16.5,
+          "hard_braking_motorcycles": 8.5,
           "ttc_under_2s_vehicles": 0.0,
-          "short_headway_under_2s_vehicles": 30.67,
-          "pedestrians_generated": 7.33,
-          "pedestrians_observed_crossing": 7.33,
-          "pedestrian_encounter_pairs": 3.33,
-          "high_speed_pedestrian_pairs": 3.33,
-          "pedestrian_wait_mean_s": 22.06
+          "short_headway_under_2s_vehicles": 26.9,
+          "pedestrians_generated": 8.3,
+          "pedestrians_observed_crossing": 8.3,
+          "pedestrian_encounter_pairs": 2.4,
+          "high_speed_pedestrian_pairs": 2.4,
+          "pedestrian_wait_mean_s": 14.54
         },
         "stats": {
           "upstream_speed_mean_kmh": {
-            "mean": 78.55,
-            "sd": 2.3,
+            "mean": 79.73,
+            "sd": 1.78,
             "min": 75.99,
-            "max": 80.46
+            "max": 82.51
           },
           "crossing_speed_mean_kmh": {
-            "mean": 52.31,
-            "sd": 7.06,
-            "min": 47.64,
-            "max": 60.43
+            "mean": 52.49,
+            "sd": 5.03,
+            "min": 46.12,
+            "max": 60.69
           },
           "crossing_speed_p85_kmh": {
-            "mean": 76.25,
-            "sd": 6.28,
-            "min": 72.37,
-            "max": 83.49
+            "mean": 77.7,
+            "sd": 5.32,
+            "min": 70.1,
+            "max": 84.33
           },
           "vehicles_measured": {
-            "mean": 60.0,
-            "sd": 10.44,
-            "min": 48.0,
-            "max": 67.0
+            "mean": 58.8,
+            "sd": 8.31,
+            "min": 46.0,
+            "max": 72.0
           },
           "hard_braking_vehicles": {
-            "mean": 16.67,
-            "sd": 8.14,
-            "min": 11.0,
+            "mean": 16.5,
+            "sd": 5.15,
+            "min": 10.0,
             "max": 26.0
           },
           "hard_braking_motorcycles": {
-            "mean": 7.67,
-            "sd": 3.06,
+            "mean": 8.5,
+            "sd": 3.47,
             "min": 5.0,
-            "max": 11.0
+            "max": 16.0
           },
           "ttc_under_2s_vehicles": {
             "mean": 0.0,
@@ -2739,39 +2746,39 @@
             "max": 0.0
           },
           "short_headway_under_2s_vehicles": {
-            "mean": 30.67,
-            "sd": 10.12,
-            "min": 19.0,
+            "mean": 26.9,
+            "sd": 8.23,
+            "min": 15.0,
             "max": 37.0
           },
           "pedestrians_generated": {
-            "mean": 7.33,
-            "sd": 1.53,
-            "min": 6.0,
-            "max": 9.0
+            "mean": 8.3,
+            "sd": 3.06,
+            "min": 5.0,
+            "max": 14.0
           },
           "pedestrians_observed_crossing": {
-            "mean": 7.33,
-            "sd": 1.53,
-            "min": 6.0,
-            "max": 9.0
+            "mean": 8.3,
+            "sd": 3.06,
+            "min": 5.0,
+            "max": 14.0
           },
           "pedestrian_encounter_pairs": {
-            "mean": 3.33,
-            "sd": 2.31,
-            "min": 2.0,
-            "max": 6.0
+            "mean": 2.4,
+            "sd": 2.67,
+            "min": 0.0,
+            "max": 8.0
           },
           "high_speed_pedestrian_pairs": {
-            "mean": 3.33,
-            "sd": 2.31,
-            "min": 2.0,
-            "max": 6.0
+            "mean": 2.4,
+            "sd": 2.67,
+            "min": 0.0,
+            "max": 8.0
           },
           "pedestrian_wait_mean_s": {
-            "mean": 22.06,
-            "sd": 14.23,
-            "min": 12.56,
+            "mean": 14.54,
+            "sd": 8.85,
+            "min": 7.14,
             "max": 38.42
           }
         },
@@ -2826,107 +2833,232 @@
             "pedestrian_encounter_pairs": 2,
             "high_speed_pedestrian_pairs": 2,
             "pedestrian_wait_mean_s": 12.56
+          },
+          {
+            "seed": 4,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 51.04,
+            "upstream_speed_mean_kmh": 80.12,
+            "crossing_speed_p85_kmh": 76.83,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 22,
+            "hard_braking_motorcycles": 16,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 35,
+            "pedestrians_generated": 5,
+            "pedestrians_observed_crossing": 5,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 13.3
+          },
+          {
+            "seed": 5,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 54.37,
+            "upstream_speed_mean_kmh": 82.51,
+            "crossing_speed_p85_kmh": 83.02,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 16,
+            "hard_braking_motorcycles": 10,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 15,
+            "pedestrians_generated": 11,
+            "pedestrians_observed_crossing": 11,
+            "pedestrian_encounter_pairs": 1,
+            "high_speed_pedestrian_pairs": 1,
+            "pedestrian_wait_mean_s": 7.14
+          },
+          {
+            "seed": 6,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 53.29,
+            "upstream_speed_mean_kmh": 78.32,
+            "crossing_speed_p85_kmh": 81.76,
+            "vehicles_measured": 60,
+            "hard_braking_vehicles": 10,
+            "hard_braking_motorcycles": 5,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 31,
+            "pedestrians_generated": 6,
+            "pedestrians_observed_crossing": 6,
+            "pedestrian_encounter_pairs": 2,
+            "high_speed_pedestrian_pairs": 2,
+            "pedestrian_wait_mean_s": 15.42
+          },
+          {
+            "seed": 7,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 53.53,
+            "upstream_speed_mean_kmh": 80.77,
+            "crossing_speed_p85_kmh": 79.12,
+            "vehicles_measured": 62,
+            "hard_braking_vehicles": 19,
+            "hard_braking_motorcycles": 7,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 30,
+            "pedestrians_generated": 14,
+            "pedestrians_observed_crossing": 14,
+            "pedestrian_encounter_pairs": 8,
+            "high_speed_pedestrian_pairs": 8,
+            "pedestrian_wait_mean_s": 14.18
+          },
+          {
+            "seed": 8,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 46.12,
+            "upstream_speed_mean_kmh": 79.23,
+            "crossing_speed_p85_kmh": 70.1,
+            "vehicles_measured": 52,
+            "hard_braking_vehicles": 15,
+            "hard_braking_motorcycles": 7,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 18,
+            "pedestrians_generated": 7,
+            "pedestrians_observed_crossing": 7,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 9.43
+          },
+          {
+            "seed": 9,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 60.69,
+            "upstream_speed_mean_kmh": 81.3,
+            "crossing_speed_p85_kmh": 84.33,
+            "vehicles_measured": 59,
+            "hard_braking_vehicles": 13,
+            "hard_braking_motorcycles": 6,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 20,
+            "pedestrians_generated": 6,
+            "pedestrians_observed_crossing": 6,
+            "pedestrian_encounter_pairs": 3,
+            "high_speed_pedestrian_pairs": 3,
+            "pedestrian_wait_mean_s": 8.58
+          },
+          {
+            "seed": 10,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 48.94,
+            "upstream_speed_mean_kmh": 79.42,
+            "crossing_speed_p85_kmh": 73.14,
+            "vehicles_measured": 57,
+            "hard_braking_vehicles": 20,
+            "hard_braking_motorcycles": 11,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 28,
+            "pedestrians_generated": 12,
+            "pedestrians_observed_crossing": 12,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 11.21
           }
         ]
       },
       {
         "advisory_start_m": 160.0,
-        "seeds": 3,
+        "seeds": 10,
         "required_decel_mps2": 1.52,
         "scenario_cost_inr": 6600,
         "passes_prototype_screen": false,
+        "failure_reasons": [
+          "p85 exceeds target + 5 km/h",
+          "more than 2 abrupt-braking vehicles per run",
+          "pedestrian near-encounters exceed matched baseline",
+          "high-speed pedestrian near-encounters exceed matched baseline"
+        ],
         "summary": {
-          "upstream_speed_mean_kmh": 72.99,
-          "crossing_speed_mean_kmh": 49.99,
-          "crossing_speed_p85_kmh": 73.8,
-          "vehicles_measured": 60.0,
-          "hard_braking_vehicles": 3.33,
-          "hard_braking_motorcycles": 2.67,
-          "ttc_under_2s_vehicles": 0.33,
-          "short_headway_under_2s_vehicles": 30.67,
-          "pedestrians_generated": 7.33,
-          "pedestrians_observed_crossing": 7.33,
-          "pedestrian_encounter_pairs": 3.33,
-          "high_speed_pedestrian_pairs": 3.33,
-          "pedestrian_wait_mean_s": 39.25
+          "upstream_speed_mean_kmh": 73.56,
+          "crossing_speed_mean_kmh": 49.89,
+          "crossing_speed_p85_kmh": 75.96,
+          "vehicles_measured": 58.8,
+          "hard_braking_vehicles": 2.8,
+          "hard_braking_motorcycles": 2.0,
+          "ttc_under_2s_vehicles": 0.1,
+          "short_headway_under_2s_vehicles": 27.5,
+          "pedestrians_generated": 8.3,
+          "pedestrians_observed_crossing": 8.3,
+          "pedestrian_encounter_pairs": 1.9,
+          "high_speed_pedestrian_pairs": 1.9,
+          "pedestrian_wait_mean_s": 24.86
         },
         "stats": {
           "upstream_speed_mean_kmh": {
-            "mean": 72.99,
-            "sd": 2.82,
+            "mean": 73.56,
+            "sd": 2.12,
             "min": 70.56,
-            "max": 76.08
+            "max": 76.44
           },
           "crossing_speed_mean_kmh": {
-            "mean": 49.99,
-            "sd": 7.7,
-            "min": 45.15,
+            "mean": 49.89,
+            "sd": 5.39,
+            "min": 43.04,
             "max": 58.87
           },
           "crossing_speed_p85_kmh": {
-            "mean": 73.8,
-            "sd": 8.59,
+            "mean": 75.96,
+            "sd": 6.12,
             "min": 67.17,
             "max": 83.51
           },
           "vehicles_measured": {
-            "mean": 60.0,
-            "sd": 10.44,
-            "min": 48.0,
-            "max": 67.0
+            "mean": 58.8,
+            "sd": 8.31,
+            "min": 46.0,
+            "max": 72.0
           },
           "hard_braking_vehicles": {
-            "mean": 3.33,
-            "sd": 1.53,
-            "min": 2.0,
-            "max": 5.0
+            "mean": 2.8,
+            "sd": 1.69,
+            "min": 1.0,
+            "max": 6.0
           },
           "hard_braking_motorcycles": {
-            "mean": 2.67,
-            "sd": 1.15,
-            "min": 2.0,
-            "max": 4.0
+            "mean": 2.0,
+            "sd": 1.41,
+            "min": 1.0,
+            "max": 5.0
           },
           "ttc_under_2s_vehicles": {
-            "mean": 0.33,
-            "sd": 0.58,
+            "mean": 0.1,
+            "sd": 0.32,
             "min": 0.0,
             "max": 1.0
           },
           "short_headway_under_2s_vehicles": {
-            "mean": 30.67,
-            "sd": 10.12,
-            "min": 19.0,
+            "mean": 27.5,
+            "sd": 7.76,
+            "min": 17.0,
             "max": 37.0
           },
           "pedestrians_generated": {
-            "mean": 7.33,
-            "sd": 1.53,
-            "min": 6.0,
-            "max": 9.0
+            "mean": 8.3,
+            "sd": 3.06,
+            "min": 5.0,
+            "max": 14.0
           },
           "pedestrians_observed_crossing": {
-            "mean": 7.33,
-            "sd": 1.53,
-            "min": 6.0,
-            "max": 9.0
+            "mean": 8.3,
+            "sd": 3.06,
+            "min": 5.0,
+            "max": 14.0
           },
           "pedestrian_encounter_pairs": {
-            "mean": 3.33,
-            "sd": 3.51,
+            "mean": 1.9,
+            "sd": 2.23,
             "min": 0.0,
             "max": 7.0
           },
           "high_speed_pedestrian_pairs": {
-            "mean": 3.33,
-            "sd": 3.51,
+            "mean": 1.9,
+            "sd": 2.23,
             "min": 0.0,
             "max": 7.0
           },
           "pedestrian_wait_mean_s": {
-            "mean": 39.25,
-            "sd": 21.66,
-            "min": 21.83,
+            "mean": 24.86,
+            "sd": 16.37,
+            "min": 7.09,
             "max": 63.5
           }
         },
@@ -2981,65 +3113,187 @@
             "pedestrian_encounter_pairs": 0,
             "high_speed_pedestrian_pairs": 0,
             "pedestrian_wait_mean_s": 21.83
+          },
+          {
+            "seed": 4,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 48.22,
+            "upstream_speed_mean_kmh": 73.6,
+            "crossing_speed_p85_kmh": 75.87,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 35,
+            "pedestrians_generated": 5,
+            "pedestrians_observed_crossing": 5,
+            "pedestrian_encounter_pairs": 1,
+            "high_speed_pedestrian_pairs": 1,
+            "pedestrian_wait_mean_s": 14.1
+          },
+          {
+            "seed": 5,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 51.08,
+            "upstream_speed_mean_kmh": 76.44,
+            "crossing_speed_p85_kmh": 80.59,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 6,
+            "hard_braking_motorcycles": 5,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 17,
+            "pedestrians_generated": 11,
+            "pedestrians_observed_crossing": 11,
+            "pedestrian_encounter_pairs": 1,
+            "high_speed_pedestrian_pairs": 1,
+            "pedestrian_wait_mean_s": 7.09
+          },
+          {
+            "seed": 6,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 51.34,
+            "upstream_speed_mean_kmh": 72.64,
+            "crossing_speed_p85_kmh": 81.77,
+            "vehicles_measured": 60,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 31,
+            "pedestrians_generated": 6,
+            "pedestrians_observed_crossing": 6,
+            "pedestrian_encounter_pairs": 2,
+            "high_speed_pedestrian_pairs": 2,
+            "pedestrian_wait_mean_s": 15.58
+          },
+          {
+            "seed": 7,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 50.46,
+            "upstream_speed_mean_kmh": 74.15,
+            "crossing_speed_p85_kmh": 76.46,
+            "vehicles_measured": 62,
+            "hard_braking_vehicles": 4,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 31,
+            "pedestrians_generated": 14,
+            "pedestrians_observed_crossing": 14,
+            "pedestrian_encounter_pairs": 4,
+            "high_speed_pedestrian_pairs": 4,
+            "pedestrian_wait_mean_s": 26.57
+          },
+          {
+            "seed": 8,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 43.04,
+            "upstream_speed_mean_kmh": 71.4,
+            "crossing_speed_p85_kmh": 68.36,
+            "vehicles_measured": 52,
+            "hard_braking_vehicles": 1,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 19,
+            "pedestrians_generated": 7,
+            "pedestrians_observed_crossing": 7,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 11.93
+          },
+          {
+            "seed": 9,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 58.58,
+            "upstream_speed_mean_kmh": 76.27,
+            "crossing_speed_p85_kmh": 82.91,
+            "vehicles_measured": 59,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 2,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 21,
+            "pedestrians_generated": 6,
+            "pedestrians_observed_crossing": 6,
+            "pedestrian_encounter_pairs": 1,
+            "high_speed_pedestrian_pairs": 1,
+            "pedestrian_wait_mean_s": 36.33
+          },
+          {
+            "seed": 10,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 46.23,
+            "upstream_speed_mean_kmh": 72.13,
+            "crossing_speed_p85_kmh": 72.28,
+            "vehicles_measured": 57,
+            "hard_braking_vehicles": 1,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 29,
+            "pedestrians_generated": 12,
+            "pedestrians_observed_crossing": 12,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 19.25
           }
         ]
       },
       {
         "advisory_start_m": 260.0,
-        "seeds": 3,
+        "seeds": 10,
         "required_decel_mps2": 0.88,
         "scenario_cost_inr": 7600,
         "passes_prototype_screen": false,
+        "failure_reasons": [
+          "p85 exceeds target + 5 km/h"
+        ],
         "summary": {
-          "upstream_speed_mean_kmh": 65.6,
-          "crossing_speed_mean_kmh": 47.31,
-          "crossing_speed_p85_kmh": 73.27,
-          "vehicles_measured": 60.0,
-          "hard_braking_vehicles": 2.0,
-          "hard_braking_motorcycles": 1.67,
+          "upstream_speed_mean_kmh": 65.5,
+          "crossing_speed_mean_kmh": 47.16,
+          "crossing_speed_p85_kmh": 74.54,
+          "vehicles_measured": 58.8,
+          "hard_braking_vehicles": 1.5,
+          "hard_braking_motorcycles": 0.9,
           "ttc_under_2s_vehicles": 0.0,
-          "short_headway_under_2s_vehicles": 31.67,
-          "pedestrians_generated": 7.33,
-          "pedestrians_observed_crossing": 7.33,
-          "pedestrian_encounter_pairs": 1.0,
-          "high_speed_pedestrian_pairs": 1.0,
-          "pedestrian_wait_mean_s": 34.35
+          "short_headway_under_2s_vehicles": 29.2,
+          "pedestrians_generated": 8.3,
+          "pedestrians_observed_crossing": 8.3,
+          "pedestrian_encounter_pairs": 0.8,
+          "high_speed_pedestrian_pairs": 0.8,
+          "pedestrian_wait_mean_s": 29.93
         },
         "stats": {
           "upstream_speed_mean_kmh": {
-            "mean": 65.6,
-            "sd": 4.24,
-            "min": 62.71,
+            "mean": 65.5,
+            "sd": 3.09,
+            "min": 61.12,
             "max": 70.46
           },
           "crossing_speed_mean_kmh": {
-            "mean": 47.31,
-            "sd": 8.3,
-            "min": 42.03,
+            "mean": 47.16,
+            "sd": 5.69,
+            "min": 39.71,
             "max": 56.88
           },
           "crossing_speed_p85_kmh": {
-            "mean": 73.27,
-            "sd": 9.4,
-            "min": 64.79,
-            "max": 83.38
+            "mean": 74.54,
+            "sd": 9.57,
+            "min": 54.84,
+            "max": 87.05
           },
           "vehicles_measured": {
-            "mean": 60.0,
-            "sd": 10.44,
-            "min": 48.0,
-            "max": 67.0
+            "mean": 58.8,
+            "sd": 8.31,
+            "min": 46.0,
+            "max": 72.0
           },
           "hard_braking_vehicles": {
-            "mean": 2.0,
-            "sd": 1.0,
-            "min": 1.0,
+            "mean": 1.5,
+            "sd": 0.97,
+            "min": 0.0,
             "max": 3.0
           },
           "hard_braking_motorcycles": {
-            "mean": 1.67,
-            "sd": 1.15,
-            "min": 1.0,
+            "mean": 0.9,
+            "sd": 0.99,
+            "min": 0.0,
             "max": 3.0
           },
           "ttc_under_2s_vehicles": {
@@ -3049,39 +3303,39 @@
             "max": 0.0
           },
           "short_headway_under_2s_vehicles": {
-            "mean": 31.67,
-            "sd": 12.74,
+            "mean": 29.2,
+            "sd": 8.28,
             "min": 17.0,
             "max": 40.0
           },
           "pedestrians_generated": {
-            "mean": 7.33,
-            "sd": 1.53,
-            "min": 6.0,
-            "max": 9.0
+            "mean": 8.3,
+            "sd": 3.06,
+            "min": 5.0,
+            "max": 14.0
           },
           "pedestrians_observed_crossing": {
-            "mean": 7.33,
-            "sd": 1.53,
-            "min": 6.0,
-            "max": 9.0
+            "mean": 8.3,
+            "sd": 3.06,
+            "min": 5.0,
+            "max": 14.0
           },
           "pedestrian_encounter_pairs": {
-            "mean": 1.0,
-            "sd": 1.73,
+            "mean": 0.8,
+            "sd": 1.23,
             "min": 0.0,
             "max": 3.0
           },
           "high_speed_pedestrian_pairs": {
-            "mean": 1.0,
-            "sd": 1.73,
+            "mean": 0.8,
+            "sd": 1.23,
             "min": 0.0,
             "max": 3.0
           },
           "pedestrian_wait_mean_s": {
-            "mean": 34.35,
-            "sd": 20.76,
-            "min": 22.29,
+            "mean": 29.93,
+            "sd": 11.92,
+            "min": 14.32,
             "max": 58.33
           }
         },
@@ -3136,107 +3390,231 @@
             "pedestrian_encounter_pairs": 0,
             "high_speed_pedestrian_pairs": 0,
             "pedestrian_wait_mean_s": 22.44
+          },
+          {
+            "seed": 4,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 45.05,
+            "upstream_speed_mean_kmh": 65.21,
+            "crossing_speed_p85_kmh": 74.57,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 39,
+            "pedestrians_generated": 5,
+            "pedestrians_observed_crossing": 5,
+            "pedestrian_encounter_pairs": 1,
+            "high_speed_pedestrian_pairs": 1,
+            "pedestrian_wait_mean_s": 33.6
+          },
+          {
+            "seed": 5,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 47.67,
+            "upstream_speed_mean_kmh": 67.52,
+            "crossing_speed_p85_kmh": 79.11,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 1,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 19,
+            "pedestrians_generated": 11,
+            "pedestrians_observed_crossing": 11,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 14.32
+          },
+          {
+            "seed": 6,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 50.3,
+            "upstream_speed_mean_kmh": 65.31,
+            "crossing_speed_p85_kmh": 87.05,
+            "vehicles_measured": 60,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 30,
+            "pedestrians_generated": 6,
+            "pedestrians_observed_crossing": 6,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 20.92
+          },
+          {
+            "seed": 7,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 47.7,
+            "upstream_speed_mean_kmh": 66.1,
+            "crossing_speed_p85_kmh": 77.11,
+            "vehicles_measured": 62,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 32,
+            "pedestrians_generated": 14,
+            "pedestrians_observed_crossing": 14,
+            "pedestrian_encounter_pairs": 3,
+            "high_speed_pedestrian_pairs": 3,
+            "pedestrian_wait_mean_s": 32.54
+          },
+          {
+            "seed": 8,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 39.71,
+            "upstream_speed_mean_kmh": 61.12,
+            "crossing_speed_p85_kmh": 54.84,
+            "vehicles_measured": 52,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 23,
+            "pedestrians_generated": 7,
+            "pedestrians_observed_crossing": 7,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 32.86
+          },
+          {
+            "seed": 9,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 55.6,
+            "upstream_speed_mean_kmh": 69.98,
+            "crossing_speed_p85_kmh": 82.1,
+            "vehicles_measured": 59,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 24,
+            "pedestrians_generated": 6,
+            "pedestrians_observed_crossing": 6,
+            "pedestrian_encounter_pairs": 1,
+            "high_speed_pedestrian_pairs": 1,
+            "pedestrian_wait_mean_s": 31.58
+          },
+          {
+            "seed": 10,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 43.69,
+            "upstream_speed_mean_kmh": 63.02,
+            "crossing_speed_p85_kmh": 70.81,
+            "vehicles_measured": 57,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 2,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 30,
+            "pedestrians_generated": 12,
+            "pedestrians_observed_crossing": 12,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 30.46
           }
         ]
       },
       {
         "advisory_start_m": 320.0,
-        "seeds": 3,
+        "seeds": 10,
         "required_decel_mps2": 0.71,
         "scenario_cost_inr": 8200,
         "passes_prototype_screen": false,
+        "failure_reasons": [
+          "p85 exceeds target + 5 km/h",
+          "pedestrian near-encounters exceed matched baseline",
+          "high-speed pedestrian near-encounters exceed matched baseline"
+        ],
         "summary": {
-          "upstream_speed_mean_kmh": 62.04,
-          "crossing_speed_mean_kmh": 45.94,
-          "crossing_speed_p85_kmh": 69.48,
-          "vehicles_measured": 60.0,
-          "hard_braking_vehicles": 1.33,
-          "hard_braking_motorcycles": 1.0,
-          "ttc_under_2s_vehicles": 0.33,
-          "short_headway_under_2s_vehicles": 33.0,
-          "pedestrians_generated": 7.33,
-          "pedestrians_observed_crossing": 7.33,
-          "pedestrian_encounter_pairs": 1.67,
-          "high_speed_pedestrian_pairs": 1.67,
-          "pedestrian_wait_mean_s": 35.06
+          "upstream_speed_mean_kmh": 62.05,
+          "crossing_speed_mean_kmh": 45.77,
+          "crossing_speed_p85_kmh": 71.86,
+          "vehicles_measured": 58.8,
+          "hard_braking_vehicles": 1.1,
+          "hard_braking_motorcycles": 0.5,
+          "ttc_under_2s_vehicles": 0.1,
+          "short_headway_under_2s_vehicles": 30.1,
+          "pedestrians_generated": 8.3,
+          "pedestrians_observed_crossing": 8.3,
+          "pedestrian_encounter_pairs": 1.2,
+          "high_speed_pedestrian_pairs": 1.2,
+          "pedestrian_wait_mean_s": 30.44
         },
         "stats": {
           "upstream_speed_mean_kmh": {
-            "mean": 62.04,
-            "sd": 5.04,
-            "min": 58.49,
+            "mean": 62.05,
+            "sd": 3.55,
+            "min": 57.31,
             "max": 67.81
           },
           "crossing_speed_mean_kmh": {
-            "mean": 45.94,
-            "sd": 8.68,
-            "min": 40.16,
+            "mean": 45.77,
+            "sd": 5.76,
+            "min": 38.17,
             "max": 55.93
           },
           "crossing_speed_p85_kmh": {
-            "mean": 69.48,
-            "sd": 11.91,
-            "min": 59.34,
+            "mean": 71.86,
+            "sd": 11.62,
+            "min": 46.56,
             "max": 82.6
           },
           "vehicles_measured": {
-            "mean": 60.0,
-            "sd": 10.44,
-            "min": 48.0,
-            "max": 67.0
+            "mean": 58.8,
+            "sd": 8.31,
+            "min": 46.0,
+            "max": 72.0
           },
           "hard_braking_vehicles": {
-            "mean": 1.33,
-            "sd": 1.53,
+            "mean": 1.1,
+            "sd": 1.1,
             "min": 0.0,
             "max": 3.0
           },
           "hard_braking_motorcycles": {
-            "mean": 1.0,
-            "sd": 1.73,
+            "mean": 0.5,
+            "sd": 0.97,
             "min": 0.0,
             "max": 3.0
           },
           "ttc_under_2s_vehicles": {
-            "mean": 0.33,
-            "sd": 0.58,
+            "mean": 0.1,
+            "sd": 0.32,
             "min": 0.0,
             "max": 1.0
           },
           "short_headway_under_2s_vehicles": {
-            "mean": 33.0,
-            "sd": 13.08,
+            "mean": 30.1,
+            "sd": 8.49,
             "min": 18.0,
             "max": 42.0
           },
           "pedestrians_generated": {
-            "mean": 7.33,
-            "sd": 1.53,
-            "min": 6.0,
-            "max": 9.0
+            "mean": 8.3,
+            "sd": 3.06,
+            "min": 5.0,
+            "max": 14.0
           },
           "pedestrians_observed_crossing": {
-            "mean": 7.33,
-            "sd": 1.53,
-            "min": 6.0,
-            "max": 9.0
+            "mean": 8.3,
+            "sd": 3.06,
+            "min": 5.0,
+            "max": 14.0
           },
           "pedestrian_encounter_pairs": {
-            "mean": 1.67,
-            "sd": 2.08,
+            "mean": 1.2,
+            "sd": 1.55,
             "min": 0.0,
             "max": 4.0
           },
           "high_speed_pedestrian_pairs": {
-            "mean": 1.67,
-            "sd": 2.08,
+            "mean": 1.2,
+            "sd": 1.55,
             "min": 0.0,
             "max": 4.0
           },
           "pedestrian_wait_mean_s": {
-            "mean": 35.06,
-            "sd": 18.15,
-            "min": 22.83,
+            "mean": 30.44,
+            "sd": 10.7,
+            "min": 16.41,
             "max": 55.92
           }
         },
@@ -3291,6 +3669,125 @@
             "pedestrian_encounter_pairs": 0,
             "high_speed_pedestrian_pairs": 0,
             "pedestrian_wait_mean_s": 22.83
+          },
+          {
+            "seed": 4,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 43.57,
+            "upstream_speed_mean_kmh": 61.59,
+            "crossing_speed_p85_kmh": 74.41,
+            "vehicles_measured": 72,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 39,
+            "pedestrians_generated": 5,
+            "pedestrians_observed_crossing": 5,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 34.4
+          },
+          {
+            "seed": 5,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 46.29,
+            "upstream_speed_mean_kmh": 64.02,
+            "crossing_speed_p85_kmh": 78.38,
+            "vehicles_measured": 46,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 19,
+            "pedestrians_generated": 11,
+            "pedestrians_observed_crossing": 11,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 16.41
+          },
+          {
+            "seed": 6,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 49.13,
+            "upstream_speed_mean_kmh": 61.69,
+            "crossing_speed_p85_kmh": 81.95,
+            "vehicles_measured": 60,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 31,
+            "pedestrians_generated": 6,
+            "pedestrians_observed_crossing": 6,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 21.67
+          },
+          {
+            "seed": 7,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 46.22,
+            "upstream_speed_mean_kmh": 62.66,
+            "crossing_speed_p85_kmh": 75.98,
+            "vehicles_measured": 62,
+            "hard_braking_vehicles": 1,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 34,
+            "pedestrians_generated": 14,
+            "pedestrians_observed_crossing": 14,
+            "pedestrian_encounter_pairs": 3,
+            "high_speed_pedestrian_pairs": 3,
+            "pedestrian_wait_mean_s": 32.61
+          },
+          {
+            "seed": 8,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 38.17,
+            "upstream_speed_mean_kmh": 57.31,
+            "crossing_speed_p85_kmh": 46.56,
+            "vehicles_measured": 52,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 1,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 24,
+            "pedestrians_generated": 7,
+            "pedestrians_observed_crossing": 7,
+            "pedestrian_encounter_pairs": 3,
+            "high_speed_pedestrian_pairs": 3,
+            "pedestrian_wait_mean_s": 32.79
+          },
+          {
+            "seed": 9,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 53.76,
+            "upstream_speed_mean_kmh": 67.49,
+            "crossing_speed_p85_kmh": 82.16,
+            "vehicles_measured": 59,
+            "hard_braking_vehicles": 2,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 25,
+            "pedestrians_generated": 6,
+            "pedestrians_observed_crossing": 6,
+            "pedestrian_encounter_pairs": 1,
+            "high_speed_pedestrian_pairs": 1,
+            "pedestrian_wait_mean_s": 32.5
+          },
+          {
+            "seed": 10,
+            "compliance": 0.5,
+            "crossing_speed_mean_kmh": 42.75,
+            "upstream_speed_mean_kmh": 59.67,
+            "crossing_speed_p85_kmh": 70.71,
+            "vehicles_measured": 57,
+            "hard_braking_vehicles": 0,
+            "hard_braking_motorcycles": 0,
+            "ttc_under_2s_vehicles": 0,
+            "short_headway_under_2s_vehicles": 30,
+            "pedestrians_generated": 12,
+            "pedestrians_observed_crossing": 12,
+            "pedestrian_encounter_pairs": 0,
+            "high_speed_pedestrian_pairs": 0,
+            "pedestrian_wait_mean_s": 28.88
           }
         ]
       }

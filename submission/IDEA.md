@@ -1,33 +1,51 @@
-# Village Speed Lab — Place the Slowdown Before the Crossing
+# Village Speed Lab — A Speed-Sign Decision That Can Say “No”
 
-**Theme:** Safer Speeds on Rural Roads and Highways · Road Safety Innovation Challenge 2027  
-**Live prototype:** https://niswan028.github.io/repo-1850/  
-**Source & reproducible SUMO experiment:** https://github.com/Niswan028/repo-1850
+**Theme:** Safer Speeds on Rural Roads and Highways · Road Safety Innovation Challenge 2027
+**Working prototype:** https://niswan028.github.io/repo-1850/
+**Reproducible code and results:** https://github.com/Niswan028/repo-1850
 
-## Problem
-On rural highways passing through Indian villages, high-speed traffic meets a pedestrian crossing with very little warning. Placing a `30 km/h` restriction too close to the crossing can reduce speed only after abrupt braking — creating rear-end conflict and instability risk for motorcycles in mixed traffic.
+## The problem
 
-## Solution
-**Village Speed Lab** is an open, working decision-screening tool that helps a road engineer test *where* a speed advisory should begin before installing signage or markings.
+A village crossing on a fast rural road needs more than a sign that looks correctly placed. Some drivers ignore signs; others brake sharply; pedestrians may wait for gaps or face approaching vehicles. Installing a staged advisory without checking these trade-offs can create a false sense of safety. The decision for a road engineer is: **which upstream placement, if any, merits field review?**
 
-- **Interactive web prototype (Browser Exploratory Model):** Engineers adjust approach speed, target crossing speed, crossing zone length, advisory start distance, traffic volume, motorcycle share, driver compliance (`0%–100%`), and random seeds, watch three treatments side by side on identical traffic demand, plot speed vs. distance and abrupt-braking locations, sweep candidate start distances, and export a printable PDF/HTML screening report with a field-validation checklist.
-- **Verified offline benchmark (Eclipse SUMO 1.29.0):** `village_lab.py` reproduces the same three-treatment experiment in microscopic simulation via TraCI and saves verified outputs separately in `docs/results.json`. The hosted site clearly labels browser calculations as exploratory and never presents them as SUMO output.
+The [NHAI Road Safety Audit Manual](https://nhai.gov.in/nhai/sites/default/files/2019-02/Road_Safety_Audit_Manual.pdf#page=66) cautions that crossings on high-speed roads need adequate advance warning and that low driver compliance can undermine priority-based pedestrian crossings.
 
-## Verified Evidence (Synthetic Proxies Only)
-The supplied challenge brief reports **70.8%** of Indian road deaths in 2024 occurred in rural areas and overspeeding was linked to roughly **70%** of crashes.
+## What we built
 
-In our audited 10-seed Eclipse SUMO experiment (`80 → 30 km/h`, `45 m` late zone vs. `160 m` upstream advisory, synthetic mix `42%` motorcycles / `45%` cars / `13%` trucks, `100%` compliance):
-- **No treatment:** `80.33 ± 1.93 km/h` mean (`p85 = 88.47 km/h`), `0.0` abrupt-braking vehicles, `21.2` short-headway (`< 2 s`) vehicles.
-- **Late slowdown (45 m):** `35.72 ± 1.31 km/h` mean (`p85 = 45.54 km/h`), **`56.4 ± 7.63` abrupt-braking vehicles** (`24.5` motorcycles), `23.2` short-headway vehicles.
-- **Early staged advisory (160 m):** `34.22 ± 0.45 km/h` mean (`p85 = 35.76 km/h`), **`0.6 ± 0.52` abrupt-braking vehicles** (`0.4` motorcycles), `24.4` short-headway vehicles.
+Village Speed Lab is a working, mobile-friendly screening tool with two visibly separate models:
 
-In 5-seed compliance sensitivity runs, **`50%` compliance** lowers early-advisory mean speed to `49.87 km/h` but leaves **p85 at `79.34 km/h`** (and at `0%` compliance both treatments match the `80.29 km/h` baseline exactly).
+- The **browser exploratory model** lets an engineer change approach and target speeds, mixed-traffic volume, pedestrian demand, crossing width, sight distance, compliance, sign distance, and cost assumptions. It animates matched vehicle and pedestrian arrivals, compares three treatments, runs a 25/50/75% compliance check, shows per-seed ranges, and exports a screening report.
+- The **Eclipse SUMO 1.29.0 experiment** runs actual pedestrian trips through explicit crossing edges. Its vehicles and pedestrians are seeded identically across treatments. It records speed, abrupt braking, pedestrian near-encounters, pedestrian waiting, a compliance sensitivity analysis, and four sign placements. Its checked-in output is separate from browser calculations.
+- The **decision gate** can withhold placement. A failing screen names the failed speed, braking, deceleration, or pedestrian-exposure conditions; it does not turn a simulated result into a road-authority approval.
 
-## What This Prototype Does NOT Claim
-These are **synthetic simulation proxies**, not real-world observations. We do **not** claim measured crash reduction, lives saved, pedestrian injury prediction, or automatic "safe to deploy" decisions. Model predictions can break down under low compliance, night/glare, wet pavement, grades/curves, uncalibrated mixed traffic, overtaking, and pedestrian crossing behavior.
+**Novelty and safety pathway:** This is a placement decision that can reject a sign-only intervention when partial compliance or pedestrian exposure makes it weak. It checks the fast-speed tail and braking alongside pedestrian movement, then shows the engineer exactly which condition failed. The intended road-safety outcome is fewer high-speed approaches to pedestrian crossings without inducing severe braking; no crash or injury reduction has been measured.
 
-## Published Indian Field Context
-A [PMGSY-hosted before-and-after rural-road study](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27) reports spot speeds for seven named Gujarat sites after signage and road-furniture improvements. Mean speeds declined at six sites, while Palsana Baleshwar rose from 24.2 to 30.8 km/h. This is external context showing why outcomes must be checked site by site. These roads and treatments are different from our synthetic village crossing, and the published aggregate table cannot validate our model.
+**User and feasibility:** A road authority, concessionaire, or safety-audit engineer can run the hosted static app on a phone or laptop with no account or device installation. SUMO results can be reproduced from the repository. A site-specific recommendation still needs a field survey and professional review; the product does not control traffic signals or install signs automatically.
 
-## Path to Real-World Pilot
-Partner with one state highway or NH concessionaire to survey a single village crossing, collect classified counts and day/night speeds by vehicle class, calibrate the simulator, run compliance sensitivity, conduct an engineer/IRC review, and trial low-cost reflective signage and markings before/after evaluation.
+## The result judges should examine
+
+The primary SUMO scenario is **synthetic**: 80 km/h approach, 30 km/h target, 120 pedestrian departures/hour, 42% motorcycles, 45% cars, 13% trucks, and **50% driver compliance**. Ten matched seeds give:
+
+| Treatment | Crossing p85 | Abrupt-braking vehicles/run | Pedestrian near-encounters/run | Mean pedestrian wait |
+| --- | ---: | ---: | ---: | ---: |
+| No treatment | 88.25 km/h | 0.5 | 1.1 | 11.75 s |
+| Late 45 m slowdown | 78.91 km/h | 35.7 | 1.8 | 17.95 s |
+| Early 160 m advisory | 75.96 km/h | 2.8 | 1.9 | 24.86 s |
+
+The early advisory reduces the speed tail and harsh braking relative to the late zone, **but it increases modeled pedestrian encounters and waiting relative to no treatment**. In the separate **ten-seed** SUMO placement sweep at 50% compliance, **none of 100, 160, 260, or 320 m passes** the prototype screen. At 260 m, near-encounters fall to 0.8/run against a matched baseline of 1.1, yet p85 remains 74.54 km/h against the 35 km/h screen. The output therefore withholds a sign-placement recommendation and directs the engineer to measure the real crossing and assess stronger speed-control or pedestrian treatments. Ten seeds still give limited precision for rare encounters; the tool shows ranges and per-seed rows instead of claiming certainty.
+
+These encounter counts are a **near-time proxy**: a vehicle is within two seconds of the crossing while a pedestrian occupies a SUMO crossing edge. They are not crashes or predicted injuries. The installed-sign and survey costs are editable scenario allowances, not contractor quotes. See the [raw runs and placement failure reasons](../docs/results.json) and [SUMO implementation](../village_lab.py).
+
+## Evidence boundary and real crossing
+
+A [MoRTH corridor DPR](https://ofbcipher.s3.amazonaws.com/tendersDataFiles/eprocure.gov.in/2018_IHQ_329793_1/DPRMainReportpartI.pdf#page=87) reports **51 pedestrians crossing in the 16:00–17:00 hour** at NH-234 km 31/0 near Abirami College on 21 December 2016. The prototype can load that observed count. The same record does **not** provide exact-crossing approach speeds, vehicle mix, width, sight distance, or driver compliance. We have **not** invented those values or issued a site-specific placement for that crossing.
+
+A separate [Central Road Research Institute study of NH-8 at Vav and Pipodara, Gujarat](https://onlinepubs.trb.org/onlinepubs/conferences/2011/RSS/3/Advani%2CM.pdf#page=8) reports **same-location radar spot-speed summaries and pedestrian crossing counts**. At Vav, the authors report 760 crossings over the surveyed day and mean car/jeep/van speeds of 81.5–84 km/h across four observation points; at Pipodara, they report 769 crossings and corresponding vehicle-class means of 78.2–82 km/h. This is stronger real-world evidence that fast traffic and village crossing demand coexist at the *same* sites. It is an older, four-/six-lane highway study, not a survey of this prototype's single-lane scenario; the paper does not supply raw vehicle speeds, measured sign compliance, or the site inputs needed to calibrate and validate our intervention. We therefore use it as a **published problem anchor**, not a passing placement result. See the [field evidence register](FIELD_EVIDENCE.md).
+
+The [Chennai trajectory check](../docs/chennai-comparison.json) tests only the **untreated speed baseline** on an urban arterial. It does not validate a village intervention or pedestrian outcomes. The [Gujarat before/after study](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27) is external context from different roads and treatments, not validation of this design.
+
+## What is needed for deployment
+
+At one actual village crossing, obtain raw approach and crossing spot speeds, classified vehicle flow, pedestrian crossings and gap waiting, observed driver compliance, road width, and sign sight distance. Calibrate the untreated baseline on training observations, check it on untouched observations, rerun compliance and placement scenarios, and have a road-safety engineer review any physical measure and a before/after pilot. **Published vehicle-class mean speeds exist for Vav and Pipodara; raw site speeds and measured sign compliance needed for this model are not available in this submission.**
+
+The [one-crossing measurement plan](FIELD_SURVEY.md) specifies the data fields, minimum prototype sample gate, and review sequence.

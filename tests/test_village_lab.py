@@ -66,6 +66,15 @@ def test_pedestrian_demand_and_route_are_reproducible(tmp_path):
     assert '<walk edges="n_j j_s"' in xml or '<walk edges="s_j j_n"' in xml
 
 
+def test_placement_failures_are_explicit():
+    baseline = {"pedestrian_encounter_pairs": 1.0, "high_speed_pedestrian_pairs": 1.0}
+    candidate = {"crossing_speed_p85_kmh": 72.0, "hard_braking_vehicles": 3.0,
+                 "pedestrian_encounter_pairs": 2.0, "high_speed_pedestrian_pairs": 2.0}
+    reasons = vl.placement_failure_reasons(candidate, baseline, 30.0, 2.5)
+    assert len(reasons) == 5
+    assert "pedestrian near-encounters exceed matched baseline" in reasons
+
+
 def test_summarize_rows_computes_mean_sd_min_max():
     rows = [
         {
@@ -146,6 +155,13 @@ def test_results_json_schema_and_invariants():
     placement = data["placement_sweep"]
     assert len(placement["candidates"]) >= 3
     assert all(row["summary"]["pedestrian_encounter_pairs"] is not None for row in placement["candidates"])
+    assert all(row["passes_prototype_screen"] == (not row["failure_reasons"])
+               for row in placement["candidates"])
+    for row in placement["candidates"]:
+        assert row["failure_reasons"] == vl.placement_failure_reasons(
+            row["summary"], placement["baseline_summary"],
+            data["metadata"]["parameters"]["target_speed_kmh"], row["required_decel_mps2"]
+        )
 
 
 def test_validate_config_accepts_defaults():

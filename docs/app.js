@@ -678,7 +678,7 @@
   /* ================= VERIFIED SUMO BENCHMARK ================= */
 
   function loadSumoBenchmark() {
-    fetch('results.json?v=sumo-ped-1')
+    fetch('results.json?v=sumo-ped-2')
       .then((r) => {
         if (!r.ok) throw new Error('HTTP ' + r.status + ' loading results.json');
         return r.json();
@@ -809,10 +809,11 @@
         <td>${fmt(r.summary.pedestrian_encounter_pairs, 1)} (${fmt(r.stats.pedestrian_encounter_pairs.min, 0)}–${fmt(r.stats.pedestrian_encounter_pairs.max, 0)})</td>
         <td>${fmt(r.summary.pedestrian_wait_mean_s, 1)} s</td>
         <td>₹${fmt(r.scenario_cost_inr, 0)}</td>
-        <td>${r.passes_prototype_screen ? 'Pass' : 'Fail'}</td></tr>`).join('');
+        <td>${r.passes_prototype_screen ? 'Pass' : 'Fail'}</td>
+        <td>${escapeHtml((r.failure_reasons || []).join('; ') || 'None')}</td></tr>`).join('');
       el('sumoPlacement').innerHTML = `<h3>SUMO placement comparison · ${Math.round(Number(placement.compliance) * 100)}% compliance</h3>
-        <p class="tiny-note">${placement.candidates[0]?.seeds || 0} matched seeds per distance. Baseline near-encounters: ${fmt(placement.baseline_summary.pedestrian_encounter_pairs, 1)}/run. ${placement.screening_candidate_m === null ? 'No tested distance passes this prototype screen.' : `Lowest cost passing distance: ${fmt(placement.screening_candidate_m, 0)} m.`} Costs are scenario allowances, not quotations.</p>
-        <table><thead><tr><th>Start</th><th>p85</th><th>Braking/run</th><th>Ped encounters (range)</th><th>Ped wait</th><th>Cost</th><th>Screen</th></tr></thead><tbody>${rows}</tbody></table>`;
+        <p class="tiny-note">${placement.candidates[0]?.seeds || 0} matched seeds per distance. Baseline near-encounters: ${fmt(placement.baseline_summary.pedestrian_encounter_pairs, 1)}/run. ${placement.screening_candidate_m === null ? 'No tested distance passes. Withhold a sign-placement recommendation; measure the actual crossing and ask the road engineer to evaluate stronger speed-control and pedestrian treatments.' : `Lowest cost passing distance: ${fmt(placement.screening_candidate_m, 0)} m.`} Costs are scenario allowances, not quotations.</p>
+        <table><thead><tr><th>Start</th><th>p85</th><th>Braking/run</th><th>Ped encounters (range)</th><th>Ped wait</th><th>Cost</th><th>Screen</th><th>Why it fails</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
   }
 

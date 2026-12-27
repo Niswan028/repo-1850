@@ -1,82 +1,64 @@
-# Village Speed Lab — Pitch Deck (9 Slides)
+# Village Speed Lab — Nine-Slide Judge Pitch
 
-**Road Safety Innovation Challenge 2027 · Theme 1: Safer Speeds on Rural Roads and Highways**  
-Live demo: https://niswan028.github.io/repo-1850/
+**Road Safety Innovation Challenge 2027 · Safer Speeds on Rural Roads and Highways**
+**Live prototype:** https://niswan028.github.io/repo-1850/
+**Evidence:** [SUMO runs](../docs/results.json) · [simulation code](../village_lab.py) · [idea abstract](IDEA.md) · [public field evidence](FIELD_EVIDENCE.md) · [field survey plan](FIELD_SURVEY.md)
 
----
+## 1 — The hook: our sign failed its own test
 
-## Slide 1 — Title & Hook
-**Village Speed Lab: Slow Down *Before* the Village**
-- Rural highway crossings create sharp speed transitions in mixed traffic.
-- Question: *How far before a village crossing should a speed advisory begin?*
-- Open, interactive engineering prototype + reproducible Eclipse SUMO benchmark.
+“We tested four upstream placements at 50% driver compliance. **None passed.** Our product tells the engineer that before anyone installs a sign and assumes the crossing is safe.”
 
----
+Show the live **SUMO placement comparison** with the four failed rows and their reasons. The output is an engineering screen, not a road approval.
 
-## Slide 2 — The Problem & Who Is at Risk
-- Challenge brief context: **70.8%** of Indian road deaths in 2024 occurred in rural areas; overspeeding was linked to **~70%** of crashes.
-- On a fast `80 km/h` approach, a `30 km/h` sign placed only `45 m` before a crossing forces sudden braking.
-- Most exposed users: **pedestrians** crossing the road and **two-wheeler riders** braking sharply in mixed platoons.
+## 2 — The decision at a village crossing
 
----
+An 80 km/h rural approach can reach a pedestrian crossing before drivers have slowed smoothly. A late sign can trigger abrupt braking; an early sign may still leave a fast non-compliant tail. A placement must be judged against **crossing p85, braking, pedestrian encounters, visibility, and cost** together.
 
-## Slide 3 — What Makes This Different
-- Most pitches add cameras or post-hoc violation alerts.
-- We focus on **upstream transition placement** — testing whether an early staged advisory lowers crossing speed *without* shifting harsh braking onto approaching riders.
-- Transparent, reproducible, and built for a road engineer to test assumptions live.
+## 3 — What works in the prototype
 
----
+Change speed, traffic mix, pedestrian flow, road width, sight distance, compliance, and advisory distance in the [live lab](https://niswan028.github.io/repo-1850/#workbench). Watch matched vehicle and pedestrian arrivals across three treatments. Inspect seed ranges, the 25/50/75% compliance sweep, candidate-distance table, decision gate, and downloadable report. No account or installation is needed.
 
-## Slide 4 — Working Interactive Prototype
-- Live at `niswan028.github.io/repo-1850/` — works on desktop and mobile.
-- Adjust: approach speed, target speed, inner zone, **advisory start distance**, volume, motorcycle share, compliance, and random seeds.
-- Synchronized 3-treatment road animation under **identical traffic demand** per seed.
-- **Two clearly separated engines:** fast *Browser Exploratory Model* (IDM-like JS) vs. offline *Verified Eclipse SUMO 1.29.0 Benchmark* (`docs/results.json`).
+**User:** a road authority, concessionaire, or safety-audit engineer screening a crossing before committing to a treatment. **Novelty:** the tool can reject sign-only placement and show each failed gate, including pedestrian exposure. The safety pathway is a lower fast-speed tail without a new braking or pedestrian conflict burden; it has not been measured in the field.
 
----
+## 4 — Two models, clearly separated
 
-## Slide 5 — Safety Proxies Measured
-- **Speed near crossing:** mean & 85th-percentile (`p85`, linear interpolation).
-- **Abrupt braking:** vehicles decelerating below `−3.0 m/s²` across the entire approach (motorcycles tracked separately).
-- **Proximity proxies:** `TTC < 2.0 s` and **time headway `< 2.0 s`** (separated after our code audit).
-- **Uncertainty:** variation (`mean ± SD`, min–max) across multiple random seeds.
+The browser runs a fast **exploratory** traffic model with independent pedestrian crossing attempts. A separate [Eclipse SUMO 1.29.0 experiment](../village_lab.py) runs actual pedestrian trips on explicit crossing edges and lets pedestrians wait for gaps. Both use synthetic demand. The app labels the engines separately; browser numbers are not presented as verified SUMO outputs.
 
----
+## 5 — The 10-seed SUMO result at 50% compliance
 
-## Slide 6 — Verified Eclipse SUMO Benchmark (10 Seeds)
-Synthetic `80 → 30 km/h` rural approach (`42%` motorcycles / `45%` cars / `13%` trucks, `100%` compliance):
+Synthetic scenario: 80 → 30 km/h, 120 pedestrian departures/hour, 42% motorcycles, 45% cars, 13% trucks.
 
-| Treatment | Crossing Mean | p85 | Abrupt Braking | Moto Braking | Headway < 2 s |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| No treatment | 80.33 km/h | 88.47 km/h | 0.0 | 0.0 | 21.2 |
-| Late slowdown (45 m) | 35.72 km/h | 45.54 km/h | **56.4** | **24.5** | 23.2 |
-| Early advisory (160 m) | 34.22 km/h | 35.76 km/h | **0.6** | **0.4** | 24.4 |
+| Treatment | Crossing p85 | Abrupt brakes/run | Pedestrian near-encounters/run | Mean pedestrian wait |
+| --- | ---: | ---: | ---: | ---: |
+| No treatment | 88.25 km/h | 0.5 | 1.1 | 11.75 s |
+| Late 45 m zone | 78.91 km/h | 35.7 | 1.8 | 17.95 s |
+| Early 160 m advisory | 75.96 km/h | 2.8 | 1.9 | 24.86 s |
 
-*Trade-off noted honestly:* slower platooning slightly raises short time headway (`21.2 → 24.4`), while `TTC < 2 s` stays `0.0`.
+**Say aloud:** “The early advisory improves speed and braking compared with a late slowdown. It does not improve modeled pedestrian exposure or waiting against the untreated baseline.” Near-encounters are not collisions.
 
----
+## 6 — Four placements; no passing answer
 
-## Slide 7 — Compliance Reality Check & Candidate Sweep
-- Real highways rarely see 100% compliance. In our audited **5-seed SUMO sweep**:
-  - `0%` compliance → **no change** from baseline (`80.29 km/h`).
-  - `50%` compliance → early advisory mean falls to `49.87 km/h`, **but p85 stays `79.34 km/h`**.
-  - `100%` compliance → `34.25 km/h` mean / `35.64 km/h` p85.
-- Interactive candidate sweep shows required uniform deceleration crossing `3.0 m/s²` when the advisory starts too close.
-- Exports a print/PDF **Engineer Screening Report** with inputs, charts, trade-offs, and a field-validation checklist.
+The **ten-seed** SUMO placement sweep at 50% compliance tests 100, 160, 260, and 320 m. The baseline in those same seeds has **1.1 pedestrian near-encounters/run**.
 
----
+| Start | Crossing p85 | Abrupt brakes/run | Pedestrian encounters/run | Screen |
+| --- | ---: | ---: | ---: | --- |
+| 100 m | 77.70 km/h | 16.50 | 2.40 | Fail: speed, braking, deceleration, encounters |
+| 160 m | 75.96 km/h | 2.80 | 1.90 | Fail: speed, braking, encounters |
+| 260 m | 74.54 km/h | 1.50 | 0.80 | Fail: speed |
+| 320 m | 71.86 km/h | 1.10 | 1.20 | Fail: speed, encounters |
 
-## Slide 8 — Honest Limitations & Where the Model Fails
-- Real-world context: a published Gujarat rural-road signage study found lower mean speeds at six of seven sites, but Palsana Baleshwar increased from 24.2 to 30.8 km/h. Cite the PMGSY-hosted study; do not call it validation of our model.
-- **Synthetic scenario** — not measured village crash data; **no claims** of lives saved, crash reduction, or pedestrian injury prediction.
-- Model blind spots: **low compliance**, **night/glare/fog**, **rain/wet pavement friction**, **curves/grades/sightlines**, **uncalibrated traffic mix** (no 3W/buses/tractors/overtaking), and **no pedestrian demand**.
-- Auditing the original SUMO script caught and fixed 5 bugs (TTC/headway mislabel, offset jump, outer-edge braking gap, compliance handling, p85 floor).
+The prototype withholds a sign-placement recommendation. Encounter ranges and all ten per-seed runs are visible in the app; these are still not precise risk estimates. Costs are editable allowances, not quotations.
 
----
+## 7 — What the data does and does not verify
 
-## Slide 9 — Pilot Path & Ask
-1. **Survey 1 village crossing** (geometry, classified counts, day/night speeds by class, braking/compliance).
-2. **Recalibrate** `village_lab.py` and review with a road-authority engineer (IRC signage/markings).
-3. **Run low-cost before/after pilot** with reflective staged signage and road markings.
-- **Ask:** A state highway agency or NH concessionaire partner for **one instrumented village crossing pilot**.
-- *Credits:* Eclipse SUMO (EPL-2.0), TraCI, sumolib, IDM (Treiber et al., 2000), Challenge Brief 2027.
+A [CRRI study](https://onlinepubs.trb.org/onlinepubs/conferences/2011/RSS/3/Advani%2CM.pdf#page=8) measured **radar vehicle-class mean speeds and pedestrian counts at the same village highway crossings**: Vav recorded 760 daily crossings with car/jeep/van mean speeds of 81.5–84 km/h across four points; Pipodara recorded 769 with corresponding means of 78.2–82 km/h. This is a published problem anchor, not intervention validation: the sites are four-/six-lane NH-8, and raw speeds, sign compliance and full geometry are unavailable. A separate [MoRTH DPR](https://ofbcipher.s3.amazonaws.com/tendersDataFiles/eprocure.gov.in/2018_IHQ_329793_1/DPRMainReportpartI.pdf#page=87) counted **51 crossings from 16:00–17:00** at NH-234 km 31/0; the app can load only that demand value. The [Chennai trajectory comparison](../docs/chennai-comparison.json) checks an untreated speed baseline on a different urban road. See the [field evidence register](FIELD_EVIDENCE.md).
+
+## 8 — The next engineering decision
+
+When a sign fails the screen, do not just move it farther upstream. Collect real crossing measurements and ask the road authority to assess physical speed-control and pedestrian treatments. Recalibrate the untreated model, test a stronger design, and compare before/after observations. Do not claim lives saved or crash reduction from these simulations.
+
+## 9 — The ask
+
+“Give us **one instrumented village crossing** and an engineer partner.” We need vehicle spot speeds at approach and crossing, classified counts, observed compliance, pedestrian movements and waiting, road width, sight distance, and day/night conditions. That field dataset is the missing step between this strong screening prototype and a defensible site-specific recommendation.
+
+**Close with:** “The achievement is a tool that can reject a weak safety idea and show the evidence needed for a better one.”

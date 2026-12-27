@@ -146,6 +146,13 @@
     const sumoVersion = esc((sumo && sumo.metadata && sumo.metadata.sumo_version) || '1.29.0');
     const sumoParams = (sumo && sumo.metadata && sumo.metadata.parameters) || {};
     const sumoPlacement = sumo && sumo.placement_sweep;
+    const sumoPlacementRows = sumoPlacement && sumoPlacement.candidates
+      ? sumoPlacement.candidates.map((row) => `<tr><td>${fmt(row.advisory_start_m, 0)} m</td>
+          <td class="num">${fmt(row.summary.crossing_speed_p85_kmh, 1)} km/h</td>
+          <td class="num">${fmt(row.summary.hard_braking_vehicles, 1)}</td>
+          <td class="num">${fmt(row.summary.pedestrian_encounter_pairs, 1)}</td>
+          <td>${esc((row.failure_reasons || []).join('; ') || 'None')}</td></tr>`).join('')
+      : '';
     const sumoBlock = sumo
       ? `<h2>4. Separate Reference: Verified Eclipse SUMO Benchmark</h2>
          <p class="note">Source: checked-in <code>docs/results.json</code> from <code>village_lab.py</code> (Eclipse SUMO ${sumoVersion}, ${esc(sumo.seeds)} seeds, ${sumoParams.compliance === undefined ? 'unspecified' : `${Math.round(Number(sumoParams.compliance) * 100)}%`} advisory compliance, ${esc(sumoParams.pedestrians_per_hour ?? 'unspecified')} pedestrians/h). SUMO includes crossing trips and gap waiting. Do not mix with browser model outputs above.</p>
@@ -156,7 +163,7 @@
              return `<tr><td>${esc(tr.label)}</td><td class="num">${fmt(s.crossing_speed_mean_kmh, 2)} km/h</td><td class="num">${fmt(s.crossing_speed_p85_kmh, 2)} km/h</td><td class="num">${fmt(s.hard_braking_vehicles, 1)}</td><td class="num">${fmt(s.pedestrian_encounter_pairs, 1)}</td><td class="num">${fmt(s.pedestrian_wait_mean_s, 1)} s</td></tr>`;
            })
            .join('')}
-         </tbody></table>${sumoPlacement ? `<p class="note">SUMO placement screening: ${sumoPlacement.screening_candidate_m === null ? 'no tested distance passes' : `${esc(sumoPlacement.screening_candidate_m)} m passes`}. Pedestrian encounters are near-time proxies, not collisions.</p>` : ''}`
+         </tbody></table>${sumoPlacement ? `<p class="note">SUMO placement screening: ${sumoPlacement.screening_candidate_m === null ? 'no tested distance passes' : `${esc(sumoPlacement.screening_candidate_m)} m passes`}. Pedestrian encounters are near-time proxies, not collisions. Placement results use ${esc(sumoPlacement.candidates[0]?.seeds || 0)} matched seeds per distance.</p><table><thead><tr><th>Start</th><th class="num">p85</th><th class="num">Abrupt brakes/run</th><th class="num">Ped encounters/run</th><th>Failed gates</th></tr></thead><tbody>${sumoPlacementRows}</tbody></table>` : ''}`
       : '';
 
     return `<!doctype html>

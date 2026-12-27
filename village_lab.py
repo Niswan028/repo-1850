@@ -316,6 +316,24 @@ def summarize_rows(rows: list[dict]) -> tuple[dict, dict]:
     return summary, stats
 
 
+def placement_failure_reasons(
+    candidate: dict, baseline: dict, target_speed_kmh: float, required_decel_mps2: float
+) -> list[str]:
+    """Explain each failed prototype gate; not a road-design approval rule."""
+    failures = []
+    if candidate["crossing_speed_p85_kmh"] is None or candidate["crossing_speed_p85_kmh"] > target_speed_kmh + 5:
+        failures.append("p85 exceeds target + 5 km/h")
+    if candidate["hard_braking_vehicles"] > 2:
+        failures.append("more than 2 abrupt-braking vehicles per run")
+    if required_decel_mps2 > 2:
+        failures.append("required deceleration exceeds 2 m/s²")
+    if candidate["pedestrian_encounter_pairs"] > baseline["pedestrian_encounter_pairs"]:
+        failures.append("pedestrian near-encounters exceed matched baseline")
+    if candidate["high_speed_pedestrian_pairs"] > baseline["high_speed_pedestrian_pairs"]:
+        failures.append("high-speed pedestrian near-encounters exceed matched baseline")
+    return failures
+
+
 def run_one(
     treatment: str,
     seed: int,
@@ -502,7 +520,7 @@ def validate_config(
     compliance: float,
     sweep_seeds: int,
     pedestrians_per_hour: float = 120.0,
-    placement_seeds: int = 3,
+    placement_seeds: int = 10,
 ) -> None:
     """Validate CLI parameters with explicit engineering bounds and clear errors."""
     if seeds < 1:
@@ -560,7 +578,7 @@ def main() -> None:
         help="Comma-separated compliance levels for sensitivity block (empty to skip)",
     )
     parser.add_argument("--sweep-seeds", type=int, default=5)
-    parser.add_argument("--placement-seeds", type=int, default=3)
+    parser.add_argument("--placement-seeds", type=int, default=10)
     parser.add_argument("--candidate-distances", type=str, default="100,160,260,320")
     parser.add_argument("--sign-cost-inr", type=float, default=5000.0)
     parser.add_argument("--survey-cost-per-100m-inr", type=float, default=1000.0)
@@ -728,20 +746,17 @@ def main() -> None:
         v_tgt = kmh_to_mps(args.target_speed_kmh)
         hold_dist = max(10.0, min(20.0, args.inner_zone_m * 0.45))
         required_decel = round((v_app * v_app - v_tgt * v_tgt) / (2 * (distance - hold_dist)), 2)
-        passes = (
-            candidate_summary["crossing_speed_p85_kmh"] is not None
-            and candidate_summary["crossing_speed_p85_kmh"] <= args.target_speed_kmh + 5
-            and candidate_summary["hard_braking_vehicles"] <= 2
-            and required_decel <= 2
-            and candidate_summary["pedestrian_encounter_pairs"] <= baseline_for_placement["pedestrian_encounter_pairs"]
-            and candidate_summary["high_speed_pedestrian_pairs"] <= baseline_for_placement["high_speed_pedestrian_pairs"]
+        failures = placement_failure_reasons(
+            candidate_summary, baseline_for_placement, args.target_speed_kmh, required_decel
         )
+        passes = not failures
         placement_rows.append({
             "advisory_start_m": distance,
             "seeds": n_placement,
             "required_decel_mps2": required_decel,
             "scenario_cost_inr": round(args.sign_cost_inr + args.survey_cost_per_100m_inr * distance / 100),
             "passes_prototype_screen": passes,
+            "failure_reasons": failures,
             "summary": candidate_summary,
             "stats": candidate_stats,
             "runs": candidate_runs,

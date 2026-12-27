@@ -66,7 +66,10 @@ assert.ok(json.model_warning.includes('NOT Eclipse SUMO'));
 const reportHtml = exporter.buildPrintableReportHtml({
   res,
   sweepResults: sweep,
-  sumoData: { seeds: 10, metadata: { sumo_version: '<script>evil()</script>' }, summary: res.summary },
+  sumoData: { seeds: 10, metadata: { sumo_version: '<script>evil()</script>' }, summary: res.summary,
+    placement_sweep: { screening_candidate_m: null, candidates: [{ advisory_start_m: 160,
+      seeds: 10, summary: { crossing_speed_p85_kmh: 75, hard_braking_vehicles: 3, pedestrian_encounter_pairs: 2 },
+      failure_reasons: ['<img src=x onerror=alert(1)>'] }] } },
   checklistItems: [{ checked: true, text: '<img src=x onerror=alert(1)>' }],
   treatments: TREATMENTS,
   speedSvg,
@@ -76,5 +79,7 @@ assert.ok(!reportHtml.includes('<script>evil()</script>'), 'SUMO version must be
 assert.ok(!reportHtml.includes('<img src=x onerror=alert(1)>'), 'Checklist text must be escaped');
 assert.ok(reportHtml.includes('&lt;script&gt;evil()&lt;/script&gt;'));
 assert.ok(reportHtml.includes('Browser Exploratory Model'));
+assert.ok(reportHtml.includes('no tested distance passes'));
+assert.ok(reportHtml.includes('&lt;img src=x onerror=alert(1)&gt;'));
 
 console.log('Utils, SVG charts, and export escaping tests passed.');

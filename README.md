@@ -15,7 +15,7 @@
 1. **Open the [lab](https://niswan028.github.io/repo-1850/#workbench).** Three treatments animate side by side on identical seeded vehicle and pedestrian arrivals. Change the advisory distance or compliance, then select **Run Simulation**.
 2. **Inspect [pedestrian exposure and the 25/50/75% compliance sweep](https://niswan028.github.io/repo-1850/#pedestrians).** Read the mean and per-seed range, including cases where the advisory fails the screen.
 3. **Inspect [Compare Distances](https://niswan028.github.io/repo-1850/#sweep).** The candidate panel compares speed, braking, encounter exposure, visibility and editable scenario cost; it withholds a site recommendation when evidence is missing.
-4. **Inspect the [published NH-234 crossing case](https://niswan028.github.io/repo-1850/#public-case).** Its observed pedestrian count is usable, while site speeds, width, sight distance and compliance remain unknown. The separate Chennai dataset checks only the untreated baseline.
+4. **Inspect the [published NH-234 crossing case](https://niswan028.github.io/repo-1850/#public-case).** Its observed pedestrian count is usable, while site speeds, width, sight distance and compliance remain unknown. The [public field evidence register](submission/FIELD_EVIDENCE.md) also documents a Gujarat village-highway study with speed summaries and crossing counts at the same sites. The separate Chennai dataset checks only the untreated baseline.
 
 No account, installation, or API key is needed to use the hosted app.
 
@@ -52,7 +52,7 @@ SUMO's pedestrian near-encounter is a **vehicle within two seconds of the crossi
 | Late slowdown at 45 m | 78.91 km/h | 35.7 | 1.8 | 17.95 s |
 | Early advisory at 160 m | 75.96 km/h | 2.8 | 1.9 | 24.86 s |
 
-**The early advisory fails the pedestrian exposure screen in this run.** All four tested placements (100, 160, 260, 320 m) fail the prototype screen at 50% compliance. This is an engineering result, not a claim that signage alone makes the crossing safe. The smaller placement sweep uses three matched seeds, so its encounter averages are especially uncertain; see [all runs and ranges](docs/results.json).
+**The early advisory fails the pedestrian exposure screen in this run.** All four tested placements (100, 160, 260, 320 m) fail the prototype screen at 50% compliance. The app lists each failed gate by distance and withholds a sign-placement recommendation. In the **10-seed** placement sweep, 260 m lowers near-encounters to 0.8/run (baseline 1.1), yet p85 is still 74.54 km/h against the 35 km/h screen. This is an engineering result, not a claim that signage alone makes the crossing safe. See [all runs and ranges](docs/results.json) and the corrected [submission abstract](submission/IDEA.md) and [judge pitch](submission/PITCH.md).
 
 ### 2. Held-out Chennai trajectories — untreated baseline check only
 
@@ -60,7 +60,9 @@ The [reconstructed Chennai trajectory dataset](https://zenodo.org/records/183418
 
 That is evidence about baseline speed behavior under a domain mismatch. **It does not validate the advisory or represent a village-crossing trial.** The [derived comparison and method](docs/chennai-comparison.json) are checked in; the licensed raw workbook remains at its [source](https://zenodo.org/records/18341896).
 
-### 3. Published Gujarat road measurements — external context
+### 3. Published village-crossing and Gujarat road measurements — external context
+
+A [Central Road Research Institute study of NH-8 village crossings](https://onlinepubs.trb.org/onlinepubs/conferences/2011/RSS/3/Advani%2CM.pdf#page=8) published radar vehicle-class mean speeds and pedestrian counts at the **same** Vav and Pipodara sites. Vav recorded 760 daily crossings with car/jeep/van mean speeds of 81.5–84 km/h across four points; Pipodara recorded 769 and corresponding means of 78.2–82 km/h. These are older four-/six-lane highway sites with no raw speed observations or measured sign compliance. They support the **problem case**, not a single-lane model calibration or treatment validation. See the [source-by-field evidence register](submission/FIELD_EVIDENCE.md).
 
 A [PMGSY-hosted study of rural-road signs and markings](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27) reports lower mean speed at six of seven listed sites; **Palsana Baleshwar increased from 24.2 to 30.8 km/h**. Those [site summaries](docs/field-evidence.json) concern different roads and interventions. They show why a local after-survey matters; they are **not validation of this prototype's treatment predictions**.
 
@@ -100,7 +102,7 @@ Open **http://localhost:8000**. The browser model runs without Python packages. 
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-python village_lab.py --seeds 10 --sweep-seeds 3 --placement-seeds 3 --compliance-sweep 0.25,0.5,0.75,1.0 --candidate-distances 100,160,260,320 --output docs/results.json
+python village_lab.py --seeds 10 --sweep-seeds 3 --placement-seeds 10 --compliance-sweep 0.25,0.5,0.75,1.0 --candidate-distances 100,160,260,320 --output docs/results.json
 python -m pytest -v
 ruff check village_lab.py scripts/ tests/
 node tests/test_sim_engine.js
@@ -128,7 +130,7 @@ The extractor interpolates one speed per vehicle at **60 m and 155 m**, accepts 
 | [`village_lab.py`](village_lab.py) | Reproducible Eclipse SUMO/TraCI pedestrian and vehicle experiment, compliance sensitivity, and placement sweep. |
 | [`scripts/`](scripts/) | Chennai trajectory extraction (`build_chennai_observed.py`) and held-out baseline comparison (`build_chennai_comparison.js`). |
 | [`tests/`](tests/) | Python and JavaScript checks for simulation invariants, parameter bounds, survey splitting, calibration, decision abstention, charts, and safe exports. |
-| [`submission/`](submission/) | Concise reviewer summaries (`IDEA.md`, `PITCH.md`). |
+| [`submission/`](submission/) | Reviewer summaries (`IDEA.md`, `PITCH.md`), [public field evidence register](submission/FIELD_EVIDENCE.md), and [one-crossing survey plan](submission/FIELD_SURVEY.md). |
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Automated Python, JavaScript, Chennai reproduction, and local-link verification on pushes and pull requests. |
 | [`pyproject.toml`](pyproject.toml), [`eslint.config.mjs`](eslint.config.mjs), [`.editorconfig`](.editorconfig) | Consistent Python/JS formatting and lint rules. |
 
@@ -138,8 +140,8 @@ The live site deploys from **`main` → `/docs`** through GitHub Pages. The sour
 
 The browser model assumes a straight, flat two-way single-lane corridor and simplified motorcycles, cars, trucks and independently crossing pedestrians. It omits three-wheelers, buses, tractors, overtaking, wrong-way riding, pedestrian gap selection, yielding, curves, grades, fog and wet or loose-surface grip. SUMO adds modeled pedestrian trips and gap waiting but still uses synthetic demand and simple geometry. Simulated speed, braking and encounter proxies **cannot** be converted into lives saved, crash reduction, or injury estimates.
 
-The next test is **one instrumented village crossing**: survey geometry, sight distance, classified counts, day/night speeds, braking, compliance, and pedestrian movements; calibrate the model; then have a road-authority engineer review the treatment under applicable IRC requirements. If approved, run a documented before/after field pilot.
+The next test is **one instrumented village crossing** using the [measurement plan](submission/FIELD_SURVEY.md): survey geometry, sight distance, classified counts, day/night speeds, braking, compliance, and pedestrian movements; calibrate the model; then have a road-authority engineer review the treatment under applicable IRC requirements. If approved, run a documented before/after field pilot. Published crossing speeds and pedestrian counts from Gujarat are useful context, but do not close this site-specific gap.
 
 ## Sources and credits
 
-Village Speed Lab's application code is original to this project. The offline benchmark uses [Eclipse SUMO](https://sumo.dlr.de/) (EPL-2.0), [TraCI](https://sumo.dlr.de/docs/TraCI.html), and [sumolib](https://sumo.dlr.de/docs/Tools/Sumolib.html). The browser model is inspired by the [Intelligent Driver Model](https://doi.org/10.1103/PhysRevE.62.1805). External traffic observations are credited to [Md Shafiul Azam's Chennai dataset](https://zenodo.org/records/18341896) and the [PMGSY-hosted Gujarat study](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27). No raw external traffic workbook is committed to this repository.
+Village Speed Lab's application code is original to this project. The offline benchmark uses [Eclipse SUMO](https://sumo.dlr.de/) (EPL-2.0), [TraCI](https://sumo.dlr.de/docs/TraCI.html), and [sumolib](https://sumo.dlr.de/docs/Tools/Sumolib.html). The browser model is inspired by the [Intelligent Driver Model](https://doi.org/10.1103/PhysRevE.62.1805). External traffic observations are credited to [Md Shafiul Azam's Chennai dataset](https://zenodo.org/records/18341896), the [CRRI NH-8 village-crossing study](https://onlinepubs.trb.org/onlinepubs/conferences/2011/RSS/3/Advani%2CM.pdf), and the [PMGSY-hosted Gujarat study](https://www.pmgsy.nic.in/sites/default/files/GJJEffectivenessRoadSigns_Marking2605.pdf#page=27). No raw external traffic workbook is committed to this repository.
